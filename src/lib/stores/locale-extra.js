@@ -76,6 +76,7 @@ export const extraTranslations = {
     mwRinse: 'Rinse',
     mwDry: 'Dry',
     mwShine: 'Shine',
+    mwRub: 'Rub the tool on Grumble',
     mwAgain: 'Wash again',
     mwAllClean: 'All clean!'
   },
@@ -154,6 +155,7 @@ export const extraTranslations = {
     mwRinse: 'Risciacqua',
     mwDry: 'Asciuga',
     mwShine: 'Lucida',
+    mwRub: "Strofina l'attrezzo su Grumble",
     mwAgain: 'Lava ancora',
     mwAllClean: 'Tutto pulito!'
   },
@@ -232,6 +234,7 @@ export const extraTranslations = {
     mwRinse: 'Clătește',
     mwDry: 'Uscare',
     mwShine: 'Lustruiește',
+    mwRub: 'Freacă unealta pe Grumble',
     mwAgain: 'Spală din nou',
     mwAllClean: 'Totul curat!'
   },
@@ -310,6 +313,7 @@ export const extraTranslations = {
     mwRinse: 'Abspülen',
     mwDry: 'Trocknen',
     mwShine: 'Polieren',
+    mwRub: 'Reibe das Werkzeug über Grumble',
     mwAgain: 'Nochmal waschen',
     mwAllClean: 'Alles sauber!'
   },
@@ -388,6 +392,7 @@ export const extraTranslations = {
     mwRinse: 'Rincer',
     mwDry: 'Sécher',
     mwShine: 'Polir',
+    mwRub: "Frotte l'outil sur Grumble",
     mwAgain: 'Laver encore',
     mwAllClean: 'Tout propre !'
   },
@@ -466,6 +471,7 @@ export const extraTranslations = {
     mwRinse: '冲洗',
     mwDry: '吹干',
     mwShine: '擦亮',
+    mwRub: '用工具在格朗布尔身上擦一擦',
     mwAgain: '再洗一次',
     mwAllClean: '全干净了！'
   }

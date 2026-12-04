@@ -2,6 +2,7 @@
 import adapter from '@sveltejs/adapter-static';
 import { defineConfig } from 'vite';
 import { withPwa } from '@vite-pwa/sveltekit';
+import { svelteTesting } from '@testing-library/svelte/vite';
 
 export default defineConfig({
   plugins: [
@@ -47,7 +48,10 @@ export default defineConfig({
           navigateFallback: '/'
         }
       }
-    )
+    ),
+    // Resolve Svelte's browser build under jsdom and hide testing-library from
+    // Vite's dependency pre-bundling. Only active when Vitest is running.
+    svelteTesting()
   ],
   test: {
     environment: 'jsdom',

@@ -169,3 +169,16 @@ describe('createGameSound', () => {
     expect(gain.gain.setValueAtTime).toHaveBeenCalledWith(0.2, 0);
   });
 });
+
+describe('wash sound', () => {
+  it('plays rub cues and completion cues', async () => {
+    const ctx = stubAudioContext();
+    const { createWashSound } = await import('../../src/lib/monster-wash/sound.js');
+    const sound = createWashSound();
+    sound.unlock();
+    sound.rub('suds');
+    expect(ctx.createBufferSource).toHaveBeenCalledTimes(1);
+    sound.stepDone('rinse');
+    expect(ctx.createBufferSource.mock.calls.length).toBeGreaterThan(1);
+  });
+});

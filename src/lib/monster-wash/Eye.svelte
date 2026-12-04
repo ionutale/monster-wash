@@ -59,6 +59,8 @@
 <div
   class="eye"
   class:blink
+  class:scrub={mood === 'scrub'}
+  class:dry={mood === 'dry'}
   class:rinse={mood === 'rinse'}
   class:happy={mood === 'happy'}
   style="--look-x: {lookX}; --look-y: {lookY}"
@@ -86,6 +88,8 @@
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
   }
   .eye.blink { transform: scaleY(0.08); }
+  .eye.scrub { transform: scaleY(0.72); }
+  .eye.dry { transform: scale(1.04); }
   .eye.rinse { transform: scaleY(0.58); }
   .eye.happy { transform: scaleY(0.55) translateY(2px); }
   .pupil-group {

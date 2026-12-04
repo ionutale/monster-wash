@@ -7,12 +7,27 @@ import { createGameSound } from '#lib/sounds/gameSound.js';
 import { settings } from '#lib/stores/settings.js';
 
 export function createWashSound() {
-  let lastScrub = 0;
+  let lastRub = 0;
 
   const sound = createGameSound(
     {
       tap: ({ tone }) => {
         tone({ freq: 190, dur: 0.05, type: 'triangle', vol: 0.045, slide: -30 });
+      },
+      rubSuds: ({ noise }) => {
+        noise({ dur: 0.08, vol: 0.018, cutoff: 1600 });
+      },
+      rubScrub: ({ noise }) => {
+        noise({ dur: 0.07, vol: 0.02, cutoff: 1000 });
+      },
+      rubRinse: ({ noise }) => {
+        noise({ dur: 0.08, vol: 0.02, cutoff: 2200 });
+      },
+      rubDry: ({ noise }) => {
+        noise({ dur: 0.08, vol: 0.022, cutoff: 1600 });
+      },
+      rubShine: ({ tone }) => {
+        tone({ freq: 1200, dur: 0.04, type: 'triangle', vol: 0.015 });
       },
       suds: ({ tone, noise, after }) => {
         noise({ dur: 0.34, vol: 0.045, cutoff: 2600 });
@@ -20,8 +35,9 @@ export function createWashSound() {
         after(110, () => tone({ freq: 460, dur: 0.06, type: 'sine', vol: 0.035, slide: 90 }));
         after(220, () => tone({ freq: 390, dur: 0.07, type: 'sine', vol: 0.03, slide: 120 }));
       },
-      scrub: ({ noise }) => {
-        noise({ dur: 0.11, vol: 0.032, cutoff: 1100 });
+      scrubDone: ({ tone, noise }) => {
+        noise({ dur: 0.2, vol: 0.03, cutoff: 900 });
+        tone({ freq: 190, dur: 0.1, type: 'triangle', vol: 0.018, slide: -20 });
       },
       rinse: ({ tone, noise, after }) => {
         noise({ dur: 1.1, vol: 0.055, cutoff: 900 });
@@ -36,6 +52,10 @@ export function createWashSound() {
         tone({ freq: 784, dur: 0.12, type: 'triangle', vol: 0.06 });
         after(90, () => tone({ freq: 988, dur: 0.12, type: 'triangle', vol: 0.055 }));
         after(180, () => tone({ freq: 1319, dur: 0.22, type: 'triangle', vol: 0.05 }));
+      },
+      chime: ({ tone, after }) => {
+        tone({ freq: 660, dur: 0.09, type: 'triangle', vol: 0.03 });
+        after(90, () => tone({ freq: 880, dur: 0.12, type: 'triangle', vol: 0.028 }));
       },
       victory: ({ tone, after }) => {
         const notes = [523, 659, 784, 1047, 1319];
@@ -62,23 +82,15 @@ export function createWashSound() {
     tap() {
       sound.play('tap');
     },
-    suds() {
-      sound.play('suds');
-    },
-    scrub() {
+    rub(stepId) {
       const now = performance.now();
-      if (now - lastScrub < 90) return;
-      lastScrub = now;
-      sound.play('scrub');
+      if (now - lastRub < 90) return;
+      lastRub = now;
+      sound.play(`rub${stepId[0].toUpperCase()}${stepId.slice(1)}`);
     },
-    rinse() {
-      sound.play('rinse');
-    },
-    dry() {
-      sound.play('dry');
-    },
-    shine() {
-      sound.play('shine');
+    stepDone(stepId) {
+      sound.play(stepId === 'scrub' ? 'scrubDone' : stepId);
+      sound.play('chime');
     },
     victory() {
       sound.play('victory');
