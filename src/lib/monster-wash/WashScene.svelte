@@ -55,6 +55,7 @@
   let wasOver = false;
   let lastBurstAt = 0;
   let lastFoamAt = 0;
+  let lastSparkleAt = 0;
   let toolX = $state(62);
   let toolY = $state(62);
   let toolTilt = $state(0);
@@ -301,28 +302,35 @@
 
   function paintSparkleAt(point) {
     if (!detailCanvas || !maskReady() || !point.width || !point.height) return;
+    const now = performance.now();
+    if (now - lastSparkleAt < 55) return;
+    lastSparkleAt = now;
     const dpr = dprNow();
     const x = point.x * dpr;
     const y = point.y * dpr;
-    const size = brushRadius(point.width) * dpr * 0.55;
+    const size = brushRadius(point.width) * dpr * 0.5;
     const ctx = detailCanvas.getContext('2d');
 
     ctx.globalCompositeOperation = 'source-over';
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(Math.PI / 4);
-    ctx.fillStyle = 'rgba(255,224,130,0.9)';
-    ctx.beginPath();
-    ctx.moveTo(0, -size);
-    ctx.lineTo(size * 0.22, -size * 0.22);
-    ctx.lineTo(size, 0);
-    ctx.lineTo(size * 0.22, size * 0.22);
-    ctx.lineTo(0, size);
-    ctx.lineTo(-size * 0.22, size * 0.22);
-    ctx.lineTo(-size, 0);
-    ctx.lineTo(-size * 0.22, -size * 0.22);
-    ctx.closePath();
-    ctx.fill();
+    const star = (radius, fill) => {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.moveTo(0, -radius);
+      ctx.lineTo(radius * 0.22, -radius * 0.22);
+      ctx.lineTo(radius, 0);
+      ctx.lineTo(radius * 0.22, radius * 0.22);
+      ctx.lineTo(0, radius);
+      ctx.lineTo(-radius * 0.22, radius * 0.22);
+      ctx.lineTo(-radius, 0);
+      ctx.lineTo(-radius * 0.22, -radius * 0.22);
+      ctx.closePath();
+      ctx.fill();
+    };
+    star(size, 'rgba(255,196,77,0.92)');
+    star(size * 0.58, 'rgba(255,255,255,0.96)');
     ctx.restore();
 
     ctx.globalCompositeOperation = 'destination-in';
@@ -378,6 +386,8 @@
       return;
     }
 
+    lastSparkleAt = 0;
+    clearDetail();
     eyeMood = 'idle';
   }
 
@@ -619,6 +629,7 @@
       toolTilt = 0;
       lastBurstAt = 0;
       lastFoamAt = 0;
+      lastSparkleAt = 0;
 
       if (sawReset) {
         field?.burst('mud', { x: 0.5, y: 0.32, count: 22 });
