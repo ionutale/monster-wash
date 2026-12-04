@@ -7,11 +7,12 @@
   import { reducedMotion } from '#lib/stores/reducedMotion.js';
   import { seedFromUrl, makeSeed } from '#lib/game/seed.js';
   import {
-    STEPS, SCRUB, HINT_MS, HINT_REDUCED_MS, SCRUB_HINT_MS, SCRUB_HINT_REDUCED_MS,
-    stepDuration
+    STEPS, HINT_MS, HINT_REDUCED_MS, RUB_HINT_MS, RUB_HINT_REDUCED_MS,
+    idleTimeout, rubDistance
   } from '#lib/monster-wash/config.js';
   import {
-    createWash, activeStep, tapTool, finishStep, resetWash, statusKey
+    createWash, activeStep, tapTool, addWork, finishStep, resetWash, statusKey,
+    instructionKey
   } from '#lib/monster-wash/washMachine.js';
   import { createWashSound } from '#lib/monster-wash/sound.js';
   import ToolDock from '#lib/monster-wash/ToolDock.svelte';
@@ -20,6 +21,8 @@
   const seed = seedFromUrl(page.url) ?? makeSeed();
   let wash = $state(createWash(seed));
   let effectNonce = $state(0);
+  let finishNonce = $state(0);
+  let finishedId = $state(null);
   let resetNonce = $state(0);
   let restoreNonce = $state(0);
   let paused = $state(false);
@@ -28,72 +31,68 @@
   const reduced = $derived($reducedMotion);
   const sound = createWashSound();
   const current = $derived(activeStep(wash));
-  const liveText = $derived($_(statusKey(wash)));
+  const liveText = $derived(
+    instructionKey(wash)
+      ? `${$_(statusKey(wash))}. ${$_(instructionKey(wash))}`
+      : $_(statusKey(wash))
+  );
 
-  let washTimer = null;
-  let capTimer = null;
-  let contactTimer = null;
+  let idleTimer = null;
   let victoryPlayed = false;
 
-  function clearWashTimer() {
-    if (washTimer) clearTimeout(washTimer);
-    washTimer = null;
+  function clearIdle() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = null;
   }
 
-  function clearScrubTimers() {
-    if (capTimer) clearTimeout(capTimer);
-    if (contactTimer) clearTimeout(contactTimer);
-    capTimer = null;
-    contactTimer = null;
-  }
-
-  function scheduleWash() {
-    clearWashTimer();
-    if (paused || wash.phase !== 'washing') return;
+  function armIdle() {
+    clearIdle();
+    if (paused || wash.phase !== 'working') return;
     const step = STEPS[wash.index];
     if (!step) return;
-    washTimer = setTimeout(() => {
-      washTimer = null;
-      if (paused) return;
-      wash = finishStep(wash);
-    }, stepDuration(step, reduced));
-  }
-
-  function finishScrub() {
-    clearScrubTimers();
-    if (paused || wash.phase !== 'scrubbing') return;
-    wash = finishStep(wash);
-  }
-
-  function armScrub() {
-    clearScrubTimers();
-    const cap = reduced ? SCRUB.reducedCapMs : SCRUB.capMs;
-    capTimer = setTimeout(finishScrub, cap);
+    idleTimer = setTimeout(() => {
+      idleTimer = null;
+      finishCurrent();
+    }, idleTimeout(step, reduced));
   }
 
   function touch() {
     lastInput += 1;
     showHint = false;
+    armIdle();
   }
 
-  function onScrubStart() {
+  function finishCurrent() {
+    if (wash.phase !== 'working') return;
+    const step = STEPS[wash.index];
+    clearIdle();
+    finishedId = step.id;
+    finishNonce += 1;
+    wash = finishStep(wash);
+    showHint = false;
+    sound.stepDone(step.id);
     touch();
-    if (wash.phase !== 'scrubbing' || contactTimer) return;
-    const contact = reduced ? SCRUB.reducedContactMs : SCRUB.contactMs;
-    contactTimer = setTimeout(finishScrub, contact);
   }
 
-  function onScrubMove() {
+  function onRub(travel) {
+    if (wash.phase !== 'working' || !(travel > 0)) return;
+    const step = STEPS[wash.index];
+    if (!step) return;
+    wash = addWork(wash, travel / rubDistance(step, reduced));
+    sound.rub(step.id);
     touch();
-    sound.scrub();
+    if (wash.work >= 1) finishCurrent();
   }
 
-  function onScrubEnd() {
+  function onRubStart() {
+    touch();
+  }
+
+  function onRubEnd() {
     touch();
   }
 
   function tap(id) {
-    touch();
     const before = wash;
     const next = tapTool(wash, id);
     if (next === before) return;
@@ -102,20 +101,19 @@
     sound.tap();
     if (next.nudge !== before.nudge) {
       sound.nudge();
+      touch();
       return;
     }
 
     effectNonce += 1;
-    if (id !== 'scrub' && typeof sound[id] === 'function') sound[id]();
-    if (next.phase === 'washing') scheduleWash();
-    if (next.phase === 'scrubbing') armScrub();
+    touch();
   }
 
   function playAgain() {
     sound.splat();
-    clearWashTimer();
-    clearScrubTimers();
+    clearIdle();
     wash = resetWash(wash, makeSeed());
+    finishedId = null;
     effectNonce += 1;
     resetNonce += 1;
     touch();
@@ -123,21 +121,14 @@
 
   function pausePlay() {
     paused = true;
-    clearWashTimer();
-    clearScrubTimers();
+    clearIdle();
     showHint = false;
   }
 
   function resumePlay() {
     paused = false;
-    if (wash.phase === 'washing') {
-      effectNonce += 1;
-      scheduleWash();
-    } else if (wash.phase === 'scrubbing') {
-      armScrub();
-      restoreNonce += 1;
-      showHint = false;
-    }
+    if (wash.phase === 'working') restoreNonce += 1;
+    touch();
   }
 
   function onVisibility() {
@@ -153,18 +144,18 @@
     pausePlay();
   }
 
-  // Reset the idle clock on every touch, and let the hint follow the phase:
-  // a tool tap while waiting, a rub while scrubbing.
+  // Reset the idle hint clock on every touch, and let the hint follow the
+  // phase: a tool tap while waiting, a rub while the tool is in hand.
   $effect(() => {
     lastInput;
     const phase = wash.phase;
-    if (paused || phase === 'washing' || phase === 'victory') {
+    if (paused || phase === 'victory') {
       showHint = false;
       return;
     }
 
-    const wait = phase === 'scrubbing'
-      ? (reduced ? SCRUB_HINT_REDUCED_MS : SCRUB_HINT_MS)
+    const wait = phase === 'working'
+      ? (reduced ? RUB_HINT_REDUCED_MS : RUB_HINT_MS)
       : (reduced ? HINT_REDUCED_MS : HINT_MS);
     showHint = false;
     const id = setTimeout(() => {
@@ -200,8 +191,7 @@
   });
 
   onDestroy(() => {
-    clearWashTimer();
-    clearScrubTimers();
+    clearIdle();
     sound.dispose();
   });
 </script>
@@ -213,18 +203,21 @@
     data-phase={wash.phase}
     data-step={current?.id ?? 'done'}
     data-dirt={wash.dirt.toFixed(2)}
+    data-work={wash.work.toFixed(2)}
     data-washes={wash.washes}
   >
     <WashScene
       {wash}
       {reduced}
       {effectNonce}
+      {finishNonce}
+      {finishedId}
       {resetNonce}
       {restoreNonce}
       {showHint}
-      onScrubStart={onScrubStart}
-      onScrubMove={onScrubMove}
-      onScrubEnd={onScrubEnd}
+      onRubStart={onRubStart}
+      onRub={onRub}
+      onRubEnd={onRubEnd}
     />
 
     {#if wash.phase === 'victory'}

@@ -1,22 +1,26 @@
 <script>
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount, onDestroy, untrack } from 'svelte';
   import { settings } from '#lib/stores/settings.js';
   import { EYE_ANCHOR, STEPS, particleBudget } from './config.js';
   import { brushPath, brushRadius, makeSplats } from './dirt.js';
+  import { maskGridFromAlpha, isOnMask } from './mask.js';
   import { createParticleField } from './particles.js';
   import Eye from './Eye.svelte';
   import GhostHand from './GhostHand.svelte';
+  import ToolProp from './ToolProp.svelte';
 
   let {
     wash,
     reduced = false,
     effectNonce = 0,
+    finishNonce = 0,
+    finishedId = null,
     resetNonce = 0,
     restoreNonce = 0,
     showHint = false,
-    onScrubStart,
-    onScrubMove,
-    onScrubEnd
+    onRubStart,
+    onRub,
+    onRubEnd
   } = $props();
 
   let sceneEl = $state(null);
@@ -37,16 +41,26 @@
   let eyeMood = $state('idle');
 
   let maskImg = null;
+  let maskGrid = null;
   let field = null;
   let observer = null;
   let alive = true;
   let lastNonce = -1;
+  let lastFinish = -1;
   let lastRestore = 0;
   let sawReset = false;
   let lastPoint = null;
   let activePointer = null;
-  let lastMudAt = 0;
+  let wasOver = false;
+  let lastBurstAt = 0;
+  let lastFoamAt = 0;
+  let toolX = $state(62);
+  let toolY = $state(62);
+  let toolTilt = $state(0);
   const timers = new Set();
+
+  const activeStep = $derived(STEPS[wash.index]);
+  const toolVisible = $derived(wash.phase === 'working');
 
   function later(fn, ms) {
     const id = setTimeout(() => {
@@ -114,6 +128,24 @@
 
   function maskReady() {
     return !!maskImg && maskImg.naturalWidth > 0;
+  }
+
+  // One small alpha grid is enough for the whole game: pointer coordinates are
+  // normalised, so it survives a resize without re-reading the mask.
+  function buildMaskGrid() {
+    if (!maskReady()) return null;
+    try {
+      const cols = 48;
+      const rows = 32;
+      const off = document.createElement('canvas');
+      off.width = cols;
+      off.height = rows;
+      const ctx = off.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(maskImg, 0, 0, cols, rows);
+      return maskGridFromAlpha(ctx.getImageData(0, 0, cols, rows).data, cols, rows);
+    } catch {
+      return null;
+    }
   }
 
   function drawDirt() {
@@ -218,129 +250,262 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  function runEffect(step) {
+  function clearFoam() {
+    if (!foamCanvas) return;
+    const ctx = foamCanvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, foamCanvas.width, foamCanvas.height);
+  }
+
+  function beginStep(step) {
     if (!step) return;
     clearTimers();
+    shine = false;
+    shower = false;
+    shiver = false;
+    toolX = 62;
+    toolY = 62;
+    toolTilt = 0;
 
-    if (step.id === 'suds') {
+    if (step.mode === 'soap') {
+      clearFoam();
+      lastFoamAt = 0;
       foamOpacity = 1;
       dirtFade = 1;
-      field?.burst('foam', { x: 0.5, y: 0.38, count: 24 });
-      later(() => field?.burst('foam', { x: 0.34, y: 0.44, count: 14 }), 220);
-      later(() => field?.burst('foam', { x: 0.66, y: 0.44, count: 14 }), 420);
-      return;
-    }
-
-    if (step.id === 'scrub') {
-      foamOpacity = 1;
-      dirtFade = 1;
-      return;
-    }
-
-    if (step.id === 'rinse') {
-      eyeMood = 'rinse';
-      foamOpacity = 0;
-      shower = true;
-      field?.burst('water', { x: 0.5, y: 0.1, count: 30 });
-      later(() => field?.burst('water', { x: 0.32, y: 0.1, count: 20 }), 260);
-      later(() => field?.burst('water', { x: 0.68, y: 0.1, count: 20 }), 480);
-      later(() => { dirtFade = 0; }, 300);
-      later(() => { shower = false; }, 1250);
-      return;
-    }
-
-    if (step.id === 'dry') {
       eyeMood = 'idle';
-      shower = false;
+      return;
+    }
+
+    if (step.mode === 'scrub') {
+      foamOpacity = 1;
+      dirtFade = 1;
+      eyeMood = 'scrub';
+      return;
+    }
+
+    if (step.mode === 'rinse') {
+      foamOpacity = 1;
+      eyeMood = 'rinse';
+      return;
+    }
+
+    if (step.mode === 'dry') {
+      eyeMood = 'dry';
       shiver = true;
-      field?.burst('dry', { x: 0.46, y: 0.42, count: 26 });
-      later(() => field?.burst('dry', { x: 0.62, y: 0.42, count: 20 }), 180);
       later(() => { shiver = false; }, 700);
       return;
     }
 
-    if (step.id === 'shine') {
+    eyeMood = 'idle';
+  }
+
+  function completeStep(id) {
+    clearTimers();
+    if (id === 'suds') {
+      drawFoam();
+      foamOpacity = 1;
+      field?.burst('foam', { x: 0.5, y: 0.38, count: 24 });
+      later(() => field?.burst('foam', { x: 0.34, y: 0.44, count: 14 }), 180);
+      later(() => field?.burst('foam', { x: 0.66, y: 0.44, count: 14 }), 360);
+      return;
+    }
+
+    if (id === 'scrub') {
+      dirtFade = 0.7;
+      field?.burst('mud', { x: 0.5, y: 0.46, count: 12 });
+      return;
+    }
+
+    if (id === 'rinse') {
+      foamOpacity = 0;
+      dirtFade = 0;
+      shower = true;
+      later(() => { shower = false; }, 600);
+      return;
+    }
+
+    if (id === 'dry') {
+      shiver = false;
       eyeMood = 'idle';
+      return;
+    }
+
+    if (id === 'shine') {
       shine = true;
+      eyeMood = 'happy';
       field?.burst('sparkle', { x: 0.5, y: 0.4, count: 28 });
-      later(() => field?.burst('sparkle', { x: 0.35, y: 0.32, count: 18 }), 220);
-      later(() => field?.burst('sparkle', { x: 0.66, y: 0.34, count: 18 }), 420);
+      later(() => field?.burst('sparkle', { x: 0.35, y: 0.32, count: 18 }), 180);
+      later(() => field?.burst('sparkle', { x: 0.66, y: 0.34, count: 18 }), 360);
     }
   }
 
   function pointFrom(event) {
     const rect = truckStack.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
     return {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
+      x,
+      y,
+      u: x / rect.width,
+      v: y / rect.height,
       width: rect.width,
       height: rect.height
     };
   }
 
-  function eraseAt(point) {
-    if (!dirtCanvas || !foamCanvas || !point.width || !point.height) return;
+  function updateTool(event, dx = 0) {
+    if (!sceneEl) return;
+    const rect = sceneEl.getBoundingClientRect();
+    toolX = ((event.clientX - rect.left) / rect.width) * 100;
+    toolY = ((event.clientY - rect.top) / rect.height) * 100;
+    if (!reduced) toolTilt = Math.max(-7, Math.min(7, dx * 0.4));
+  }
+
+  function eraseCanvasAt(canvas, point, strength, scale = 1) {
+    if (!canvas || !point.width || !point.height) return;
     const dpr = dprNow();
     const x = point.x * dpr;
     const y = point.y * dpr;
     const radius = brushRadius(point.width) * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.globalCompositeOperation = 'destination-out';
+    const clear = ctx.createRadialGradient(x, y, 0, x, y, radius * scale);
+    clear.addColorStop(0, `rgba(0,0,0,${strength})`);
+    clear.addColorStop(0.55, `rgba(0,0,0,${strength * 0.55})`);
+    clear.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = clear;
+    ctx.beginPath();
+    ctx.arc(x, y, radius * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
 
-    for (const [canvas, strength, scale] of [
-      [dirtCanvas, 0.96, 1],
-      [foamCanvas, 0.62, 0.82]
-    ]) {
-      const ctx = canvas.getContext('2d');
-      ctx.globalCompositeOperation = 'destination-out';
-      const clear = ctx.createRadialGradient(x, y, 0, x, y, radius * scale);
-      clear.addColorStop(0, `rgba(0,0,0,${strength})`);
-      clear.addColorStop(0.55, `rgba(0,0,0,${strength * 0.55})`);
-      clear.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = clear;
-      ctx.beginPath();
-      ctx.arc(x, y, radius * scale, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalCompositeOperation = 'source-over';
-    }
+  function eraseDirtAt(point) {
+    eraseCanvasAt(dirtCanvas, point, 0.96);
+  }
 
+  function eraseFoamAt(point) {
+    eraseCanvasAt(foamCanvas, point, 0.62, 0.82);
+  }
+
+  function paintFoamAt(point) {
+    if (!foamCanvas || !maskReady() || !point.width || !point.height) return;
     const now = performance.now();
-    if (now - lastMudAt > 120) {
-      lastMudAt = now;
-      field?.burst('mud', {
-        x: point.x / point.width,
-        y: point.y / point.height,
-        count: 1
-      });
+    if (now - lastFoamAt < 45) return;
+    lastFoamAt = now;
+    const dpr = dprNow();
+    const x = point.x * dpr;
+    const y = point.y * dpr;
+    const radius = brushRadius(point.width) * dpr * 0.92;
+    const ctx = foamCanvas.getContext('2d');
+
+    ctx.globalCompositeOperation = 'source-over';
+    const foam = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    foam.addColorStop(0, 'rgba(255,255,255,0.46)');
+    foam.addColorStop(0.45, 'rgba(226,248,255,0.34)');
+    foam.addColorStop(0.8, 'rgba(190,236,255,0.16)');
+    foam.addColorStop(1, 'rgba(174,230,255,0)');
+    ctx.fillStyle = foam;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(maskImg, 0, 0, foamCanvas.width, foamCanvas.height);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function burstAt(kind, point) {
+    const now = performance.now();
+    if (now - lastBurstAt < 80) return;
+    lastBurstAt = now;
+    field?.burst(kind, { x: point.u, y: point.v, count: 1 });
+  }
+
+  function paintAt(point) {
+    const step = STEPS[wash.index];
+    if (!step) return;
+
+    if (step.mode === 'soap') {
+      paintFoamAt(point);
+      burstAt('foam', point);
+      return;
     }
+
+    if (step.mode === 'scrub') {
+      eraseDirtAt(point);
+      eraseFoamAt(point);
+      burstAt('mud', point);
+      return;
+    }
+
+    if (step.mode === 'rinse') {
+      eraseFoamAt(point);
+      burstAt('water', point);
+      return;
+    }
+
+    if (step.mode === 'dry') {
+      eraseFoamAt(point);
+      burstAt('dry', point);
+      return;
+    }
+
+    eraseFoamAt(point);
+    burstAt('sparkle', point);
   }
 
   function down(event) {
-    if (wash.phase !== 'scrubbing') return;
+    if (wash.phase !== 'working') return;
+    const point = pointFrom(event);
     activePointer = event.pointerId;
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    lastPoint = pointFrom(event);
-    eraseAt(lastPoint);
-    onScrubStart?.(event);
+    lastPoint = point;
+    updateTool(event);
+    wasOver = isOnMask(maskGrid, point.u, point.v);
+    if (wasOver) {
+      onRubStart?.();
+      paintAt(point);
+    }
   }
 
   function move(event) {
     if (activePointer !== event.pointerId) return;
+    if (wash.phase !== 'working') return;
     const point = pointFrom(event);
+    const dx = lastPoint ? point.x - lastPoint.x : 0;
+    updateTool(event, dx);
+
     if (lastPoint) {
+      const previousOver = isOnMask(maskGrid, lastPoint.u, lastPoint.v);
+      const over = isOnMask(maskGrid, point.u, point.v);
       for (const step of brushPath(lastPoint.x, lastPoint.y, point.x, point.y, 6)) {
-        eraseAt({ ...point, x: step.x, y: step.y });
+        const along = {
+          ...point,
+          x: step.x,
+          y: step.y,
+          u: step.x / point.width,
+          v: step.y / point.height
+        };
+        if (isOnMask(maskGrid, along.u, along.v)) paintAt(along);
       }
-    } else {
-      eraseAt(point);
+      if (over && !wasOver) onRubStart?.();
+      if (previousOver && over) {
+        const travel = Math.hypot(dx, point.y - lastPoint.y) / point.width;
+        if (travel > 0) onRub?.(travel);
+      }
+      wasOver = over;
     }
+
     lastPoint = point;
-    onScrubMove?.(event);
   }
 
   function up(event) {
     if (activePointer !== event.pointerId) return;
     activePointer = null;
     lastPoint = null;
-    onScrubEnd?.(event);
+    wasOver = false;
+    onRubEnd?.();
     if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -348,54 +513,62 @@
 
   $effect(() => {
     resetNonce;
-    const seed = wash.seed;
     if (!ready) return;
-    clearTimers();
-    activePointer = null;
-    lastPoint = null;
-    drawDirt();
-    drawFoam();
-    dirtFade = 1;
-    foamOpacity = 0;
-    shine = false;
-    shower = false;
-    shiver = false;
-    eyeMood = 'idle';
+    // Work updates replace the wash object on every rub. Keep this reset tied
+    // to the replay nonce, not to the seed read inside the draw helpers.
+    untrack(() => {
+      clearTimers();
+      activePointer = null;
+      lastPoint = null;
+      wasOver = false;
+      drawDirt();
+      drawFoam();
+      dirtFade = 1;
+      foamOpacity = 0;
+      shine = false;
+      shower = false;
+      shiver = false;
+      eyeMood = 'idle';
+      toolX = 62;
+      toolY = 62;
+      toolTilt = 0;
+      lastBurstAt = 0;
+      lastFoamAt = 0;
 
-    if (sawReset) {
-      field?.burst('mud', { x: 0.5, y: 0.32, count: 22 });
-    }
-    sawReset = true;
+      if (sawReset) {
+        field?.burst('mud', { x: 0.5, y: 0.32, count: 22 });
+      }
+      sawReset = true;
+    });
   });
 
-  // A hidden tab that comes back mid-Scrub must not look like a new round:
-  // keep the foam, redraw the coarse dirt, and never fire the replay splash.
+  // A hidden tab that comes back mid-rub must keep the work and the pixels the
+  // child already changed. Only the in-flight pointer is dropped.
   $effect(() => {
     const nonce = restoreNonce;
     if (!ready || nonce === lastRestore) return;
     lastRestore = nonce;
     activePointer = null;
     lastPoint = null;
-    drawDirt();
-    drawFoam();
-    dirtFade = 1;
-    foamOpacity = 1;
-    shine = false;
+    wasOver = false;
   });
 
   $effect(() => {
     const nonce = effectNonce;
     const phase = wash.phase;
+    const index = wash.index;
     if (!ready || nonce === lastNonce) return;
     lastNonce = nonce;
+    if (phase !== 'working') return;
+    beginStep(STEPS[index]);
+  });
 
-    if (phase === 'scrubbing') {
-      foamOpacity = 1;
-      dirtFade = 1;
-      return;
-    }
-    if (phase !== 'washing') return;
-    runEffect(STEPS[wash.index]);
+  $effect(() => {
+    const nonce = finishNonce;
+    const id = finishedId;
+    if (!ready || nonce === lastFinish || !id) return;
+    lastFinish = nonce;
+    completeStep(id);
   });
 
   onMount(() => {
@@ -413,6 +586,7 @@
       ]);
       if (!alive) return;
 
+      maskGrid = buildMaskGrid();
       field = createParticleField(particleCanvas, {
         reduced,
         budget: particleBudget($settings.ageLevel)
@@ -450,7 +624,7 @@
   );
 </script>
 
-<div class="scene" bind:this={sceneEl} class:scrubbing={wash.phase === 'scrubbing'}>
+<div class="scene" bind:this={sceneEl} class:working={wash.phase === 'working'}>
   <div class="world" bind:this={worldEl}>
     <img
       class="bg"
@@ -464,7 +638,7 @@
     <div
       class="truck-stack"
     bind:this={truckStack}
-    data-scrub-surface
+    data-rub-surface
     role="img"
     aria-label="Grumble the monster truck"
     class:shiver
@@ -499,13 +673,25 @@
       </div>
     </div>
   </div>
+
+  {#if toolVisible && activeStep}
+    <span
+      class="tool-follow"
+      data-tool-follow
+      style="left:{toolX}%;top:{toolY}%;--tilt:{toolTilt}deg"
+      aria-hidden="true"
+    >
+      <ToolProp name={activeStep.icon} size={64} />
+    </span>
+  {/if}
+
   <div class="vignette" aria-hidden="true"></div>
 
   <div class="water-sheet" class:on={shower} aria-hidden="true"></div>
   <canvas class="particles" bind:this={particleCanvas} aria-hidden="true"></canvas>
 
-  {#if showHint && wash.phase === 'scrubbing'}
-    <span class="scrub-hint" data-hint="scrub" aria-hidden="true">
+  {#if showHint && wash.phase === 'working'}
+    <span class="scrub-hint" data-hint="rub" aria-hidden="true">
       <GhostHand mode="rub" />
     </span>
   {/if}
@@ -547,7 +733,7 @@
     transform: translateX(-50%);
     touch-action: none;
   }
-  .scrubbing .truck-stack { cursor: grabbing; }
+  .working .truck-stack { cursor: grabbing; }
   .truck-shadow {
     position: absolute;
     left: 12%;
@@ -632,6 +818,14 @@
     pointer-events: none;
   }
   .shiver { animation: shiver 0.45s ease-in-out; }
+  .tool-follow {
+    position: absolute;
+    z-index: 3;
+    transform: translate(-50%, -115%) rotate(var(--tilt, 0deg));
+    transform-origin: 50% 100%;
+    pointer-events: none;
+    transition: left 80ms linear, top 80ms linear, transform 80ms ease-out;
+  }
   .scrub-hint {
     position: absolute;
     z-index: 5;
@@ -663,5 +857,6 @@
     .water-sheet.on { animation-duration: 0.01ms; }
     .shiver { animation: none; }
     .truck-stack.victory { animation: none; }
+    .tool-follow { transition: none; transform: translate(-50%, -115%); }
   }
 </style>

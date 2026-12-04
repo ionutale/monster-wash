@@ -13,7 +13,7 @@ export default defineConfig({
   workers: 1,
   reporter: 'html',
   use: {
-    baseURL: `http://localhost:${port}`,
+    baseURL: `http://127.0.0.1:${port}`,
     trace: 'on-first-retry',
     headless: !process.env.HEADED,
     viewport: { width: 390, height: 844 },
@@ -23,8 +23,12 @@ export default defineConfig({
     serviceWorkers: 'block'
   },
   webServer: {
-    command: `pnpm build && pnpm preview --port ${port}`,
-    port,
+    // A direct binary, not `pnpm preview`: Playwright must own the process it
+    // kills at teardown. The build runs in pretest:e2e.
+    command: `node_modules/.bin/vite preview --port ${port} --host 127.0.0.1`,
+    // Vite's default localhost binding is IPv6 here, while Playwright's
+    // readiness check resolves IPv4. Bind and poll the same address.
+    url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI
   },
   projects: [

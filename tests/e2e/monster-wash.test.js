@@ -2,14 +2,29 @@ import { test, expect } from '@playwright/test';
 
 const root = (page) => page.locator('.monster-wash');
 
-async function dragTruck(page) {
-  const box = await page.locator('[data-scrub-surface]').boundingBox();
-  const x = box.x + box.width * 0.35;
-  const y = box.y + box.height * 0.5;
-  await page.mouse.move(x, y);
+async function rubTruck(page, passes = 7) {
+  const box = await page.locator('[data-rub-surface]').boundingBox();
+  const x1 = box.x + box.width * 0.25;
+  const x2 = box.x + box.width * 0.75;
+  const y1 = box.y + box.height * 0.45;
+  const y2 = box.y + box.height * 0.55;
+  await page.mouse.move(x1, y1);
   await page.mouse.down();
-  await page.mouse.move(x + 60, y + 20, { steps: 6 });
+  for (let i = 0; i < passes; i += 1) {
+    await page.mouse.move(i % 2 === 0 ? x2 : x1, i % 3 === 0 ? y1 : y2, { steps: 6 });
+  }
   await page.mouse.up();
+}
+
+async function startStep(page, tool) {
+  await page.locator(`[data-tool="${tool}"]`).click();
+  await expect(root(page)).toHaveAttribute('data-phase', 'working');
+}
+
+async function finishStep(page, tool) {
+  await startStep(page, tool);
+  await rubTruck(page);
+  await expect(root(page)).not.toHaveAttribute('data-step', tool, { timeout: 3000 });
 }
 
 test.beforeEach(async ({ page }) => {
@@ -19,25 +34,23 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('plays the five-step wash and replays', async ({ page }) => {
-  // A locked tool is aria-disabled but still gives a playful nudge; force the
-  // tap past Playwright's enabled check to exercise the child's real gesture.
   await page.locator('[data-tool="rinse"]').click({ force: true });
   await expect(root(page)).toHaveAttribute('data-step', 'suds');
 
-  await page.locator('[data-tool="suds"]').click();
-  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 2000 });
+  await finishStep(page, 'suds');
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub');
 
-  await page.locator('[data-tool="scrub"]').click();
-  await expect(root(page)).toHaveAttribute('data-phase', 'scrubbing');
-  await dragTruck(page);
-  await expect(root(page)).toHaveAttribute('data-step', 'rinse', { timeout: 2500 });
+  await finishStep(page, 'scrub');
+  await expect(root(page)).toHaveAttribute('data-step', 'rinse');
 
-  await page.locator('[data-tool="rinse"]').click();
-  await expect(root(page)).toHaveAttribute('data-step', 'dry', { timeout: 2000 });
-  await page.locator('[data-tool="dry"]').click();
-  await expect(root(page)).toHaveAttribute('data-step', 'shine', { timeout: 2000 });
-  await page.locator('[data-tool="shine"]').click();
-  await expect(root(page)).toHaveAttribute('data-phase', 'victory', { timeout: 2000 });
+  await finishStep(page, 'rinse');
+  await expect(root(page)).toHaveAttribute('data-step', 'dry');
+
+  await finishStep(page, 'dry');
+  await expect(root(page)).toHaveAttribute('data-step', 'shine');
+
+  await finishStep(page, 'shine');
+  await expect(root(page)).toHaveAttribute('data-phase', 'victory', { timeout: 3000 });
 
   await expect(page.locator('[data-action="again"]')).toBeVisible();
   await page.locator('[data-action="again"]').click();
@@ -46,18 +59,44 @@ test('plays the five-step wash and replays', async ({ page }) => {
   await expect(root(page)).toHaveAttribute('data-washes', '1');
 });
 
-test('scrub finishes without a drag', async ({ page }) => {
-  await page.locator('[data-tool="suds"]').click();
-  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 2000 });
-  await page.locator('[data-tool="scrub"]').click();
-  await expect(root(page)).toHaveAttribute('data-step', 'rinse', { timeout: 2500 });
+test('a tap alone does not advance', async ({ page }) => {
+  await startStep(page, 'suds');
+  await page.waitForTimeout(600);
+  await expect(root(page)).toHaveAttribute('data-step', 'suds');
+  await expect(root(page)).toHaveAttribute('data-phase', 'working');
+  await expect(root(page)).toHaveAttribute('data-work', '0.00');
+
+  await rubTruck(page);
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
 });
 
-test('a rapid double tap advances one step only', async ({ page }) => {
+test('the tool follows the step', async ({ page }) => {
+  await startStep(page, 'suds');
+  await expect(page.locator('[data-tool-prop="suds"]')).toBeVisible();
+  await rubTruck(page);
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
+
+  await startStep(page, 'scrub');
+  await expect(page.locator('[data-tool-prop="scrub"]')).toBeVisible();
+});
+
+test('the idle timeout completes a step', async ({ page }) => {
+  await startStep(page, 'suds');
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 6000 });
+});
+
+test('shows a rub hint after idling', async ({ page }) => {
+  await startStep(page, 'suds');
+  await expect(page.locator('[data-hint="rub"]')).toBeVisible({ timeout: 2000 });
+});
+
+test('rapid double tap does not skip', async ({ page }) => {
   await page.locator('[data-tool="suds"]').dblclick();
-  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 2000 });
+  await expect(root(page)).toHaveAttribute('data-phase', 'working');
   await page.waitForTimeout(600);
-  await expect(root(page)).toHaveAttribute('data-step', 'scrub');
+  await expect(root(page)).toHaveAttribute('data-step', 'suds');
+  await rubTruck(page);
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
 });
 
 test('keeps 64px tools at 320px and wraps the dock', async ({ page }) => {
@@ -89,69 +128,137 @@ test('loads the painted stage', async ({ page }) => {
   const truckWidth = await page.locator('img[data-truck]').evaluate((img) => img.naturalWidth);
   expect(bgWidth).toBeGreaterThan(0);
   expect(truckWidth).toBeGreaterThan(0);
-  await expect(page.locator('[data-scrub-surface]')).toBeVisible();
+  await expect(page.locator('[data-rub-surface]')).toBeVisible();
 });
 
 test('still plays when the truck art fails to load', async ({ page }) => {
   await page.route('**/art/monster-wash/truck.webp', (route) => route.abort());
   await page.reload();
-  await page.locator('[data-tool="suds"]').click();
-  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 2000 });
+  await expect(root(page)).toHaveAttribute('data-phase', 'idle');
+  await finishStep(page, 'suds');
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub');
 });
 
-test('shows a tool hint after idling', async ({ page }) => {
-  await expect(page.locator('[data-hint="tool"]')).toBeVisible({ timeout: 4000 });
+test('rubbing the empty corner does nothing', async ({ page }) => {
+  await startStep(page, 'suds');
+  const box = await page.locator('[data-rub-surface]').boundingBox();
+  const x1 = box.x + 2;
+  const y1 = box.y + 2;
+  const x2 = box.x + box.width * 0.08;
+  const y2 = box.y + box.height * 0.08;
+  await page.mouse.move(x1, y1);
+  await page.mouse.down();
+  for (let i = 0; i < 7; i += 1) {
+    await page.mouse.move(i % 2 === 0 ? x2 : x1, i % 2 === 0 ? y2 : y1, { steps: 4 });
+  }
+  await page.mouse.up();
+
+  await expect(root(page)).toHaveAttribute('data-step', 'suds');
+  await expect(root(page)).toHaveAttribute('data-phase', 'working');
+  await expect(root(page)).toHaveAttribute('data-work', '0.00');
+
+  await rubTruck(page);
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
 });
 
-test('re-arms a step after the tab is hidden and shown', async ({ page }) => {
-  // Use the full 2.2s suds beat so the assertion can observe the re-armed step
-  // before it advances, instead of racing the 350ms reduced-motion beat.
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.locator('[data-tool="suds"]').click({ force: true });
+test('continuous rubbing outlasts the idle timeout', async ({ page }) => {
+  await startStep(page, 'suds');
+  const box = await page.locator('[data-rub-surface]').boundingBox();
+  const x = box.x + box.width * 0.5;
+  const y = box.y + box.height * 0.5;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 0; i < 12; i += 1) {
+    await page.mouse.move(x + (i % 2 === 0 ? 2 : -2), y, { steps: 2 });
+    await page.waitForTimeout(400);
+  }
+  await page.mouse.up();
+
+  await expect(root(page)).toHaveAttribute('data-step', 'suds');
+  await expect(root(page)).toHaveAttribute('data-phase', 'working');
+  await rubTruck(page);
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
+});
+
+test('hide/show keeps work and suds', async ({ page }) => {
+  await startStep(page, 'suds');
+  await rubTruck(page, 2);
+  const before = Number(await root(page).getAttribute('data-work'));
+  expect(before).toBeGreaterThan(0);
+
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(500);
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: false });
     document.dispatchEvent(new Event('visibilitychange'));
   });
+
+  await expect(root(page)).toHaveAttribute('data-phase', 'working');
   await expect(root(page)).toHaveAttribute('data-step', 'suds');
+  const after = Number(await root(page).getAttribute('data-work'));
+  expect(after).toBeGreaterThanOrEqual(before);
+
+  await rubTruck(page);
   await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
 });
 
-test('replays twice without stale dirt', async ({ page }) => {
-  for (let round = 0; round < 2; round += 1) {
-    await page.locator('[data-tool="suds"]').click();
-    await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 2000 });
-    await page.locator('[data-tool="scrub"]').click();
-    await dragTruck(page);
-    await expect(root(page)).toHaveAttribute('data-step', 'rinse', { timeout: 2500 });
-    await page.locator('[data-tool="rinse"]').click();
-    await expect(root(page)).toHaveAttribute('data-step', 'dry', { timeout: 2000 });
-    await page.locator('[data-tool="dry"]').click();
-    await expect(root(page)).toHaveAttribute('data-step', 'shine', { timeout: 2000 });
-    await page.locator('[data-tool="shine"]').click();
-    await expect(root(page)).toHaveAttribute('data-phase', 'victory', { timeout: 3000 });
-    await page.locator('[data-action="again"]').click();
-    await expect(root(page)).toHaveAttribute('data-washes', String(round + 1));
-    await expect(root(page)).toHaveAttribute('data-step', 'suds');
-  }
+test('pageshow keeps work', async ({ page }) => {
+  await startStep(page, 'suds');
+  await rubTruck(page, 2);
+  const before = Number(await root(page).getAttribute('data-work'));
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => {
+    const event = new Event('pageshow');
+    Object.defineProperty(event, 'persisted', { value: true });
+    window.dispatchEvent(event);
+  });
+
+  await expect(root(page)).toHaveAttribute('data-phase', 'working');
+  await expect(root(page)).toHaveAttribute('data-step', 'suds');
+  const after = Number(await root(page).getAttribute('data-work'));
+  expect(after).toBeGreaterThanOrEqual(before);
+
+  await rubTruck(page);
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
 });
 
-test('restores a scrub in progress without losing the suds', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.locator('[data-tool="suds"]').click({ force: true });
-  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 4000 });
-  await page.locator('[data-tool="scrub"]').click({ force: true });
-  await expect(root(page)).toHaveAttribute('data-phase', 'scrubbing');
-  await page.waitForTimeout(700);
+test('leaving and re-entering the truck keeps going', async ({ page }) => {
+  await startStep(page, 'suds');
+  const box = await page.locator('[data-rub-surface]').boundingBox();
+  const x = box.x + box.width * 0.5;
+  const y = box.y + box.height * 0.5;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 20, y, { steps: 3 });
+  await page.mouse.move(box.x + 2, box.y + 2, { steps: 4 });
+  await page.mouse.move(x, y, { steps: 4 });
+  await page.mouse.up();
 
-  const before = await page.locator('canvas.foam').evaluate(
+  await expect(root(page)).toHaveAttribute('data-phase', 'working');
+  await expect(root(page)).toHaveAttribute('data-step', 'suds');
+  await rubTruck(page);
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
+});
+
+test('restores a rub in progress without losing the suds', async ({ page }) => {
+  await finishStep(page, 'suds');
+  await startStep(page, 'scrub');
+  await rubTruck(page, 2);
+
+  const before = Number(await root(page).getAttribute('data-work'));
+  expect(before).toBeGreaterThan(0);
+  const foam = await page.locator('canvas.foam').evaluate(
     (el) => Number(getComputedStyle(el).opacity)
   );
-  expect(before).toBeGreaterThan(0.5);
+  expect(foam).toBeGreaterThan(0.5);
 
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
@@ -163,30 +270,27 @@ test('restores a scrub in progress without losing the suds', async ({ page }) =>
     document.dispatchEvent(new Event('visibilitychange'));
   });
 
-  await expect(root(page)).toHaveAttribute('data-phase', 'scrubbing');
-  await page.waitForTimeout(600);
-  const after = await page.locator('canvas.foam').evaluate(
+  await expect(root(page)).toHaveAttribute('data-phase', 'working');
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub');
+  const after = Number(await root(page).getAttribute('data-work'));
+  expect(after).toBeGreaterThanOrEqual(before);
+  const foamAfter = await page.locator('canvas.foam').evaluate(
     (el) => Number(getComputedStyle(el).opacity)
   );
-  expect(after).toBeGreaterThan(0.5);
+  expect(foamAfter).toBeGreaterThan(0.5);
+
+  await rubTruck(page);
+  await expect(root(page)).toHaveAttribute('data-step', 'rinse', { timeout: 3000 });
 });
 
-test('a persisted pageshow re-arms a paused wash', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.locator('[data-tool="suds"]').click({ force: true });
-
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await page.waitForTimeout(2500);
-
-  await page.evaluate(() => {
-    const event = new Event('pageshow');
-    Object.defineProperty(event, 'persisted', { value: true });
-    window.dispatchEvent(event);
-  });
-
-  await expect(root(page)).toHaveAttribute('data-step', 'suds');
-  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 4000 });
+test('replays twice without stale dirt', async ({ page }) => {
+  for (let round = 0; round < 2; round += 1) {
+    for (const tool of ['suds', 'scrub', 'rinse', 'dry', 'shine']) {
+      await finishStep(page, tool);
+    }
+    await expect(root(page)).toHaveAttribute('data-phase', 'victory', { timeout: 3000 });
+    await page.locator('[data-action="again"]').click();
+    await expect(root(page)).toHaveAttribute('data-washes', String(round + 1));
+    await expect(root(page)).toHaveAttribute('data-step', 'suds');
+  }
 });

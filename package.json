@@ -18,9 +18,11 @@
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run tests/unit tests/behavioral",
+    "pretest:e2e": "pnpm build",
     "test:e2e": "playwright test",
+    "pretest:e2e:pwa": "pnpm build",
     "test:e2e:pwa": "playwright test --project=pwa",
-    "test:all": "vitest run tests/unit tests/behavioral && playwright test"
+    "test:all": "pnpm test && pnpm test:e2e"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.0"
