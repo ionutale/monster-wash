@@ -3,6 +3,11 @@ import { test, expect } from '@playwright/test';
 const root = (page) => page.locator('.monster-wash');
 
 async function rubTruck(page, passes = 7) {
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[data-rub-surface]');
+    const r = el?.getBoundingClientRect();
+    return r && r.width > 10 && r.height > 10;
+  });
   const box = await page.locator('[data-rub-surface]').boundingBox();
   const x1 = box.x + box.width * 0.25;
   const x2 = box.x + box.width * 0.75;
@@ -25,6 +30,16 @@ async function finishStep(page, tool) {
   await startStep(page, tool);
   await rubTruck(page);
   await expect(root(page)).not.toHaveAttribute('data-step', tool, { timeout: 3000 });
+}
+
+async function alphaSum(page, selector) {
+  return page.locator(selector).evaluate((canvas) => {
+    const ctx = canvas.getContext('2d');
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let sum = 0;
+    for (let i = 3; i < data.length; i += 4) sum += data[i];
+    return sum;
+  });
 }
 
 test.beforeEach(async ({ page }) => {
@@ -95,6 +110,62 @@ test('rapid double tap does not skip', async ({ page }) => {
   await expect(root(page)).toHaveAttribute('data-phase', 'working');
   await page.waitForTimeout(600);
   await expect(root(page)).toHaveAttribute('data-step', 'suds');
+  await rubTruck(page);
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
+});
+
+test('Suds paints foam under the finger', async ({ page }) => {
+  await startStep(page, 'suds');
+  await expect.poll(() => alphaSum(page, 'canvas.foam')).toBe(0);
+  await rubTruck(page, 2);
+  await expect.poll(() => alphaSum(page, 'canvas.foam')).toBeGreaterThan(0);
+});
+
+test('Scrub removes dirt', async ({ page }) => {
+  await finishStep(page, 'suds');
+  await startStep(page, 'scrub');
+  const before = await alphaSum(page, 'canvas.dirt');
+  expect(before).toBeGreaterThan(0);
+  await rubTruck(page, 2);
+  await expect.poll(() => alphaSum(page, 'canvas.dirt')).toBeLessThan(before);
+});
+
+test('Dry clears droplets', async ({ page }) => {
+  await finishStep(page, 'suds');
+  await finishStep(page, 'scrub');
+  await finishStep(page, 'rinse');
+  await startStep(page, 'dry');
+  await expect.poll(() => alphaSum(page, 'canvas.detail')).toBeGreaterThan(0);
+  const before = await alphaSum(page, 'canvas.detail');
+  await rubTruck(page, 2);
+  await expect.poll(() => alphaSum(page, 'canvas.detail')).toBeLessThan(before);
+});
+
+test('Shine raises the gloss', async ({ page }) => {
+  await finishStep(page, 'suds');
+  await finishStep(page, 'scrub');
+  await finishStep(page, 'rinse');
+  await finishStep(page, 'dry');
+  await startStep(page, 'shine');
+  await rubTruck(page, 2);
+  const mid = await page.locator('.gloss').evaluate(
+    (el) => Number(getComputedStyle(el).opacity)
+  );
+  expect(mid).toBeGreaterThan(0);
+
+  await rubTruck(page);
+  await expect(root(page)).toHaveAttribute('data-phase', 'victory', { timeout: 3000 });
+  const final = await page.locator('.gloss').evaluate(
+    (el) => Number(getComputedStyle(el).opacity)
+  );
+  expect(final).toBe(1);
+});
+
+test('a resize mid-step stays completable', async ({ page }) => {
+  await startStep(page, 'suds');
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.waitForFunction(() => window.innerWidth === 768 && window.innerHeight === 1024);
+  await page.waitForTimeout(200);
   await rubTruck(page);
   await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
 });

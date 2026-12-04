@@ -30,6 +30,7 @@
   let truckStack = $state(null);
   let dirtCanvas = $state(null);
   let foamCanvas = $state(null);
+  let detailCanvas = $state(null);
   let particleCanvas = $state(null);
 
   let ready = $state(false);
@@ -61,6 +62,11 @@
 
   const activeStep = $derived(STEPS[wash.index]);
   const toolVisible = $derived(wash.phase === 'working');
+  const glossOpacity = $derived(
+    wash.shine ? 1
+      : wash.phase === 'working' && activeStep?.mode === 'polish' ? wash.work
+        : 0
+  );
 
   function later(fn, ms) {
     const id = setTimeout(() => {
@@ -117,12 +123,14 @@
 
     if (truckStack && dirtCanvas && foamCanvas) {
       const rect = truckStack.getBoundingClientRect();
-      for (const canvas of [dirtCanvas, foamCanvas]) {
+      for (const canvas of [dirtCanvas, foamCanvas, detailCanvas].filter(Boolean)) {
         canvas.width = Math.max(1, Math.round(rect.width * dpr));
         canvas.height = Math.max(1, Math.round(rect.height * dpr));
       }
       drawDirt();
       drawFoam();
+      if (activeStep?.mode === 'dry') drawDroplets();
+      else clearDetail();
     }
   }
 
@@ -250,6 +258,78 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  function clearDetail() {
+    if (!detailCanvas) return;
+    const ctx = detailCanvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, detailCanvas.width, detailCanvas.height);
+  }
+
+  function drawDroplets() {
+    if (!detailCanvas || !maskReady()) return;
+    const w = detailCanvas.width;
+    const h = detailCanvas.height;
+    const ctx = detailCanvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    for (const drop of makeSplats(wash.seed + 7, 40)) {
+      const rx = Math.max(1.4, drop.rx * w * 0.06);
+      const ry = rx * 1.55;
+      ctx.save();
+      ctx.translate(drop.x * w, drop.y * h);
+      ctx.rotate(drop.rot * 0.35);
+      ctx.fillStyle = 'rgba(186,236,255,0.78)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.beginPath();
+      ctx.arc(-rx * 0.25, -ry * 0.3, Math.max(0.6, rx * 0.24), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(maskImg, 0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function eraseDetailAt(point) {
+    eraseCanvasAt(detailCanvas, point, 0.92, 0.85);
+  }
+
+  function paintSparkleAt(point) {
+    if (!detailCanvas || !maskReady() || !point.width || !point.height) return;
+    const dpr = dprNow();
+    const x = point.x * dpr;
+    const y = point.y * dpr;
+    const size = brushRadius(point.width) * dpr * 0.55;
+    const ctx = detailCanvas.getContext('2d');
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = 'rgba(255,224,130,0.9)';
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.lineTo(size * 0.22, -size * 0.22);
+    ctx.lineTo(size, 0);
+    ctx.lineTo(size * 0.22, size * 0.22);
+    ctx.lineTo(0, size);
+    ctx.lineTo(-size * 0.22, size * 0.22);
+    ctx.lineTo(-size, 0);
+    ctx.lineTo(-size * 0.22, -size * 0.22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(maskImg, 0, 0, detailCanvas.width, detailCanvas.height);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
   function clearFoam() {
     if (!foamCanvas) return;
     const ctx = foamCanvas.getContext('2d');
@@ -266,6 +346,7 @@
     toolX = 62;
     toolY = 62;
     toolTilt = 0;
+    if (step.mode !== 'dry') clearDetail();
 
     if (step.mode === 'soap') {
       clearFoam();
@@ -290,6 +371,7 @@
     }
 
     if (step.mode === 'dry') {
+      drawDroplets();
       eyeMood = 'dry';
       shiver = true;
       later(() => { shiver = false; }, 700);
@@ -325,6 +407,7 @@
     }
 
     if (id === 'dry') {
+      clearDetail();
       shiver = false;
       eyeMood = 'idle';
       return;
@@ -332,6 +415,7 @@
 
     if (id === 'shine') {
       shine = true;
+      clearDetail();
       eyeMood = 'happy';
       field?.burst('sparkle', { x: 0.5, y: 0.4, count: 28 });
       later(() => field?.burst('sparkle', { x: 0.35, y: 0.32, count: 18 }), 180);
@@ -446,12 +530,12 @@
     }
 
     if (step.mode === 'dry') {
-      eraseFoamAt(point);
+      eraseDetailAt(point);
       burstAt('dry', point);
       return;
     }
 
-    eraseFoamAt(point);
+    paintSparkleAt(point);
     burstAt('sparkle', point);
   }
 
@@ -523,6 +607,7 @@
       wasOver = false;
       drawDirt();
       drawFoam();
+      clearDetail();
       dirtFade = 1;
       foamOpacity = 0;
       shine = false;
@@ -660,7 +745,8 @@
     />
     <canvas class="dirt" bind:this={dirtCanvas} style:opacity={dirtFade}></canvas>
     <canvas class="foam" bind:this={foamCanvas} style:opacity={foamOpacity}></canvas>
-    <div class="gloss" class:on={shine} aria-hidden="true"></div>
+    <canvas class="detail" bind:this={detailCanvas}></canvas>
+    <div class="gloss" style:opacity={glossOpacity} aria-hidden="true"></div>
     <div class="headlight one" class:on={shine} aria-hidden="true"></div>
     <div class="headlight two" class:on={shine} aria-hidden="true"></div>
     <div
@@ -759,7 +845,8 @@
     filter: drop-shadow(0 10px 22px rgba(255, 224, 130, 0.35)) saturate(1.08) brightness(1.06);
   }
   .dirt,
-  .foam {
+  .foam,
+  .detail {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -777,7 +864,6 @@
     background: linear-gradient(118deg, transparent 28%, rgba(255, 255, 255, 0.34) 46%, transparent 58%);
     transition: opacity 0.4s ease;
   }
-  .gloss.on { opacity: 1; }
   .headlight {
     position: absolute;
     width: 6%;
