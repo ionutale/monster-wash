@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { STEPS } from '../../src/lib/monster-wash/config.js';
-import { createWash, toolState, tapTool, finishStep } from '../../src/lib/monster-wash/washMachine.js';
+import {
+  createWash, toolState, tapTool, addWork, finishStep
+} from '../../src/lib/monster-wash/washMachine.js';
 
 describe('Monster Wash — a full play-through', () => {
   it('washes Grumble from filthy to gleaming', () => {
@@ -8,8 +10,8 @@ describe('Monster Wash — a full play-through', () => {
     for (const step of STEPS) {
       expect(toolState(w, step.id)).toBe('active');
       w = tapTool(w, step.id);
-      expect(w.phase).toBe(step.id === 'scrub' ? 'scrubbing' : 'washing');
-      w = finishStep(w);
+      expect(w.phase).toBe('working');
+      w = finishStep(addWork(w, 1));
       expect(toolState(w, step.id)).toBe('done');
     }
     expect(w.phase).toBe('victory');
@@ -23,7 +25,7 @@ describe('Monster Wash — a full play-through', () => {
     w = tapTool(w, 'shine');
     expect(w.phase).toBe('idle');
     w = tapTool(w, 'suds');
-    w = finishStep(w);
+    w = finishStep(addWork(w, 1));
     expect(w.index).toBe(1);
   });
 });

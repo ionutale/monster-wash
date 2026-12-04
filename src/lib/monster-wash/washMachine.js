@@ -1,5 +1,5 @@
 // The pure wash state machine. The route owns wall-clock timers; this module
-// owns what is allowed, so the five-step loop can be tested without a browser.
+// owns what is allowed, so the hands-on loop can be tested without a browser.
 
 import { STEPS } from './config.js';
 
@@ -9,6 +9,7 @@ export function createWash(seed = 1) {
   return {
     phase: 'idle',
     index: 0,
+    work: 0,
     dirt: 1,
     foam: 0,
     shine: false,
@@ -37,15 +38,20 @@ export function tapTool(state, id) {
   if (stepIndex === -1 || stepIndex < state.index) return state;
   if (stepIndex > state.index) return { ...state, nudge: state.nudge + 1 };
 
-  const step = STEPS[state.index];
-  return { ...state, phase: step.id === 'scrub' ? 'scrubbing' : 'washing' };
+  return { ...state, phase: 'working', work: 0 };
+}
+
+export function addWork(state, amount) {
+  if (state.phase !== 'working') return state;
+  if (!Number.isFinite(amount) || amount <= 0) return state;
+  return { ...state, work: Math.min(1, (state.work ?? 0) + amount) };
 }
 
 export function finishStep(state) {
-  if (state.phase !== 'washing' && state.phase !== 'scrubbing') return state;
+  if (state.phase !== 'working') return state;
 
   const step = STEPS[state.index];
-  const finished = { ...state, dirt: step.dirt, foam: step.foam };
+  const finished = { ...state, dirt: step.dirt, foam: step.foam, work: 0 };
 
   if (state.index >= STEPS.length - 1) {
     return {
@@ -65,6 +71,7 @@ export function resetWash(state, seed = 1) {
   return {
     phase: 'idle',
     index: 0,
+    work: 0,
     dirt: 1,
     foam: 0,
     shine: false,
@@ -76,6 +83,9 @@ export function resetWash(state, seed = 1) {
 
 export function statusKey(state) {
   if (state.phase === 'victory') return 'mwAllClean';
-  if (state.phase === 'scrubbing') return 'mwScrub';
   return STEPS[state.index]?.key ?? 'mwAllClean';
+}
+
+export function instructionKey(state) {
+  return state.phase === 'working' ? 'mwRub' : null;
 }

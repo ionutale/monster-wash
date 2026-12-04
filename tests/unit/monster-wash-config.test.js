@@ -1,35 +1,39 @@
 import { describe, it, expect } from 'vitest';
 import {
-  STEPS, SCRUB, HINT_MS, SCRUB_HINT_MS, stepDuration, particleBudget
+  STEPS, HINT_MS, RUB_HINT_MS, RUB_HINT_REDUCED_MS,
+  rubDistance, idleTimeout, particleBudget
 } from '../../src/lib/monster-wash/config.js';
 
 describe('monster wash config', () => {
-  it('runs the five wash steps in order', () => {
+  it('runs the five wash steps in order, each hands-on', () => {
     expect(STEPS.map((s) => s.id)).toEqual(['suds', 'scrub', 'rinse', 'dry', 'shine']);
+    expect(STEPS.map((s) => s.mode)).toEqual(['soap', 'scrub', 'rinse', 'dry', 'polish']);
+    expect(STEPS.map((s) => s.rub)).toEqual([5, 6, 5, 5, 5]);
+    expect(STEPS.map((s) => s.reducedRub)).toEqual([2.5, 3, 2.5, 2.5, 2.5]);
+    expect(STEPS.map((s) => s.idleMs)).toEqual([8000, 8000, 8000, 8000, 8000]);
+    expect(STEPS.map((s) => s.reducedIdleMs)).toEqual([4000, 4000, 4000, 4000, 4000]);
     for (const step of STEPS) {
       expect(step.key).toBeTruthy();
       expect(step.icon).toBeTruthy();
+      expect(step.rub).toBeGreaterThan(0);
+      expect(step.reducedRub).toBeLessThan(step.rub);
+      expect(step.idleMs).toBeGreaterThan(0);
+      expect(step.reducedIdleMs).toBeLessThan(step.idleMs);
     }
-    // Scrub is hands-on (SCRUB windows), not an auto-play effect.
-    for (const step of STEPS.filter((s) => s.id !== 'scrub')) {
-      expect(step.washMs).toBeGreaterThan(0);
-      expect(step.reducedMs).toBeGreaterThan(0);
-    }
-    expect(stepDuration(STEPS.find((s) => s.id === 'scrub'), false)).toBe(0);
   });
 
   it('only ever reduces dirt', () => {
     expect(STEPS.map((s) => s.dirt)).toEqual([1, 0.55, 0, 0, 0]);
   });
 
-  it('uses the agreed timings', () => {
-    expect(stepDuration(STEPS[0], false)).toBe(2200);
-    expect(stepDuration(STEPS[0], true)).toBe(350);
-    expect(SCRUB).toMatchObject({
-      contactMs: 4000, capMs: 8000, reducedContactMs: 600, reducedCapMs: 1200
-    });
+  it('uses the agreed rub and idle values', () => {
+    expect(rubDistance(STEPS[1], false)).toBe(6);
+    expect(rubDistance(STEPS[1], true)).toBe(3);
+    expect(idleTimeout(STEPS[0], false)).toBe(8000);
+    expect(idleTimeout(STEPS[0], true)).toBe(4000);
     expect(HINT_MS).toBe(6000);
-    expect(SCRUB_HINT_MS).toBe(2000);
+    expect(RUB_HINT_MS).toBe(2000);
+    expect(RUB_HINT_REDUCED_MS).toBe(600);
   });
 
   it('scales the particle budget for age 2', () => {
