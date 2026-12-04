@@ -44,6 +44,16 @@ async function alphaSum(page, selector) {
   });
 }
 
+async function alphaMean(page, selector) {
+  return page.locator(selector).evaluate((canvas) => {
+    const ctx = canvas.getContext('2d');
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let sum = 0;
+    for (let i = 3; i < data.length; i += 4) sum += data[i];
+    return sum / (canvas.width * canvas.height);
+  });
+}
+
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?seed=7');
@@ -116,6 +126,20 @@ test('rapid double tap does not skip', async ({ page }) => {
   await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
 });
 
+test('poking the truck does not stall the idle fallback', async ({ page }) => {
+  await startStep(page, 'suds');
+  const box = await page.locator('[data-rub-surface]').boundingBox();
+  const x = box.x + box.width * 0.5;
+  const y = box.y + box.height * 0.5;
+
+  await page.waitForTimeout(1500);
+  await page.mouse.click(x, y);
+  await page.waitForTimeout(1500);
+  await page.mouse.click(x, y);
+
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 2500 });
+});
+
 test('Suds paints foam under the finger', async ({ page }) => {
   await startStep(page, 'suds');
   await expect.poll(() => alphaSum(page, 'canvas.foam')).toBe(0);
@@ -163,11 +187,18 @@ test('Shine raises the gloss', async ({ page }) => {
   expect(final).toBe(1);
 });
 
-test('a resize mid-step stays completable', async ({ page }) => {
+test('a resize mid-step preserves the surface and stays completable', async ({ page }) => {
   await startStep(page, 'suds');
+  await rubTruck(page, 2);
+  const before = await alphaMean(page, 'canvas.foam');
+  expect(before).toBeGreaterThan(0);
+
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.waitForFunction(() => window.innerWidth === 768 && window.innerHeight === 1024);
   await page.waitForTimeout(200);
+  const after = await alphaMean(page, 'canvas.foam');
+  expect(after).toBeLessThanOrEqual(before * 1.25);
+
   await rubTruck(page);
   await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
 });
@@ -229,6 +260,7 @@ test('rubbing the empty corner does nothing', async ({ page }) => {
   await expect(root(page)).toHaveAttribute('data-step', 'suds');
   await expect(root(page)).toHaveAttribute('data-phase', 'working');
   await expect(root(page)).toHaveAttribute('data-work', '0.00');
+  await expect.poll(() => alphaSum(page, 'canvas.foam')).toBe(0);
 
   await rubTruck(page);
   await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
@@ -263,7 +295,7 @@ test('hide/show keeps work and suds', async ({ page }) => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(4500);
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: false });
     document.dispatchEvent(new Event('visibilitychange'));
@@ -287,7 +319,7 @@ test('pageshow keeps work', async ({ page }) => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(4500);
   await page.evaluate(() => {
     const event = new Event('pageshow');
     Object.defineProperty(event, 'persisted', { value: true });
@@ -328,6 +360,7 @@ test('restores a rub in progress without losing the suds', async ({ page }) => {
 
   const before = Number(await root(page).getAttribute('data-work'));
   expect(before).toBeGreaterThan(0);
+  const dirtBefore = await alphaMean(page, 'canvas.dirt');
   const foam = await page.locator('canvas.foam').evaluate(
     (el) => Number(getComputedStyle(el).opacity)
   );
@@ -347,6 +380,8 @@ test('restores a rub in progress without losing the suds', async ({ page }) => {
   await expect(root(page)).toHaveAttribute('data-step', 'scrub');
   const after = Number(await root(page).getAttribute('data-work'));
   expect(after).toBeGreaterThanOrEqual(before);
+  const dirtAfter = await alphaMean(page, 'canvas.dirt');
+  expect(dirtAfter).toBeLessThanOrEqual(dirtBefore * 1.1);
   const foamAfter = await page.locator('canvas.foam').evaluate(
     (el) => Number(getComputedStyle(el).opacity)
   );

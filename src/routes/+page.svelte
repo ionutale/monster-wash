@@ -56,9 +56,13 @@
     }, idleTimeout(step, reduced));
   }
 
-  function touch() {
+  function touchHint() {
     lastInput += 1;
     showHint = false;
+  }
+
+  function touch() {
+    touchHint();
     armIdle();
   }
 
@@ -85,11 +89,11 @@
   }
 
   function onRubStart() {
-    touch();
+    touchHint();
   }
 
   function onRubEnd() {
-    touch();
+    touchHint();
   }
 
   function tap(id) {

@@ -112,6 +112,23 @@
     worldEl.style.top = `${top}px`;
   }
 
+  function resizeCanvasPreserving(canvas, width, height) {
+    if (!canvas) return;
+    const w = Math.max(1, Math.round(width));
+    const h = Math.max(1, Math.round(height));
+    if (canvas.width === w && canvas.height === h) return;
+
+    const copy = document.createElement('canvas');
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    if (canvas.width && canvas.height) copy.getContext('2d')?.drawImage(canvas, 0, 0);
+
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (ctx && copy.width && copy.height) ctx.drawImage(copy, 0, 0, w, h);
+  }
+
   function resizeLayers() {
     if (!ready) return;
     const dpr = dprNow();
@@ -122,16 +139,16 @@
       field.resize(rect.width, rect.height, dpr);
     }
 
+    // A resize, an orientation change or a viewport-height change must not
+    // repaint the procedural layers: that would show full foam or mud at 20%
+    // work. Scale the pixels the child already changed.
     if (truckStack && dirtCanvas && foamCanvas) {
       const rect = truckStack.getBoundingClientRect();
+      const w = rect.width * dpr;
+      const h = rect.height * dpr;
       for (const canvas of [dirtCanvas, foamCanvas, detailCanvas].filter(Boolean)) {
-        canvas.width = Math.max(1, Math.round(rect.width * dpr));
-        canvas.height = Math.max(1, Math.round(rect.height * dpr));
+        resizeCanvasPreserving(canvas, w, h);
       }
-      drawDirt();
-      drawFoam();
-      if (activeStep?.mode === 'dry') drawDroplets();
-      else clearDetail();
     }
   }
 
