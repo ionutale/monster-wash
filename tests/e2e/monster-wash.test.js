@@ -4,9 +4,10 @@ const root = (page) => page.locator('.monster-wash');
 
 async function rubTruck(page, passes = 7) {
   await page.waitForFunction(() => {
+    const scene = document.querySelector('[data-ready="true"]');
     const el = document.querySelector('[data-rub-surface]');
     const r = el?.getBoundingClientRect();
-    return r && r.width > 10 && r.height > 10;
+    return scene && r && r.width > 10 && r.height > 10;
   });
   const box = await page.locator('[data-rub-surface]').boundingBox();
   const x1 = box.x + box.width * 0.25;
@@ -22,6 +23,7 @@ async function rubTruck(page, passes = 7) {
 }
 
 async function startStep(page, tool) {
+  await page.waitForFunction(() => !!document.querySelector('[data-ready="true"]'));
   await page.locator(`[data-tool="${tool}"]`).click();
   await expect(root(page)).toHaveAttribute('data-phase', 'working');
 }

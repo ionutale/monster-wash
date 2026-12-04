@@ -709,7 +709,12 @@
   );
 </script>
 
-<div class="scene" bind:this={sceneEl} class:working={wash.phase === 'working'}>
+<div
+  class="scene"
+  bind:this={sceneEl}
+  data-ready={ready}
+  class:working={wash.phase === 'working'}
+>
   <div class="world" bind:this={worldEl}>
     <img
       class="bg"

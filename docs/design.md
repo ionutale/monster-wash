@@ -1,4 +1,6 @@
 > **Standalone extraction note:** this design was written while Monster Wash lived inside the `cozy-kids-games` hub. In this repository the game is the root route `/`, and the hub chrome is replaced by a single sound button. The game code, five steps, art and timings are unchanged.
+>
+> **Superseded interaction:** the one-scrub interaction below is superseded by `docs/superpowers/specs/2026-12-04-interactive-wash-design.md`; every step is now hands-on. The art, five steps and no-fail rules still apply.
 
 # Monster Wash — Design
 
