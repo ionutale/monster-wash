@@ -1,0 +1,48 @@
+# Monster Wash — art provenance
+
+**Created:** 2026-12-04
+**Model:** FLUX.2-klein 4B, 8-bit MLX, via the local `flux2-klein-mlx-studio` mflux engine.
+**Sampling:** 4 steps, guidance 1.0.
+**Status:** Original work created for Monster Wash. Not traced from or derived from the reference frames. No show characters, logos or lettering are present.
+
+## Background
+
+- Seed: 4242
+- Source: 768×1344 PNG, 9:16
+- Output: `background.webp`, 1080×1920, 249 KB
+- Prompt:
+
+> Vertical 9:16 children's storybook illustration, spooky-but-friendly Halloween farm at night. Deep indigo sky, huge glowing cream full moon top center, thin painted clouds, crooked blue-grey wooden barn on the left with warm glowing windows, tall wooden windmill behind, bare twisted trees with friendly carved smiling faces, wooden fence, grinning jack-o'-lanterns, fireflies, muddy wash bay in the lower center with a metal drain grate and wet reflections, a blank hanging wooden sign board on the right with no lettering. Painted gouache texture, visible soft brush strokes, rich teal and indigo shadows, warm amber highlights, cinematic rim light. All key props inside the central 60% width and 70% height. No people, no vehicles, no text, no letters, no logos. Leave the center bottom clear.
+
+## Grumble
+
+- Seed: 707
+- Source: 1216×832 PNG, 3:2, flat magenta field
+- Output: `truck.webp`, 1200×800 transparent canvas, 100 KB
+- Mask: `truck-mask.png`, 1200×800 white silhouette with alpha, 20 KB
+- Prompt:
+
+> Original children's book character: a friendly rusty monster truck named Grumble, three-quarter side view facing left, full body, six oversized chunky wheels with muddy treads, squat rust-gold and teal patchwork body, small antlers, jagged metal tooth grille, empty dark windshield pane with no eye and no face, stubby exhaust pipe, scratches and dents, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+The generator returned a four-wheel pickup rather than a six-wheel rig; the four-wheel version was approved at the art gate. The windshield is empty; the eye is a separate SVG overlay.
+
+## Processing
+
+```bash
+# Background: cover-crop to 9:16 and compress
+magick background-flux.png -resize '1080x1920^' -gravity center -extent 1080x1920 -strip -quality 84 background.webp
+
+# Truck: key the magenta field, trim, erode 2px of fringe, fit to 1200×800
+magick truck-flux.png -fuzz 30% -transparent '#EF06A1' -trim +repage truck-cut.png
+magick truck-cut.png -alpha extract -threshold 50% -morphology Erode Diamond:2 mask-a.png
+magick truck-cut.png mask-a.png -alpha off -compose CopyOpacity -composite truck-cut4.png
+magick truck-cut4.png -resize 1160x760 -background none -gravity center -extent 1200x800 \
+  -define webp:alpha-quality=100 -quality 88 truck.webp
+
+# White silhouette mask from the final alpha
+magick truck.webp -alpha extract /tmp/mw-alpha.png
+magick -size 1200x800 xc:white /tmp/mw-alpha.png -alpha off -compose CopyOpacity -composite \
+  -strip truck-mask.png
+```
+
+Raw generations are intentionally kept out of the build under `.scratch/monster-wash/`.

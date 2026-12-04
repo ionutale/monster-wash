@@ -1,0 +1,99 @@
+// Grumble's wash-bay palette. Soft, wet and positive: no negative sting, no
+// music loop. Built on the shared mute-aware player so the effects slider
+// applies immediately.
+
+import { get } from 'svelte/store';
+import { createGameSound } from '#lib/sounds/gameSound.js';
+import { settings } from '#lib/stores/settings.js';
+
+export function createWashSound() {
+  let lastScrub = 0;
+
+  const sound = createGameSound(
+    {
+      tap: ({ tone }) => {
+        tone({ freq: 190, dur: 0.05, type: 'triangle', vol: 0.045, slide: -30 });
+      },
+      suds: ({ tone, noise, after }) => {
+        noise({ dur: 0.34, vol: 0.045, cutoff: 2600 });
+        tone({ freq: 320, dur: 0.04, type: 'sine', vol: 0.02 });
+        after(110, () => tone({ freq: 460, dur: 0.06, type: 'sine', vol: 0.035, slide: 90 }));
+        after(220, () => tone({ freq: 390, dur: 0.07, type: 'sine', vol: 0.03, slide: 120 }));
+      },
+      scrub: ({ noise }) => {
+        noise({ dur: 0.11, vol: 0.032, cutoff: 1100 });
+      },
+      rinse: ({ tone, noise, after }) => {
+        noise({ dur: 1.1, vol: 0.055, cutoff: 900 });
+        tone({ freq: 220, dur: 0.5, type: 'sine', vol: 0.02, slide: -60 });
+        after(420, () => noise({ dur: 0.3, vol: 0.025, cutoff: 1600 }));
+      },
+      dry: ({ noise, after }) => {
+        noise({ dur: 0.28, vol: 0.04, cutoff: 700 });
+        after(120, () => noise({ dur: 0.38, vol: 0.05, cutoff: 2200 }));
+      },
+      shine: ({ tone, after }) => {
+        tone({ freq: 784, dur: 0.12, type: 'triangle', vol: 0.06 });
+        after(90, () => tone({ freq: 988, dur: 0.12, type: 'triangle', vol: 0.055 }));
+        after(180, () => tone({ freq: 1319, dur: 0.22, type: 'triangle', vol: 0.05 }));
+      },
+      victory: ({ tone, after }) => {
+        const notes = [523, 659, 784, 1047, 1319];
+        notes.forEach((freq, i) => {
+          after(i * 105, () => tone({ freq, dur: 0.24, type: 'triangle', vol: 0.06 }));
+        });
+        after(540, () => tone({ freq: 110, dur: 0.35, type: 'sawtooth', vol: 0.022, slide: 30 }));
+      },
+      splat: ({ tone, noise }) => {
+        noise({ dur: 0.13, vol: 0.06, cutoff: 520 });
+        tone({ freq: 120, dur: 0.1, type: 'sine', vol: 0.04, slide: -60 });
+      },
+      nudge: ({ tone }) => {
+        tone({ freq: 120, dur: 0.045, type: 'triangle', vol: 0.02 });
+      }
+    },
+    { volume: () => get(settings).sfxVolume }
+  );
+
+  return {
+    unlock() {
+      sound.unlock();
+    },
+    tap() {
+      sound.play('tap');
+    },
+    suds() {
+      sound.play('suds');
+    },
+    scrub() {
+      const now = performance.now();
+      if (now - lastScrub < 90) return;
+      lastScrub = now;
+      sound.play('scrub');
+    },
+    rinse() {
+      sound.play('rinse');
+    },
+    dry() {
+      sound.play('dry');
+    },
+    shine() {
+      sound.play('shine');
+    },
+    victory() {
+      sound.play('victory');
+    },
+    splat() {
+      sound.play('splat');
+    },
+    nudge() {
+      sound.play('nudge');
+    },
+    stop() {
+      sound.stop();
+    },
+    dispose() {
+      sound.dispose();
+    }
+  };
+}

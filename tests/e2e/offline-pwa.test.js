@@ -1,0 +1,24 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('PWA offline shell', () => {
+  test('Monster Wash boots offline with its art', async ({ page, context }) => {
+    test.setTimeout(120000);
+
+    await page.goto('/');
+    // The app reloads once when the new worker takes over; retry the check
+    // across that navigation rather than racing it.
+    await expect(async () => {
+      expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    }).toPass({ timeout: 30000 });
+
+    await context.setOffline(true);
+    try {
+      const response = await page.goto('/', { waitUntil: 'domcontentloaded' });
+      expect(response?.fromServiceWorker()).toBe(true);
+      await expect(page.locator('[data-phase="idle"]')).toBeVisible({ timeout: 20000 });
+      await expect(page.locator('img[data-bg]')).toHaveJSProperty('complete', true);
+    } finally {
+      await context.setOffline(false);
+    }
+  });
+});
