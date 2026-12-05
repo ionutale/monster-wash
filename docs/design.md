@@ -2,7 +2,7 @@
 >
 > **Superseded interaction:** the one-scrub interaction below is superseded by `docs/superpowers/specs/2026-12-04-interactive-wash-design.md`; every step is now hands-on. The art, five steps and no-fail rules still apply.
 >
-> **Vehicle update (2026-12-05):** Grumble is joined by **Spark**, a monster fire engine, **Siren**, a monster police car, **Bumble**, a monster city bus, **Scoop**, a monster ice cream truck, **Patch**, a monster ambulance, **Sarge**, a monster army truck, and **Rubble**, a monster dump truck, chosen from a launch picker. The shared wash bay is now **Monster Motors**, a 1950s service station with a brush arch. The five-step loop, timings and no-fail rules are unchanged. See `docs/superpowers/specs/2026-12-05-second-vehicle-and-bay.md`.
+> **Vehicle update (2026-12-05):** Grumble is joined by **Spark**, a monster fire engine, **Siren**, a monster police car, **Bumble**, a monster city bus, **Scoop**, a monster ice cream truck, **Patch**, a monster ambulance, **Sarge**, a monster army truck, and **Rubble**, a monster dump truck, chosen from a launch picker. The shared wash bay is now **Monster Motors**, a 1950s service station with a brush arch. A second mode, **Drive**, takes the same garage down a big side-scrolling course. The five-step loop, timings and no-fail rules are unchanged. See `docs/superpowers/specs/2026-12-05-second-vehicle-and-bay.md` and `docs/superpowers/specs/2026-12-05-big-drive-level-design.md`.
 
 # Monster Wash — Design
 

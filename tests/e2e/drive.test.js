@@ -60,3 +60,42 @@ test('reduced motion still finishes the drive', async ({ page }) => {
   await expect(page.locator('[data-action="drive-again"]')).toBeVisible({ timeout: 30000 });
   await expect(page.locator('.drive-scene canvas')).toHaveCount(1);
 });
+
+test('GO outruns cruise and releasing the brake resumes', async ({ page }) => {
+  await page.goto('/?drive=test');
+  await page.locator('[data-mode="drive"]').click();
+  await page.locator('[data-vehicle="siren"]').click();
+  await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
+  await page.waitForTimeout(1500);
+  const cruise = Number(await page.locator('[data-drive]').getAttribute('data-drive-speed'));
+
+  await page.locator('[data-pedal="go"]').dispatchEvent('pointerdown');
+  await page.waitForTimeout(1200);
+  const fast = Number(await page.locator('[data-drive]').getAttribute('data-drive-speed'));
+  await page.locator('[data-pedal="go"]').dispatchEvent('pointerup');
+
+  await page.locator('[data-pedal="brake"]').dispatchEvent('pointerdown');
+  await page.waitForTimeout(1200);
+  const stopped = Number(await page.locator('[data-drive]').getAttribute('data-drive-speed'));
+  await page.locator('[data-pedal="brake"]').dispatchEvent('pointerup');
+
+  await page.waitForTimeout(1500);
+  const rolling = Number(await page.locator('[data-drive]').getAttribute('data-drive-speed'));
+
+  expect(fast).toBeGreaterThan(cruise + 20);
+  expect(stopped).toBeLessThan(2);
+  expect(rolling).toBeGreaterThan(20);
+});
+
+test('drive again restarts from the start line', async ({ page }) => {
+  await page.goto('/?drive=test');
+  await page.locator('[data-mode="drive"]').click();
+  await page.locator('[data-vehicle="patch"]').click();
+  await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
+  await expect(page.locator('[data-action="drive-again"]')).toBeVisible({ timeout: 30000 });
+
+  await page.locator('[data-action="drive-again"]').click();
+  await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
+  const x = Number(await page.locator('[data-drive]').getAttribute('data-drive-x'));
+  expect(x).toBeLessThan(50);
+});

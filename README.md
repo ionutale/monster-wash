@@ -1,6 +1,6 @@
 # Monster Wash
 
-A no-fail car wash game for ages 2–5. **Grumble**, a rusty one-eyed monster truck, **Spark**, a scarlet monster fire engine, **Siren**, a black-and-white monster police car, **Bumble**, a teal monster city bus, **Scoop**, a pastel monster ice cream truck, **Patch**, a cream-and-red monster ambulance, **Sarge**, an olive monster army truck, and **Rubble**, a yellow monster dump truck, wait at **Monster Motors**, a spooky-but-friendly 1950s service-station wash bay. Pick a vehicle, then pick up five big tools — **Suds → Scrub → Rinse → Dry → Shine** — and rub each one across it to watch it go from filthy to gleaming.
+A no-fail game for ages 2–5 with two ways to play. **Wash** eight painted monster vehicles — Grumble, Spark, Siren, Bumble, Scoop, Patch, Sarge and Rubble — with **Suds → Scrub → Rinse → Dry → Shine**, or pick the same vehicle and **drive** one big side-scrolling level through street, hills, mud, a ramp, ice, bumps and a climb.
 
 **Play:** https://monster-wash.vercel.app
 
@@ -15,11 +15,20 @@ pnpm dev
 
 Open the local URL. The game is also an installable PWA and works offline after the first visit.
 
+## Two modes
+
+The launch picker has **Wash** and **Drive** tabs over the same garage.
+
+**Wash** is the five-step hands-on car wash at Monster Motors.
+
+**Drive** is one big 4000-unit side-scrolling course: a street start, rolling hills, a mud bog, a ramp jump, an ice patch, a bumpy field and a steep climb to a finish arch. Each vehicle has its own top speed, acceleration, brake and weight. The truck auto-cruises when nothing is held, so a child can finish without pressing anything; **GO** speeds up and **BRAKE** slows down. A 48px garage button returns to the picker at any time.
+
 ## What makes it work
 
 - **No fail state.** One active tool, a ghost hand after a few idle seconds, an idle fallback that finishes a step after 8 seconds, and victory buttons to replay or pick the other truck.
 - **A small garage.** Eight vehicles on the launch picker, each with its own painted cutout, silhouette mask, eye anchor and name. Victory offers **next truck** as well as **wash again**.
 - **Every step is hands-on.** Soap, brush, hose, dryer and cloth follow the finger and change the truck under it: foam blooms, mud lifts, water flies, droplets vanish, sparkles follow the cloth.
+- **A driving adventure.** Auto-cruise means no dead ends; the ramp, mud cap and stall assist are no-fail too. Vehicles feel different through four readable stats.
 - **A real reveal.** Foam, water, dryer droplets, sparkles, a happy eye, confetti, and a short victory lap (skipped under reduced motion).
 - **Toddler sizing.** 64px targets, five columns on a phone, three plus two at 320px, and a portrait-first composition.
 - **Sound that respects the mute.** Every cue is synthesized; a speaker button sits in the top corner.
@@ -28,13 +37,13 @@ Open the local URL. The game is also an installable PWA and works offline after 
 ## Stack
 
 - SvelteKit 3 + Svelte 5, static adapter, PWA via `@vite-pwa/sveltekit`
-- Canvas 2D for mud, foam, water and sparkles
+- Canvas 2D for the wash effects and the drive world; a DOM layer carries the vehicle and eye
 - Web Audio for all sound
 - Vitest for unit/behavioral tests, Playwright for browser tests
 
 ## Art
 
-All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The background, all eight vehicle cutouts, silhouette masks, eye anchors and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup, Spark a classic pumper, Siren a four-door black-and-white cruiser, Bumble a long teal city bus, Scoop a pastel ice cream van with a roof cone, Patch a cream-and-red ambulance with a box body, Sarge an olive cargo truck under a canvas tarp, and Rubble a yellow construction dump truck. All windshields are empty; the eye is a separate SVG overlay.
+All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The backgrounds, all eight vehicle cutouts, silhouette masks, eye anchors and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup, Spark a classic pumper, Siren a four-door black-and-white cruiser, Bumble a long teal city bus, Scoop a pastel ice cream van with a roof cone, Patch a cream-and-red ambulance with a box body, Sarge an olive cargo truck under a canvas tarp, and Rubble a yellow construction dump truck. All windshields are empty; the eye is a separate SVG overlay. The drive uses the same cutouts and a painted night road behind the canvas.
 
 ## Tests
 
@@ -60,10 +69,15 @@ vercel deploy --prod
 | `src/lib/monster-wash/config.js` | Steps, timing, particle budgets, vehicle registry and eye anchors |
 | `src/lib/monster-wash/washMachine.js` | Pure five-step state machine and work meter |
 | `src/lib/monster-wash/WashScene.svelte` | Painted stage, dirt/foam/detail canvases, rub engine, tool prop, eye |
-| `src/lib/monster-wash/VehiclePicker.svelte` | Launch picker with one card per vehicle |
+| `src/lib/monster-wash/VehiclePicker.svelte` | Launch picker, Wash/Drive tabs and one card per vehicle |
+| `src/lib/drive/stats.js` | Vehicle drive stats and derived handling values |
+| `src/lib/drive/course.js` | The big course, its surfaces and the compact test course |
+| `src/lib/drive/terrain.js` | Height, slope, surface and progress sampling |
+| `src/lib/drive/physics.js` | Pure cruise, pedals, surfaces, jump, finish and stall assist |
+| `src/lib/drive/DriveScene.svelte` | Canvas world, camera, vehicle and eye layer, pedals, garage |
 | `src/lib/monster-wash/mask.js` | Truck-silhouette alpha grid |
 | `src/lib/monster-wash/ToolProp.svelte` | Sponge, brush, hose, dryer and cloth props |
 | `src/lib/monster-wash/particles.js` | Canvas particle field |
-| `src/lib/monster-wash/sound.js` | Synth wash and rub cues |
-| `src/routes/+page.svelte` | Route, vehicle choice, work, idle fallback, visibility, victory/replay |
+| `src/lib/monster-wash/sound.js` | Synth wash, rub and drive cues |
+| `src/routes/+page.svelte` | Route, mode and vehicle choice, work, idle, visibility, victories |
 | `tests/` | Unit, behavioral and Playwright coverage |

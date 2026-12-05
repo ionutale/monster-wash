@@ -1,8 +1,14 @@
 # Monster Drive — a big level for the garage
 
 **Date:** 2026-12-05
-**Status:** Proposed — waiting for approval
+**Status:** Implemented
 **Route:** `/` as a second mode
+
+> **Implementation note (2026-12-05):** the drive ships with a portrait 9:16
+> painted road backdrop behind the canvas (not a wide panorama), a slow
+> horizontal drift, dust/mud/ice particles, and jump/land/mud/finish cues.
+> A continuous engine hum was left for a later audio pass; the existing mute
+> governs every cue.
 
 ## Intent
 

@@ -36,10 +36,10 @@ export const TEST_COURSE = Object.freeze({
   flat: true,
   ramp: Object.freeze({ x: 380, width: 40, height: 0, angle: 0 }),
   surfaces: Object.freeze([
-    span(0, 200, 'asphalt'),
-    span(200, 350, 'mud'),
-    span(350, 500, 'grass'),
-    span(500, 600, 'ice'),
-    span(600, 700, 'asphalt')
+    span(0, 420, 'asphalt'),
+    span(420, 520, 'mud'),
+    span(520, 620, 'grass'),
+    span(620, 660, 'ice'),
+    span(660, 700, 'asphalt')
   ])
 });

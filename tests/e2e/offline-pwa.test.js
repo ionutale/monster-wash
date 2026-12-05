@@ -20,6 +20,17 @@ test.describe('PWA offline shell', () => {
       await page.locator('[data-vehicle="grumble"]').click();
       await expect(page.locator('[data-phase="idle"]')).toBeVisible({ timeout: 20000 });
       await expect(page.locator('img[data-bg]')).toHaveJSProperty('complete', true);
+
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('[data-testid="vehicle-picker"]')).toBeVisible({ timeout: 20000 });
+      await page.locator('[data-mode="drive"]').click();
+      await page.locator('[data-vehicle="sarge"]').click();
+      await page.waitForFunction(
+        () => document.querySelector('[data-drive-ready="true"]'),
+        null,
+        { timeout: 20000 }
+      );
+      await expect(page.locator('img.backdrop')).toHaveJSProperty('complete', true);
     } finally {
       await context.setOffline(false);
     }
