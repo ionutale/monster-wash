@@ -1,6 +1,6 @@
 # Monster Wash
 
-A no-fail car wash game for ages 2–5. **Grumble**, a rusty one-eyed monster truck, **Spark**, a scarlet monster fire engine, and **Siren**, a black-and-white monster police car, wait in a spooky-but-friendly Halloween fire-station wash bay. Pick a vehicle, then pick up five big tools — **Suds → Scrub → Rinse → Dry → Shine** — and rub each one across it to watch it go from filthy to gleaming.
+A no-fail car wash game for ages 2–5. **Grumble**, a rusty one-eyed monster truck, **Spark**, a scarlet monster fire engine, and **Siren**, a black-and-white monster police car, wait at **Monster Motors**, a spooky-but-friendly 1950s service-station wash bay. Pick a vehicle, then pick up five big tools — **Suds → Scrub → Rinse → Dry → Shine** — and rub each one across it to watch it go from filthy to gleaming.
 
 **Play:** https://monster-wash.vercel.app
 

@@ -4,6 +4,10 @@
 **Status:** Implemented
 **Route:** `/`
 
+> **Bay update:** the shared bay was first the fire station, then swapped to
+> **Monster Motors**, a 1950s service station with a brush-roller arch and a
+> checkered forecourt. The vehicle contract and picker are unchanged.
+
 ## Goal
 
 Add a second washable vehicle without changing the five-step, no-fail loop. The
@@ -15,9 +19,10 @@ the victory screen.
 - **Keep Grumble, add Spark.** Grumble remains the four-wheel pickup. Spark is
   a longer, boxier fire engine so the two silhouettes read differently at a
   glance.
-- **One shared bay.** The wash bay is now a Halloween fire station. Spark has a
-  home; Grumble still fits the world. A per-vehicle background would double the
-  art and split the scene code for little gain.
+- **One shared bay.** The wash bay is now **Monster Motors**, a 1950s service
+  station with a brush-roller arch. Spark and Siren have a home; Grumble still
+  fits the world. A per-vehicle background would double the art and split the
+  scene code for little gain.
 - **Picker at launch.** One large card per vehicle. No persistence: a reload
   returns to the picker, which is also the "more vehicles" surface.
 - **Next truck on victory.** A second action beside the replay button returns

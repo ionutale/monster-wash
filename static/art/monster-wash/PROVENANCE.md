@@ -47,7 +47,7 @@ magick -size 1200x800 xc:white /tmp/mw-alpha.png -alpha off -compose CopyOpacity
 
 Raw generations are intentionally kept out of the build under `.scratch/monster-wash/`.
 
-## Wash bay — fire station (2026-12-05)
+## Wash bay — fire station (2026-12-05, superseded)
 
 - Seed: 5151
 - Source: 768×1344 PNG, 9:16
@@ -103,4 +103,21 @@ The first police batch came back as police pickups, which read as trucks rather 
 magick siren.webp -alpha extract /tmp/mw-siren-alpha.png
 magick -size 1200x800 xc:white /tmp/mw-siren-alpha.png -alpha off -compose CopyOpacity -composite \
   -strip siren-mask.png
+```
+
+## Wash bay — Monster Motors (2026-12-05)
+
+- Seed: 6101
+- Source: 768×1344 PNG, 9:16
+- Output: `background.webp`, 1080×1920, 184 KB
+- Prompt:
+
+> Vertical 9:16 children's storybook illustration, spooky-but-friendly Halloween drive-in car wash at night. Deep indigo sky, huge glowing cream full moon top center, thin painted clouds, a crooked retro mint-green and cream service station on the left with a big open garage bay, warm glowing windows, two old-fashioned gas pumps, a soft blue brush-roller arch over the wash pad, hanging wooden buckets, checkerboard tiles, grinning jack-o'-lanterns, fireflies, a wet wash pad in the lower center with a metal drain grate and soapy reflections, a blank hanging wooden sign on the right with no lettering. Painted gouache texture, visible soft brush strokes, rich teal and indigo shadows, warm amber highlights, cinematic rim light. All key props inside the central 60% width and 70% height. No people, no vehicles, no text, no letters, no logos. Leave the center bottom clear.
+
+Chosen from three proposals (service station, waterfall grotto, harbor). The
+checkered forecourt sits at the vehicle stage, the brush arch frames the right
+side, and the drain anchors the foreground under the tool dock.
+
+```bash
+magick bg-proposal-motors-flux.png -resize '1080x1920^' -gravity center -extent 1080x1920 -strip -quality 84 background.webp
 ```
