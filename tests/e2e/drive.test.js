@@ -50,3 +50,13 @@ test('garage returns to the picker mid-run', async ({ page }) => {
   await expect(page.locator('[data-testid="vehicle-picker"]')).toBeVisible();
   await expect(page.locator('[data-mode="drive"]')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('reduced motion still finishes the drive', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?drive=test');
+  await page.locator('[data-mode="drive"]').click();
+  await page.locator('[data-vehicle="bumble"]').click();
+  await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
+  await expect(page.locator('[data-action="drive-again"]')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('.drive-scene canvas')).toHaveCount(1);
+});

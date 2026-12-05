@@ -175,6 +175,17 @@
     driveRun += 1;
   }
 
+  function finishDrive() {
+    driveFinished = true;
+    sound.victory();
+  }
+
+  function driveCue(cue) {
+    if (cue === 'jump') sound.jump();
+    else if (cue === 'land') sound.land();
+    else if (cue === 'mud') sound.mud();
+  }
+
   function washThisTruck() {
     mode = 'wash';
     driveFinished = false;
@@ -271,12 +282,14 @@
             {vehicle}
             course={driveCourse}
             {reduced}
-            onFinish={() => (driveFinished = true)}
+            onCue={driveCue}
+            onFinish={finishDrive}
             onExit={backToGarage}
           />
         {/key}
         {#if driveFinished}
           <div class="victory-bar">
+            {#if !reduced}<Confetti />{/if}
             <p class="victory-line">{$_('mwDriveDone')}</p>
             <div class="victory-actions">
               <button

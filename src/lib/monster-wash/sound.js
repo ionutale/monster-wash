@@ -70,6 +70,17 @@ export function createWashSound() {
       },
       nudge: ({ tone }) => {
         tone({ freq: 120, dur: 0.045, type: 'triangle', vol: 0.02 });
+      },
+      jump: ({ tone, noise }) => {
+        noise({ dur: 0.16, vol: 0.028, cutoff: 1200 });
+        tone({ freq: 300, dur: 0.14, type: 'sine', vol: 0.03, slide: 90 });
+      },
+      land: ({ tone, noise }) => {
+        noise({ dur: 0.14, vol: 0.04, cutoff: 700 });
+        tone({ freq: 95, dur: 0.12, type: 'sine', vol: 0.04, slide: -35 });
+      },
+      mud: ({ noise }) => {
+        noise({ dur: 0.11, vol: 0.018, cutoff: 500 });
       }
     },
     { volume: () => get(settings).sfxVolume }
@@ -100,6 +111,15 @@ export function createWashSound() {
     },
     nudge() {
       sound.play('nudge');
+    },
+    jump() {
+      sound.play('jump');
+    },
+    land() {
+      sound.play('land');
+    },
+    mud() {
+      sound.play('mud');
     },
     stop() {
       sound.stop();

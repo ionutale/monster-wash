@@ -7,16 +7,17 @@
   import { heightAt, surfaceAt, slopeAt, progressAt } from './terrain.js';
   import { createDriveState, stepDrive } from './physics.js';
 
-  let { vehicle, course, reduced = false, onFinish, onExit } = $props();
+  let { vehicle, course, reduced = false, onFinish, onExit, onCue = () => {} } = $props();
 
   const profile = $derived(driveProfile(vehicle.id));
-  const VIEW_UNITS = 700;
+  const VIEW_UNITS = 600;
   const STEP = 1 / 60;
 
   let rootEl = $state(null);
   let canvasEl = $state(null);
   let vehicleEl = $state(null);
   let progressEl = $state(null);
+  let backdropEl = $state(null);
   let ready = $state(false);
   let finished = $state(false);
   let eyeMood = $state('idle');
@@ -34,6 +35,9 @@
   let announced = false;
   let width = 0;
   let height = 0;
+  let particles = [];
+  let lastDust = 0;
+  let lastMud = 0;
 
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
@@ -86,7 +90,11 @@
   }
 
   function update() {
-    cameraX = clamp(sim.x - VIEW_UNITS * 0.35, 0, Math.max(0, course.length - VIEW_UNITS));
+    cameraX = clamp(
+      sim.x - VIEW_UNITS * 0.35,
+      -VIEW_UNITS * 0.35,
+      Math.max(0, course.length - VIEW_UNITS)
+    );
     const screenX = (sim.x - cameraX) * scale;
     const artWidth = 300 * scale;
     const artHeight = artWidth * (800 / 1200);
@@ -96,6 +104,10 @@
       vehicleEl.style.width = `${artWidth}px`;
       vehicleEl.style.height = `${artHeight}px`;
       vehicleEl.style.transform = `translate3d(${screenX - artWidth / 2}px, ${top}px, 0) rotate(${sim.pitch}rad) scaleX(-1)`;
+    }
+
+    if (backdropEl) {
+      backdropEl.style.transform = `translate3d(${-cameraX * 0.02}px, 0, 0)`;
     }
 
     if (progressEl) progressEl.style.width = `${progressAt(course, sim.x) * 100}%`;
@@ -147,16 +159,65 @@
     return vehicleScreenY - (heightAt(course, worldX) - sim.y) * scale;
   }
 
+  function spawnDust(now) {
+    if (reduced || !sim || sim.vx < 20) return;
+    if (now - lastDust < 80) return;
+    lastDust = now;
+    const surface = surfaceAt(course, sim.x);
+    const color = surface === 'mud' ? '#6b4a30'
+      : surface === 'ice' ? '#d8f6ff'
+      : surface === 'grass' ? '#6b8b56'
+      : '#8b8f99';
+    for (let i = 0; i < 2; i += 1) {
+      particles.push({
+        x: sim.x - 38,
+        y: sim.y + 1,
+        vx: -30 - Math.random() * 22,
+        vy: 12 + Math.random() * 24,
+        life: 0.5,
+        max: 0.5,
+        size: 2 + Math.random() * 2.5,
+        color
+      });
+    }
+    if (particles.length > 54) particles.splice(0, particles.length - 54);
+  }
+
+  function updateParticles(dt) {
+    for (const p of particles) {
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy -= 18 * dt;
+    }
+    particles = particles.filter((p) => p.life > 0);
+  }
+
+  function drawParticles() {
+    for (const p of particles) {
+      const sx = (p.x - cameraX) * scale;
+      const sy = vehicleScreenY - (p.y - sim.y) * scale;
+      ctx.globalAlpha = Math.max(0, p.life / p.max) * 0.65;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(sx, sy, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function drawGround() {
-    const left = cameraX - 40;
-    const right = cameraX + VIEW_UNITS + 40;
+    const bandBottom = height + 40;
     const points = [];
     for (let sx = -40; sx <= width + 40; sx += 8) {
       const wx = cameraX + sx / scale;
       points.push([sx, screenGround(wx), wx]);
     }
 
-    ctx.fillStyle = '#14202a';
+    const earth = ctx.createLinearGradient(0, points[0][1], 0, height);
+    earth.addColorStop(0, '#142128');
+    earth.addColorStop(1, '#070c10');
+    ctx.fillStyle = earth;
     ctx.beginPath();
     ctx.moveTo(points[0][0], height);
     for (const [sx, sy] of points) ctx.lineTo(sx, sy);
@@ -164,21 +225,53 @@
     ctx.closePath();
     ctx.fill();
 
-    ctx.lineWidth = 11;
-    ctx.lineCap = 'round';
+    const bandColor = (surface) => {
+      if (surface === 'mud') return '#4b3322';
+      if (surface === 'ice') return '#9fdce8';
+      if (surface === 'grass') return '#3f5f3a';
+      if (surface === 'wood') return '#8a582c';
+      return '#343b44';
+    };
+
     for (let i = 0; i < points.length - 1; i += 1) {
       const [sx, sy, wx] = points[i];
-      const color = surfaceAt(course, wx);
-      ctx.strokeStyle = color === 'mud' ? '#4b3322'
-        : color === 'ice' ? '#a8e3ef'
-        : color === 'grass' ? '#50744a'
-        : color === 'wood' ? '#a06a35'
-        : '#454b56';
+      const [nx, ny] = points[i + 1];
+      ctx.fillStyle = bandColor(surfaceAt(course, wx));
       ctx.beginPath();
       ctx.moveTo(sx, sy);
-      ctx.lineTo(points[i + 1][0], points[i + 1][1]);
-      ctx.stroke();
+      ctx.lineTo(nx, ny);
+      ctx.lineTo(nx, bandBottom);
+      ctx.lineTo(sx, bandBottom);
+      ctx.closePath();
+      ctx.fill();
     }
+
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255, 240, 200, 0.2)';
+    ctx.beginPath();
+    for (let i = 0; i < points.length; i += 1) {
+      const [sx, sy] = points[i];
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+
+    // Asphalt lane dashes give the surface a sense of speed.
+    const step = 46;
+    const start = Math.floor((cameraX - 40) / step) * step;
+    for (let wx = start; wx < cameraX + VIEW_UNITS + 40; wx += step) {
+      if (surfaceAt(course, wx) !== 'asphalt') continue;
+      const sx = (wx - cameraX) * scale;
+      const sy = screenGround(wx) + 58;
+      ctx.fillStyle = 'rgba(255, 240, 200, 0.32)';
+      ctx.fillRect(sx, sy, 16 * scale, 3);
+    }
+
+    const shade = ctx.createLinearGradient(0, vehicleScreenY, 0, height);
+    shade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    shade.addColorStop(1, 'rgba(0, 0, 0, 0.55)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, vehicleScreenY, width, height - vehicleScreenY);
 
     // Ramp deck.
     const ramp = course.ramp;
@@ -227,10 +320,9 @@
 
   function draw() {
     if (!ctx) return;
-    drawSky();
-    drawHills(0.18, '#12283b', 46, vehicleScreenY - 110);
-    drawHills(0.36, '#1a3444', 28, vehicleScreenY - 55);
+    ctx.clearRect(0, 0, width, height);
     drawGround();
+    drawParticles();
   }
 
   function frame(now) {
@@ -239,12 +331,21 @@
     last = now;
     acc += dt;
     let guard = 0;
+    const wasAirborne = sim.airborne;
     while (acc >= STEP && guard < 6) {
       sim = stepDrive(sim, { go, brake }, STEP, course, profile);
       acc -= STEP;
       guard += 1;
     }
+    if (!wasAirborne && sim.airborne) onCue('jump');
+    if (wasAirborne && !sim.airborne) onCue('land');
+    if (sim.vx > 10 && surfaceAt(course, sim.x) === 'mud' && now - lastMud > 350) {
+      lastMud = now;
+      onCue('mud');
+    }
     update();
+    spawnDust(now);
+    updateParticles(dt);
     draw();
 
     if (sim.finished && !announced) {
@@ -290,6 +391,7 @@
 </script>
 
 <div class="drive-scene" bind:this={rootEl} data-drive>
+  <img class="backdrop" bind:this={backdropEl} src="/art/drive/road.webp" alt="" draggable="false" />
   <canvas bind:this={canvasEl} aria-hidden="true"></canvas>
 
   <div class="vehicle-layer" bind:this={vehicleEl} class:reduced>
@@ -355,13 +457,23 @@
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    background: #081026;
+    background: linear-gradient(180deg, #081026 0%, #173a5a 55%, #0c2230 100%);
     touch-action: none;
+  }
+  .backdrop {
+    position: absolute;
+    inset: -10% -20%;
+    width: 140%;
+    height: 120%;
+    object-fit: cover;
+    pointer-events: none;
+    will-change: transform;
   }
   canvas {
     position: absolute;
     inset: 0;
     display: block;
+    z-index: 1;
   }
   .vehicle-layer {
     position: absolute;

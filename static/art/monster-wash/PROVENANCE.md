@@ -230,3 +230,20 @@ magick rubble.webp -alpha extract /tmp/mw-rubble-alpha.png
 magick -size 1200x800 xc:white /tmp/mw-rubble-alpha.png -alpha off -compose CopyOpacity -composite \
   -strip rubble-mask.png
 ```
+
+## Drive backdrop — the road out of Monster Motors (2026-12-05)
+
+- Seed: 1602
+- Source: 768×1344 PNG, 9:16
+- Output: `/art/drive/road.webp`, 1080×1920, 149 KB
+- Prompt:
+
+> Vertical 9:16 children's storybook illustration, a night countryside road at the edge of a small roadside service station. Deep indigo sky, a huge glowing cream full moon top center, thin painted clouds, rolling dark-teal hills, a crooked mint-green service station with warm glowing windows and one old gas pump in the middle distance, a completely plain blank blue fascia board with absolutely no lettering, bare twisted trees with friendly carved smiles, a wooden fence, grinning jack-o'-lanterns, fireflies, a wide empty asphalt road sweeping from the lower foreground toward the hills. The horizon and road meet at about 60% of the image height. Painted gouache texture, visible soft brush strokes, rich teal and indigo shadows, warm amber highlights, cinematic rim light. No vehicles, no people, no text, no letters, no words, no logos. Leave the lower center clear.
+
+This is the painted backdrop for the drive mode. The service station fascia is
+deliberately blank; the road meets the canvas terrain at about the same height,
+so the near ground can be drawn over the painted far ground.
+
+```bash
+magick drive-road-flux.png -resize '1080x1920^' -gravity center -extent 1080x1920 -strip -quality 84 road.webp
+```
