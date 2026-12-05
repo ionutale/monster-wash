@@ -11,12 +11,18 @@
     />
   {:else}
     <path
-      d="M5.5 16h19M17 8.5l7.5 7.5-7.5 7.5"
-      stroke="currentColor"
-      stroke-width="4.6"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      d="M10.2 4.5h10.4l2.3 18.5c.25 2-1.3 3.7-3.3 3.7h-8.9c-2 0-3.55-1.7-3.3-3.7L10.2 4.5Z"
+      fill="currentColor"
     />
+    <path
+      d="M11.2 9.2h9.4M10.6 13.4h10.6M10 17.6h11.8M9.4 21.8h13"
+      stroke="#f2a93b"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      opacity=".75"
+    />
+    <path d="M8 27.6h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
+    <path d="M16 24.2v2.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
   {/if}
 </svg>
 

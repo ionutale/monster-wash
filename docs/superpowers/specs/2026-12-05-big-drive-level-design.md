@@ -222,8 +222,8 @@ remain, and the controls behave identically.
   and leaves no dirt or static painted tyre showing. Sarge's spare is cargo,
   not a road wheel, so it does not spin. The eye rides in the side window,
   anchored per vehicle.
-- The brake pedal shows a stop hand and GO a forward arrow, both drawn as
-  SVG icons in the game's cut-paper style.
+- The brake pedal shows a stop hand and GO an accelerator pedal, both drawn
+  as SVG icons in the game's cut-paper style.
 - Particles: dust on asphalt, mud clods, ice shavings, grass, landing puff,
   finish confetti.
 - Sound: engine hum tied to speed, mud squelch, jump whoosh, landing thud,
