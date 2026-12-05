@@ -89,7 +89,10 @@ export const extraTranslations = {
     mwGarage: 'Back to the garage',
     mwDriveAgain: 'Drive again',
     mwWashThisTruck: 'Wash this truck',
-    mwDriveDone: 'You made it!'
+    mwDriveDone: 'You made it!',
+    mwUpdateReady: 'A new version is ready',
+    mwUpdateCancel: 'Cancel',
+    mwUpdateReload: 'Reload'
   },
   it: {
     goodTry: 'Bel tentativo',
@@ -179,7 +182,10 @@ export const extraTranslations = {
     mwGarage: 'Torna al garage',
     mwDriveAgain: 'Guida ancora',
     mwWashThisTruck: 'Lava questo camion',
-    mwDriveDone: 'Arrivato!'
+    mwDriveDone: 'Arrivato!',
+    mwUpdateReady: 'Una nuova versione è pronta',
+    mwUpdateCancel: 'Annulla',
+    mwUpdateReload: 'Ricarica'
   },
   ro: {
     goodTry: 'Bună încercare',
@@ -269,7 +275,10 @@ export const extraTranslations = {
     mwGarage: 'Înapoi în garaj',
     mwDriveAgain: 'Condu din nou',
     mwWashThisTruck: 'Spală acest camion',
-    mwDriveDone: 'Ai ajuns!'
+    mwDriveDone: 'Ai ajuns!',
+    mwUpdateReady: 'O versiune nouă este gata',
+    mwUpdateCancel: 'Anulează',
+    mwUpdateReload: 'Reîncarcă'
   },
   de: {
     goodTry: 'Gut versucht',
@@ -359,7 +368,10 @@ export const extraTranslations = {
     mwGarage: 'Zurück zur Garage',
     mwDriveAgain: 'Nochmal fahren',
     mwWashThisTruck: 'Dieses Fahrzeug waschen',
-    mwDriveDone: 'Geschafft!'
+    mwDriveDone: 'Geschafft!',
+    mwUpdateReady: 'Eine neue Version ist bereit',
+    mwUpdateCancel: 'Abbrechen',
+    mwUpdateReload: 'Neu laden'
   },
   fr: {
     goodTry: 'Bien essayé',
@@ -449,7 +461,10 @@ export const extraTranslations = {
     mwGarage: 'Retour au garage',
     mwDriveAgain: 'Conduire encore',
     mwWashThisTruck: 'Laver ce camion',
-    mwDriveDone: 'Arrivé !'
+    mwDriveDone: 'Arrivé !',
+    mwUpdateReady: 'Une nouvelle version est prête',
+    mwUpdateCancel: 'Annuler',
+    mwUpdateReload: 'Recharger'
   },
   zh: {
     goodTry: '做得不错',
@@ -539,6 +554,9 @@ export const extraTranslations = {
     mwGarage: '返回车库',
     mwDriveAgain: '再开一次',
     mwWashThisTruck: '洗这辆车',
-    mwDriveDone: '到达啦！'
+    mwDriveDone: '到达啦！',
+    mwUpdateReady: '新版本已准备好',
+    mwUpdateCancel: '取消',
+    mwUpdateReload: '重新加载'
   }
 };

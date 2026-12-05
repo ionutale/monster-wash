@@ -146,7 +146,7 @@ describe('createGameSound', () => {
     );
     sound.play('ping');
     const gain = ctx.createGain.mock.results[0].value;
-    expect(gain.gain.setValueAtTime).toHaveBeenCalledWith(0.1, 0);
+    expect(gain.gain.setValueAtTime.mock.calls[0][0]).toBeCloseTo(0.08);
   });
 
   it('stays silent at volume zero', async () => {
@@ -166,7 +166,7 @@ describe('createGameSound', () => {
     const sound = createGameSound({ ping: ({ tone }) => tone({ freq: 440, vol: 0.2 }) });
     sound.play('ping');
     const gain = ctx.createGain.mock.results[0].value;
-    expect(gain.gain.setValueAtTime).toHaveBeenCalledWith(0.2, 0);
+    expect(gain.gain.setValueAtTime.mock.calls[0][0]).toBeCloseTo(0.16);
   });
 });
 

@@ -3,6 +3,7 @@
   import { page } from '$app/state';
   import Confetti from '#lib/components/Confetti.svelte';
   import SoundButton from '#lib/components/ui/SoundButton.svelte';
+  import SettingsPanel from '#lib/components/ui/SettingsPanel.svelte';
   import { _ } from '#lib/stores/locale.js';
   import { reducedMotion } from '#lib/stores/reducedMotion.js';
   import { seedFromUrl, makeSeed } from '#lib/game/seed.js';
@@ -15,6 +16,7 @@
     instructionKey
   } from '#lib/monster-wash/washMachine.js';
   import { createWashSound } from '#lib/monster-wash/sound.js';
+  import { startMusic } from '#lib/sounds/music.js';
   import ToolDock from '#lib/monster-wash/ToolDock.svelte';
   import WashScene from '#lib/monster-wash/WashScene.svelte';
   import VehiclePicker from '#lib/monster-wash/VehiclePicker.svelte';
@@ -23,6 +25,7 @@
 
   const seed = seedFromUrl(page.url) ?? makeSeed();
   let hydrated = $state(false);
+  let settingsOpen = $state(false);
   let mode = $state('wash');
   let driveRun = $state(0);
   let driveFinished = $state(false);
@@ -255,7 +258,10 @@
   onMount(() => {
     hydrated = true;
     paused = document.hidden;
-    const unlock = () => sound.unlock();
+    const unlock = () => {
+      sound.unlock();
+      startMusic();
+    };
     window.addEventListener('pointerdown', unlock, { once: true });
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pageshow', onPageShow);
@@ -275,7 +281,30 @@
 </script>
 
 <div class="game-root" data-hydrated={hydrated}>
-  <div class="top-bar"><SoundButton /></div>
+  <div class="top-bar">
+    <button
+      type="button"
+      class="settings-btn"
+      data-action="settings"
+      aria-label={$_('settings')}
+      onclick={() => (settingsOpen = true)}
+    >
+      <svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="5" stroke="currentColor" stroke-width="2.4" />
+        <path
+          d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+    <SoundButton />
+  </div>
+
+  {#if settingsOpen}
+    <SettingsPanel onClose={() => (settingsOpen = false)} />
+  {/if}
   {#if vehicle}
     {#if mode === 'drive'}
       <div class="drive-shell" data-vehicle={vehicle.id} data-phase="drive">
@@ -393,6 +422,26 @@
     z-index: 20;
     display: flex;
     justify-content: flex-end;
+    gap: 8px;
+  }
+  .settings-btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    color: var(--text-hi);
+    background: rgba(10, 17, 40, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(6px);
+  }
+  .settings-btn:active {
+    transform: scale(0.94);
+  }
+  .settings-btn:focus-visible {
+    outline: 3px solid var(--mw-spark, #ffe082);
+    outline-offset: 3px;
   }
   .monster-wash {
     position: relative;

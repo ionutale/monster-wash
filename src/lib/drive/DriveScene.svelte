@@ -22,12 +22,15 @@
   let canvasEl = $state(null);
   let vehicleEl = $state(null);
   let bodyEl = $state(null);
+  let bodyImgEl = $state(null);
+  let mudCanvasEl = $state(null);
   let progressEl = $state(null);
   let backdropEl = $state(null);
   let finished = $state(false);
   let speedKmh = $state(0);
 
   let ctx = null;
+  let mudCtx = null;
   let drive = null;
   let sim = null;
   let go = false;
@@ -54,6 +57,9 @@
   let particles = [];
   let lastDust = 0;
   let lastMud = 0;
+  let lastMudClod = 0;
+  let mudSink = 0;
+  let mudDirt = $state(0);
 
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
@@ -69,6 +75,14 @@
     canvasEl.style.height = `${height}px`;
     ctx = canvasEl.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (mudCanvasEl) {
+      mudCanvasEl.width = Math.round(width * dpr);
+      mudCanvasEl.height = Math.round(height * dpr);
+      mudCanvasEl.style.width = `${width}px`;
+      mudCanvasEl.style.height = `${height}px`;
+      mudCtx = mudCanvasEl.getContext('2d');
+      mudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
     scale = width / VIEW_UNITS;
     vehicleScreenY = Math.round(height * 0.62);
     artWidth = 340 * scale;
@@ -136,7 +150,15 @@
       }
       artLift = sum / poses.length;
     }
-    const top = chassisScreenY - artHeight / 2 - artLift * scale;
+    const surface = surfaceAt(course, sim.x);
+    const inMud = surface === 'mud' && !sim.airborne;
+    const mudWheel = Math.max(...vehicle.side.wheels.map((wheel) => wheel.size * 340 * WHEEL_COVER));
+    const targetSink = inMud ? mudWheel * 0.1 : 0;
+    mudSink += (targetSink - mudSink) * Math.min(1, dt * 9);
+    if (inMud && Math.abs(sim.vx) > 15) {
+      mudDirt = Math.min(1, mudDirt + dt * 1.1);
+    }
+    const top = chassisScreenY - artHeight / 2 - artLift * scale + mudSink * scale;
 
     if (vehicleEl) {
       vehicleEl.style.width = `${artWidth}px`;
@@ -149,6 +171,11 @@
       const squashY = 1 - 0.09 * landingPulse;
       bodyEl.style.transform = `translateY(${bob}px) scale(${squashX}, ${squashY})`;
     }
+    if (bodyImgEl) {
+      bodyImgEl.style.filter = mudDirt > 0.01
+        ? `sepia(${(mudDirt * 0.7).toFixed(3)}) saturate(${(1 - mudDirt * 0.35).toFixed(3)}) brightness(${(1 - mudDirt * 0.18).toFixed(3)})`
+        : '';
+    }
 
     if (drive) {
       for (let i = 0; i < wheelEls.length; i += 1) {
@@ -160,11 +187,17 @@
         const radius = (wheel.size * 340) / 2;
         wheelAngles[i] = (wheelAngles[i] ?? 0) + (sim.vx / radius) * dt;
         el.style.transform = `rotate(${wheelAngles[i]}rad)`;
+        el.style.filter = mudDirt > 0.01
+          ? `sepia(${(mudDirt * 0.65).toFixed(3)}) brightness(${(1 - mudDirt * 0.16).toFixed(3)})`
+          : '';
       }
     }
 
     if (backdropEl) {
-      backdropEl.style.transform = `translate3d(${-cameraX * 0.02}px, 0, 0)`;
+      // Scale the parallax to the level so the image's extra width lasts the
+      // whole course instead of running out and exposing the sky at the end.
+      const parallax = Math.max(0, (width * 0.4 - 6) / course.finishX);
+      backdropEl.style.transform = `translate3d(${-cameraX * parallax}px, 0, 0)`;
     }
 
     if (progressEl) progressEl.style.width = `${progressAt(course, sim.x) * 100}%`;
@@ -179,6 +212,8 @@
       rootEl.dataset.driveAuto = auto ? 'true' : 'false';
       rootEl.dataset.driveAirborne = sim.airborne ? 'true' : 'false';
       rootEl.dataset.driveProgress = progressAt(course, sim.x).toFixed(3);
+      rootEl.dataset.driveDirt = mudDirt.toFixed(2);
+      rootEl.dataset.driveSink = (mudSink * scale).toFixed(1);
     }
   }
 
@@ -187,13 +222,36 @@
   }
 
   function spawnDust(now) {
-    if (reduced || !sim || sim.vx < 20) return;
+    if (reduced || !sim) return;
+    const surface = surfaceAt(course, sim.x);
+
+    if (surface === 'mud' && !sim.airborne && Math.abs(sim.vx) > 15) {
+      if (now - lastMudClod < 55) return;
+      lastMudClod = now;
+      for (let i = 0; i < 4; i += 1) {
+        particles.push({
+          x: sim.x - 78 + Math.random() * 28,
+          y: sim.y - 96,
+          vx: -45 - Math.random() * 75,
+          vy: 30 + Math.random() * 58,
+          life: 0.65,
+          max: 0.65,
+          size: 2.5 + Math.random() * 3.5,
+          color: i % 2 === 0 ? '#6d4726' : '#8a5f33',
+          g: 420
+        });
+      }
+      if (particles.length > 70) particles.splice(0, particles.length - 70);
+      return;
+    }
+
+    if (sim.vx < 20) return;
     if (now - lastDust < 80) return;
     lastDust = now;
-    const surface = surfaceAt(course, sim.x);
-    const color = surface === 'mud' ? '#7a5232'
-      : surface === 'ice' ? '#dff4f7'
+    const color = surface === 'ice' ? '#dff4f7'
       : surface === 'grass' ? '#6b8b56'
+      : surface === 'wood' ? '#c9a06f'
+      : surface === 'mud' ? '#7a5232'
       : '#c9a06f';
     for (let i = 0; i < 2; i += 1) {
       particles.push({
@@ -207,7 +265,7 @@
         color
       });
     }
-    if (particles.length > 54) particles.splice(0, particles.length - 54);
+    if (particles.length > 70) particles.splice(0, particles.length - 70);
   }
 
   function updateParticles(dt) {
@@ -215,7 +273,7 @@
       p.life -= dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.vy -= 18 * dt;
+      p.vy -= (p.g ?? 18) * dt;
     }
     particles = particles.filter((p) => p.life > 0);
   }
@@ -231,6 +289,60 @@
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+  }
+
+  function drawMud() {
+    if (!mudCtx) return;
+    mudCtx.clearRect(0, 0, width, height);
+    if (!sim) return;
+
+    const runs = [];
+    let run = [];
+    for (let sx = -4; sx <= width + 4; sx += 4) {
+      const wx = cameraX + sx / scale;
+      const sy = screenGround(wx);
+      if (surfaceAt(course, wx) === 'mud') {
+        run.push([sx, sy]);
+      } else if (run.length) {
+        runs.push(run);
+        run = [];
+      }
+    }
+    if (run.length) runs.push(run);
+
+    for (const points of runs) {
+      if (points.length < 2) continue;
+      const [firstX, firstY] = points[0];
+      const gradient = mudCtx.createLinearGradient(0, firstY, 0, firstY + 24);
+      gradient.addColorStop(0, 'rgba(96, 62, 34, 0.94)');
+      gradient.addColorStop(1, 'rgba(56, 34, 19, 0.98)');
+
+      mudCtx.beginPath();
+      mudCtx.moveTo(firstX, firstY);
+      for (const [x, y] of points) mudCtx.lineTo(x, y);
+      for (let i = points.length - 1; i >= 0; i -= 1) {
+        const [x, y] = points[i];
+        mudCtx.lineTo(x, y + 20 + Math.sin(x * 0.08) * 2);
+      }
+      mudCtx.closePath();
+      mudCtx.fillStyle = gradient;
+      mudCtx.fill();
+
+      mudCtx.beginPath();
+      mudCtx.moveTo(firstX, firstY);
+      for (const [x, y] of points) mudCtx.lineTo(x, y);
+      mudCtx.strokeStyle = 'rgba(44, 26, 14, 0.85)';
+      mudCtx.lineWidth = 3;
+      mudCtx.stroke();
+
+      for (let i = 2; i < points.length - 1; i += 7) {
+        const [x, y] = points[i];
+        mudCtx.fillStyle = 'rgba(120, 78, 42, 0.55)';
+        mudCtx.beginPath();
+        mudCtx.arc(x, y + 5, 1.6 + (i % 3) * 0.7, 0, Math.PI * 2);
+        mudCtx.fill();
+      }
+    }
   }
 
   function drawGround() {
@@ -420,6 +532,70 @@
       ctx.restore();
     }
 
+    for (const bridge of course.bridges ?? []) {
+      const bx0 = (bridge.x - cameraX) * scale;
+      const bx1 = (bridge.x + bridge.width - cameraX) * scale;
+      if (bx1 <= -60 || bx0 >= width + 60) continue;
+
+      const traceDeck = () => {
+        ctx.beginPath();
+        for (let sx = Math.max(-20, bx0); sx <= Math.min(width + 20, bx1); sx += 4) {
+          const wx = cameraX + sx / scale;
+          const sy = screenGround(wx) - 2;
+          if (sx === Math.max(-20, bx0)) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+      };
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#5c3a22';
+      ctx.lineWidth = 14;
+      traceDeck();
+      ctx.stroke();
+      ctx.strokeStyle = '#b07a3f';
+      ctx.lineWidth = 10;
+      traceDeck();
+      ctx.stroke();
+
+      // Planks.
+      ctx.strokeStyle = 'rgba(70, 44, 24, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let wx = bridge.x; wx < bridge.x + bridge.width; wx += 13) {
+        const sx = (wx - cameraX) * scale;
+        if (sx < -10 || sx > width + 10) continue;
+        const sy = screenGround(wx);
+        ctx.moveTo(sx, sy - 5);
+        ctx.lineTo(sx, sy + 7);
+      }
+      ctx.stroke();
+
+      // Far-side railing: posts and a low top rail.
+      ctx.strokeStyle = '#6b3f22';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let wx = bridge.x; wx <= bridge.x + bridge.width; wx += 30) {
+        const sx = (wx - cameraX) * scale;
+        if (sx < -10 || sx > width + 10) continue;
+        const sy = screenGround(wx);
+        ctx.moveTo(sx, sy - 5);
+        ctx.lineTo(sx, sy - 29);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = '#8a5a30';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let sx = Math.max(-20, bx0); sx <= Math.min(width + 20, bx1); sx += 4) {
+        const wx = cameraX + sx / scale;
+        const sy = screenGround(wx) - 29;
+        if (sx === Math.max(-20, bx0)) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     const arch = (course.archX - cameraX) * scale;
     if (arch > -120 && arch < width + 120) {
       const gy = screenGround(course.archX);
@@ -454,6 +630,7 @@
     ctx.clearRect(0, 0, width, height);
     drawGround();
     drawParticles();
+    drawMud();
   }
 
   function frame(now) {
@@ -550,7 +727,8 @@
 
   <div class="vehicle-layer" bind:this={vehicleEl}>
     <div class="vehicle-body" bind:this={bodyEl}>
-      <img src={vehicle.side.art} alt="" draggable="false" data-side />
+      <img bind:this={bodyImgEl} src={vehicle.side.art} alt="" draggable="false" data-side />
+      <div class="mud-stains" style:opacity={mudDirt} aria-hidden="true"></div>
     </div>
     {#each vehicle.side.wheels as wheel, index (index)}
       <span
@@ -566,6 +744,8 @@
       </span>
     {/each}
   </div>
+
+  <canvas class="mud-layer" bind:this={mudCanvasEl} aria-hidden="true"></canvas>
 
   <div class="progress" aria-hidden="true">
     <div class="progress-fill" bind:this={progressEl}></div>
@@ -629,8 +809,8 @@
   }
   .backdrop {
     position: absolute;
-    inset: -10% -20%;
-    width: 140%;
+    inset: -10% -40%;
+    width: 180%;
     height: 120%;
     object-fit: cover;
     pointer-events: none;
@@ -665,6 +845,29 @@
     inset: 0;
     transform-origin: 50% 50%;
     will-change: transform;
+  }
+  .mud-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: block;
+    pointer-events: none;
+  }
+  .mud-stains {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    background:
+      radial-gradient(ellipse 9% 6% at 23% 69%, rgba(84, 52, 28, 0.95), transparent 70%),
+      radial-gradient(ellipse 7% 5% at 32% 78%, rgba(72, 44, 24, 0.9), transparent 72%),
+      radial-gradient(ellipse 11% 7% at 45% 73%, rgba(92, 58, 32, 0.9), transparent 70%),
+      radial-gradient(ellipse 8% 5% at 58% 80%, rgba(70, 42, 22, 0.92), transparent 72%),
+      radial-gradient(ellipse 10% 6% at 71% 71%, rgba(86, 54, 30, 0.9), transparent 70%),
+      radial-gradient(ellipse 6% 4% at 80% 63%, rgba(74, 46, 26, 0.85), transparent 72%),
+      radial-gradient(ellipse 5% 3% at 38% 60%, rgba(92, 58, 32, 0.7), transparent 75%),
+      radial-gradient(ellipse 7% 4% at 64% 62%, rgba(82, 50, 28, 0.75), transparent 75%);
   }
   .drive-wheel {
     position: absolute;

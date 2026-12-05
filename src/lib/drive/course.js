@@ -17,7 +17,9 @@ const SEGMENTS = 5;
 const SEGMENT_SPANS = Object.freeze([
   span(0, 600, 'asphalt'),
   span(600, 1300, 'grass'),
-  span(1300, 1900, 'mud'),
+  span(1300, 1450, 'mud'),
+  span(1450, 1650, 'wood'),
+  span(1650, 1900, 'mud'),
   span(1900, 2300, 'grass'),
   span(2300, 2700, 'ice'),
   span(2700, 3700, 'grass'),
@@ -34,6 +36,10 @@ for (let lap = 0; lap < SEGMENTS; lap += 1) {
     );
   }
 }
+
+const bridges = Array.from({ length: SEGMENTS }, (_, lap) =>
+  Object.freeze({ x: 1450 + lap * SEGMENT_LENGTH, width: 200 })
+);
 
 const ramps = Array.from({ length: SEGMENTS }, (_, lap) =>
   Object.freeze({
@@ -53,6 +59,7 @@ export const MAIN_COURSE = Object.freeze({
   segmentLength: SEGMENT_LENGTH,
   ramp: ramps[0],
   ramps: Object.freeze(ramps),
+  bridges: Object.freeze(bridges),
   surfaces: Object.freeze(surfaces)
 });
 

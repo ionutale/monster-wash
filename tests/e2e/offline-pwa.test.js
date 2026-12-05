@@ -1,12 +1,30 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('PWA offline shell', () => {
+  test('shows an update toast with reload and cancel', async ({ page }) => {
+    await page.goto('/');
+    await expect(async () => {
+      expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    }).toPass({ timeout: 30000 });
+    await page.waitForTimeout(300);
+
+    await expect(page.locator('[data-update-toast]')).toHaveCount(0);
+    await page.evaluate(() => {
+      navigator.serviceWorker.dispatchEvent(new Event('controllerchange'));
+    });
+    const toast = page.locator('[data-update-toast]');
+    await expect(toast).toBeVisible();
+    await expect(page.locator('[data-action="update-reload"]')).toBeVisible();
+
+    await page.locator('[data-action="update-cancel"]').click();
+    await expect(toast).toHaveCount(0);
+  });
+
   test('Monster Wash boots offline with its art', async ({ page, context }) => {
     test.setTimeout(120000);
 
     await page.goto('/');
-    // The app reloads once when the new worker takes over; retry the check
-    // across that navigation rather than racing it.
+    // The worker takes over without reloading the page; wait for control.
     await expect(async () => {
       expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
     }).toPass({ timeout: 30000 });

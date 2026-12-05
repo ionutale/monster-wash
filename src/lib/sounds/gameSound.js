@@ -1,4 +1,4 @@
-import { getAudioContext, isSoundEnabled, unlockAudio, suspendAudio } from './audioManager.js';
+import { getAudioContext, getMasterLevel, isSoundEnabled, unlockAudio, suspendAudio } from './audioManager.js';
 
 function tone(ctx, {
   freq = 440,
@@ -76,7 +76,7 @@ export function createGameSound(recipes = {}, { volume = () => 1 } = {}) {
 
     let level = 1;
     try {
-      level = Math.min(1, Math.max(0, Number(volume()) || 0));
+      level = Math.min(1, Math.max(0, Number(volume()) || 0)) * getMasterLevel();
     } catch {
       level = 0;
     }

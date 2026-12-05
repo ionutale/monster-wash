@@ -78,6 +78,26 @@ test('speedometer follows the truck speed', async ({ page }) => {
   expect(stopped).toBeLessThan(2);
 });
 
+test('mud sinks the wheels and dirties the truck', async ({ page }) => {
+  await page.goto('/?drive=test');
+  await enterDrive(page);
+  await page.locator('[data-vehicle="siren"]').click();
+  await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
+  await page.locator('[data-pedal="go"]').dispatchEvent('pointerdown');
+  await page.waitForFunction(
+    () => Number(document.querySelector('[data-drive]').dataset.driveDirt) > 0.05,
+    null,
+    { timeout: 10000 }
+  );
+  const data = await page.locator('[data-drive]').evaluate((el) => ({
+    dirt: Number(el.dataset.driveDirt),
+    sink: Number(el.dataset.driveSink)
+  }));
+  await page.locator('[data-pedal="go"]').dispatchEvent('pointerup');
+  expect(data.dirt).toBeGreaterThan(0.05);
+  expect(data.sink).toBeGreaterThan(0);
+});
+
 test('hands-free cruise finishes the test course and can switch to the wash', async ({ page }) => {
   await page.goto('/?drive=test');
   await enterDrive(page);
@@ -110,7 +130,7 @@ test('reduced motion still finishes the drive', async ({ page }) => {
   await page.locator('[data-vehicle="bumble"]').click();
   await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
   await expect(page.locator('[data-action="drive-again"]')).toBeVisible({ timeout: 30000 });
-  await expect(page.locator('.drive-scene canvas')).toHaveCount(1);
+  await expect(page.locator('.drive-scene canvas')).toHaveCount(2);
 });
 
 test('GO outruns cruise and releasing the brake resumes', async ({ page }) => {

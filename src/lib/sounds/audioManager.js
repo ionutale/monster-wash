@@ -3,14 +3,22 @@ import { settings } from '#lib/stores/settings.js';
 
 let audioCtx = null;
 
-function muted() {
-  return !get(settings).soundEnabled;
+function masterLevel() {
+  const state = get(settings);
+  if (!state.soundEnabled) return 0;
+  const volume = state.soundVolume;
+  return typeof volume === 'number' ? Math.min(1, Math.max(0, volume)) : 0.8;
 }
 
-// Master SFX level, 0..1. Every one-shot sound is scaled by it.
+function muted() {
+  return masterLevel() <= 0;
+}
+
+// Effective SFX level: master volume times the effects slider.
 function sfxLevel() {
   const volume = get(settings).sfxVolume;
-  return typeof volume === 'number' ? Math.min(1, Math.max(0, volume)) : 0.8;
+  const sfx = typeof volume === 'number' ? Math.min(1, Math.max(0, volume)) : 0.8;
+  return masterLevel() * sfx;
 }
 
 function getContext() {
@@ -29,6 +37,10 @@ export function getAudioContext() {
 
 export function isSoundEnabled() {
   return !muted();
+}
+
+export function getMasterLevel() {
+  return masterLevel();
 }
 
 export function unlockAudio() {

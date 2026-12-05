@@ -231,6 +231,14 @@ remain, and the controls behave identically.
   anchored per vehicle.
 - The brake pedal shows a stop hand and GO an accelerator pedal, both drawn
   as SVG icons in the game's cut-paper style.
+- Each 4000-unit section carries a wooden bridge over the middle of its mud
+  bog. The deck is a wood surface, so the truck crosses without sinking; the
+  mud before and after the bridge still drags, dirt and splashes.
+- Mud is tactile: wheels sink 10% of their diameter, throw mud clods from the
+  rear wheels, and the truck accumulates brown splats and a muddy tint that
+  stay until the next run. A foreground mud strip hides the sunken tyre.
+- The cardboard parallax is widened and its rate scaled to the course length,
+  so the backdrop covers the finish instead of exposing the sky at the end.
 - Particles: dust on asphalt, mud clods, ice shavings, grass, landing puff,
   finish confetti.
 - Sound: engine hum tied to speed, mud squelch, jump whoosh, landing thud,

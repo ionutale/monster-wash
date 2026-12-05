@@ -3,14 +3,14 @@
  *
  * Registers `/sw.js`, checks for a new worker when the tab becomes visible or
  * focused (long-lived/installed sessions otherwise only see a new shell when
- * the browser happens to re-check), and reloads once when a new worker takes
- * over. Returns a cleanup function.
+ * the browser happens to re-check), and reports when a new worker takes over.
+ * The page stays as-is until the player chooses to reload.
  */
 export function setupServiceWorker({
   isDev = false,
   nav = typeof navigator !== 'undefined' ? navigator : null,
   win = typeof window !== 'undefined' ? window : null,
-  reload = () => win?.location?.reload(),
+  onUpdate = () => {},
   url = '/sw.js',
   scope = '/'
 } = {}) {
@@ -19,13 +19,13 @@ export function setupServiceWorker({
   }
 
   let registration = null;
-  let refreshing = false;
   let disposed = false;
+  let hadController = Boolean(nav.serviceWorker.controller);
 
   const onControllerChange = () => {
-    if (refreshing || disposed) return;
-    refreshing = true;
-    reload();
+    if (disposed) return;
+    if (hadController) onUpdate();
+    else hadController = true;
   };
 
   const checkForUpdate = () => {
@@ -46,6 +46,8 @@ export function setupServiceWorker({
     .register(url, { scope })
     .then((reg) => {
       registration = reg;
+      // A worker already waiting when the app opens is also a new version.
+      if (reg.waiting && hadController) onUpdate();
       checkForUpdate();
     })
     .catch(() => {});

@@ -12,12 +12,15 @@ describe('drive terrain', () => {
   it('samples every surface across the course', () => {
     expect(surfaceAt(MAIN_COURSE, 300)).toBe('asphalt');
     expect(surfaceAt(MAIN_COURSE, 900)).toBe('grass');
-    expect(surfaceAt(MAIN_COURSE, 1500)).toBe('mud');
+    expect(surfaceAt(MAIN_COURSE, 1400)).toBe('mud');
+    expect(surfaceAt(MAIN_COURSE, 1500)).toBe('wood');
+    expect(surfaceAt(MAIN_COURSE, 1700)).toBe('mud');
     expect(surfaceAt(MAIN_COURSE, 2100)).toBe('grass');
     expect(surfaceAt(MAIN_COURSE, 2500)).toBe('ice');
     expect(surfaceAt(MAIN_COURSE, 3800)).toBe('grass');
     expect(surfaceAt(MAIN_COURSE, 4400)).toBe('asphalt');
     expect(surfaceAt(MAIN_COURSE, 19800)).toBe('asphalt');
+    expect(MAIN_COURSE.bridges).toHaveLength(5);
   });
 
   it('keeps the heightfield continuous and finite', () => {
