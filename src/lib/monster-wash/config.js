@@ -78,6 +78,14 @@ export const VEHICLES = Object.freeze([
     art: '/art/monster-wash/bumble.webp',
     mask: '/art/monster-wash/bumble-mask.png',
     eye: Object.freeze({ left: 0.20, top: 0.28, width: 0.14 })
+  }),
+  Object.freeze({
+    id: 'scoop',
+    name: 'Scoop',
+    label: 'Scoop the monster ice cream truck',
+    art: '/art/monster-wash/scoop.webp',
+    mask: '/art/monster-wash/scoop-mask.png',
+    eye: Object.freeze({ left: 0.29, top: 0.34, width: 0.12 })
   })
 ]);
 

@@ -36,7 +36,7 @@ the victory screen.
 
 | Field | Meaning |
 |---|---|
-| `id` | Stable key used by tests and the picker (`grumble`, `spark`, `siren`, `bumble`) |
+| `id` | Stable key used by tests and the picker (`grumble`, `spark`, `siren`, `bumble`, `scoop`) |
 | `name` | Display name on the card (`Grumble`, `Spark`) |
 | `label` | Accessible name for the wash surface |
 | `art` | Painted transparent WebP, 1200×800 |
@@ -95,6 +95,14 @@ destination sign, folding door and a row of windows, joined on the same
 contract. Its art is bottom-aligned to meet the scene shadow and its eye sits
 in the left windshield pane. The picker renders a fourth card; all four still
 fit at 320×568.
+
+## Fifth vehicle — Scoop
+
+Scoop, a pastel cream-and-pink ice cream van with a striped serving awning and a
+giant soft-serve cone on the roof, joined on the same contract. Its art is
+bottom-aligned and its eye sits in the cab windshield. Five cards no longer fit
+at 320×568, so on short screens the card list scrolls inside the picker while
+the title and background stay fixed.
 
 ## Out of scope
 

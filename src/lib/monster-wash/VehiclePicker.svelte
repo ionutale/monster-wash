@@ -124,9 +124,20 @@
     text-shadow: 0 2px 0 #3d2410, 0 0 16px rgba(255, 210, 110, 0.35);
   }
   @media (max-height: 640px) {
-    .picker { gap: 14px; }
+    .picker {
+      justify-content: flex-start;
+      gap: 12px;
+      padding-top: calc(66px + var(--safe-top));
+      padding-bottom: calc(14px + var(--safe-bottom));
+    }
     .title { font-size: 24px; padding: 8px 18px 9px; }
-    .cards { gap: 10px; }
+    .cards {
+      gap: 10px;
+      max-height: calc(100vh - 160px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 4px 4px 8px;
+    }
     .card { min-height: 90px; }
     .art img { max-height: 78px; }
   }

@@ -143,3 +143,26 @@ magick bumble.webp -alpha extract /tmp/mw-bumble-alpha.png
 magick -size 1200x800 xc:white /tmp/mw-bumble-alpha.png -alpha off -compose CopyOpacity -composite \
   -strip bumble-mask.png
 ```
+
+## Scoop
+
+- Seed: 1201
+- Source: 1216×832 PNG, 3:2, flat magenta field
+- Output: `scoop.webp`, 1200×800 transparent canvas, 81 KB
+- Mask: `scoop-mask.png`, 1200×800 white silhouette with alpha, 29 KB
+- Eye anchor: left 0.29, top 0.34, width 0.12
+- Prompt:
+
+> Original children's book character: a friendly monster ICE CREAM TRUCK, unmistakably an ice cream van, three-quarter side view facing left, full body, boxy step-van body, a big open serving window on the side with a striped awning, a giant soft-serve ice cream cone mounted on the roof, a small menu board with no lettering, colorful bunting, four oversized chunky wheels with dark treads, chrome front bumper, big round headlights, cream body with pastel pink and mint panels and a pink-and-white striped awning, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no logos, no people, centered with generous margin, cute not scary.
+
+Chosen over a mint-green van and a chibi short van: the cream-and-pink body is
+distinct from every other vehicle in the garage, and the serving window, awning
+and roof cone read as an ice cream truck at card size. The cone makes the art
+height-limited, so the van is narrower on the stage than the trucks; it is
+bottom-aligned to meet the scene shadow.
+
+```bash
+magick scoop.webp -alpha extract /tmp/mw-scoop-alpha.png
+magick -size 1200x800 xc:white /tmp/mw-scoop-alpha.png -alpha off -compose CopyOpacity -composite \
+  -strip scoop-mask.png
+```

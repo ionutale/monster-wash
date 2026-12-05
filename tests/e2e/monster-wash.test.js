@@ -87,14 +87,15 @@ test('plays the five-step wash and replays', async ({ page }) => {
   await expect(root(page)).toHaveAttribute('data-washes', '1');
 });
 
-test('the picker offers both trucks and Spark is washable', async ({ page }) => {
+test('the picker offers every vehicle and Spark is washable', async ({ page }) => {
   await page.goto('/?seed=7');
   await expect(page.locator('[data-testid="vehicle-picker"]')).toBeVisible();
   await expect(page.locator('[data-vehicle="grumble"]')).toBeVisible();
   await expect(page.locator('[data-vehicle="spark"]')).toBeVisible();
   await expect(page.locator('[data-vehicle="siren"]')).toBeVisible();
   await expect(page.locator('[data-vehicle="bumble"]')).toBeVisible();
-  await expect(page.locator('[data-vehicle]')).toHaveCount(4);
+  await expect(page.locator('[data-vehicle="scoop"]')).toBeVisible();
+  await expect(page.locator('[data-vehicle]')).toHaveCount(5);
 
   await page.locator('[data-vehicle="spark"]').click();
   await expect(root(page)).toHaveAttribute('data-vehicle', 'spark');
@@ -103,6 +104,26 @@ test('the picker offers both trucks and Spark is washable', async ({ page }) => 
   await startStep(page, 'suds');
   await rubTruck(page);
   await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
+});
+
+test('the picker scrolls to the fifth vehicle at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/?seed=7');
+  await expect(page.locator('[data-testid="vehicle-picker"]')).toBeVisible();
+
+  const cards = page.locator('.cards');
+  await expect(cards).toHaveCSS('overflow-y', 'auto');
+
+  const scoop = page.locator('[data-vehicle="scoop"]');
+  await scoop.scrollIntoViewIfNeeded();
+  await expect(scoop).toBeVisible();
+  await scoop.click();
+
+  await expect(root(page)).toHaveAttribute('data-vehicle', 'scoop');
+  await expect(page.locator('[data-rub-surface]')).toHaveAttribute(
+    'aria-label',
+    'Scoop the monster ice cream truck'
+  );
 });
 
 test('next truck returns to the picker and starts fresh', async ({ page }) => {
