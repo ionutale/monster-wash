@@ -46,6 +46,13 @@ export function idleTimeout(step, reduced = false) {
 // Each washable vehicle brings its own painted cutout, silhouette mask, name
 // and eye anchor. Anchors are percentages of the 3:2 truck stack and are tuned
 // against the approved cutout, so a new vehicle only needs art plus one entry.
+const side = (id, eye, wheels, groundOffset = 0.944) => Object.freeze({
+  art: `/art/drive/${id}-side.webp`,
+  eye: Object.freeze(eye),
+  wheels: Object.freeze(wheels.map((wheel) => Object.freeze(wheel))),
+  groundOffset
+});
+
 export const VEHICLES = Object.freeze([
   Object.freeze({
     id: 'grumble',
@@ -53,7 +60,8 @@ export const VEHICLES = Object.freeze([
     label: 'Grumble the monster truck',
     art: '/art/monster-wash/truck.webp',
     mask: '/art/monster-wash/truck-mask.png',
-    eye: Object.freeze({ left: 0.385, top: 0.17, width: 0.145 })
+    eye: Object.freeze({ left: 0.385, top: 0.17, width: 0.145 }),
+    side: side('grumble', { left: 0.454, top: 0.259, width: 0.17 }, [{ x: 0.246, y: 0.764, size: 0.245 }, { x: 0.718, y: 0.764, size: 0.245 }])
   }),
   Object.freeze({
     id: 'spark',
@@ -61,7 +69,8 @@ export const VEHICLES = Object.freeze([
     label: 'Spark the monster fire engine',
     art: '/art/monster-wash/spark.webp',
     mask: '/art/monster-wash/spark-mask.png',
-    eye: Object.freeze({ left: 0.335, top: 0.17, width: 0.14 })
+    eye: Object.freeze({ left: 0.335, top: 0.17, width: 0.14 }),
+    side: side('spark', { left: 0.66, top: 0.22, width: 0.15 }, [{ x: 0.25, y: 0.76, size: 0.23 }, { x: 0.75, y: 0.76, size: 0.23 }])
   }),
   Object.freeze({
     id: 'siren',
@@ -69,7 +78,8 @@ export const VEHICLES = Object.freeze([
     label: 'Siren the monster police car',
     art: '/art/monster-wash/siren.webp',
     mask: '/art/monster-wash/siren-mask.png',
-    eye: Object.freeze({ left: 0.385, top: 0.32, width: 0.13 })
+    eye: Object.freeze({ left: 0.385, top: 0.32, width: 0.13 }),
+    side: side('siren', { left: 0.60, top: 0.22, width: 0.16 }, [{ x: 0.27, y: 0.78, size: 0.22 }, { x: 0.73, y: 0.78, size: 0.22 }])
   }),
   Object.freeze({
     id: 'bumble',
@@ -77,7 +87,8 @@ export const VEHICLES = Object.freeze([
     label: 'Bumble the monster city bus',
     art: '/art/monster-wash/bumble.webp',
     mask: '/art/monster-wash/bumble-mask.png',
-    eye: Object.freeze({ left: 0.20, top: 0.28, width: 0.14 })
+    eye: Object.freeze({ left: 0.20, top: 0.28, width: 0.14 }),
+    side: side('bumble', { left: 0.70, top: 0.24, width: 0.14 }, [{ x: 0.18, y: 0.78, size: 0.21 }, { x: 0.78, y: 0.78, size: 0.21 }])
   }),
   Object.freeze({
     id: 'scoop',
@@ -85,7 +96,8 @@ export const VEHICLES = Object.freeze([
     label: 'Scoop the monster ice cream truck',
     art: '/art/monster-wash/scoop.webp',
     mask: '/art/monster-wash/scoop-mask.png',
-    eye: Object.freeze({ left: 0.29, top: 0.34, width: 0.12 })
+    eye: Object.freeze({ left: 0.29, top: 0.34, width: 0.12 }),
+    side: side('scoop', { left: 0.60, top: 0.25, width: 0.15 }, [{ x: 0.25, y: 0.77, size: 0.23 }, { x: 0.75, y: 0.77, size: 0.23 }])
   }),
   Object.freeze({
     id: 'patch',
@@ -93,7 +105,8 @@ export const VEHICLES = Object.freeze([
     label: 'Patch the monster ambulance',
     art: '/art/monster-wash/patch.webp',
     mask: '/art/monster-wash/patch-mask.png',
-    eye: Object.freeze({ left: 0.31, top: 0.26, width: 0.14 })
+    eye: Object.freeze({ left: 0.31, top: 0.26, width: 0.14 }),
+    side: side('patch', { left: 0.64, top: 0.24, width: 0.15 }, [{ x: 0.27, y: 0.78, size: 0.22 }, { x: 0.73, y: 0.78, size: 0.22 }])
   }),
   Object.freeze({
     id: 'sarge',
@@ -101,7 +114,8 @@ export const VEHICLES = Object.freeze([
     label: 'Sarge the monster army truck',
     art: '/art/monster-wash/sarge.webp',
     mask: '/art/monster-wash/sarge-mask.png',
-    eye: Object.freeze({ left: 0.27, top: 0.21, width: 0.14 })
+    eye: Object.freeze({ left: 0.27, top: 0.21, width: 0.14 }),
+    side: side('sarge', { left: 0.70, top: 0.22, width: 0.14 }, [{ x: 0.16, y: 0.78, size: 0.20 }, { x: 0.48, y: 0.78, size: 0.20 }, { x: 0.80, y: 0.78, size: 0.20 }])
   }),
   Object.freeze({
     id: 'rubble',
@@ -109,7 +123,8 @@ export const VEHICLES = Object.freeze([
     label: 'Rubble the monster dump truck',
     art: '/art/monster-wash/rubble.webp',
     mask: '/art/monster-wash/rubble-mask.png',
-    eye: Object.freeze({ left: 0.30, top: 0.22, width: 0.14 })
+    eye: Object.freeze({ left: 0.30, top: 0.22, width: 0.14 }),
+    side: side('rubble', { left: 0.64, top: 0.22, width: 0.15 }, [{ x: 0.25, y: 0.77, size: 0.23 }, { x: 0.75, y: 0.77, size: 0.23 }])
   })
 ]);
 

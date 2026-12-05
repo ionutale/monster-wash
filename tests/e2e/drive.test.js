@@ -13,8 +13,15 @@ test('drive mode launches with the chosen vehicle', async ({ page }) => {
   await page.locator('[data-vehicle="siren"]').click();
   await expect(page.locator('[data-drive]')).toBeVisible();
   await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
+  await expect(page.locator('img[data-side]')).toHaveAttribute('src', /siren-side\.webp/);
+  await expect(page.locator('[data-wheel]')).toHaveCount(2);
+  const wheelAnimation = await page.locator('[data-wheel]').first().evaluate((el) => getComputedStyle(el).animationName);
+  expect(wheelAnimation).toContain('drive-spin');
 
   const startX = Number(await page.locator('[data-drive]').getAttribute('data-drive-x'));
+  await page.waitForTimeout(1200);
+  const idleX = Number(await page.locator('[data-drive]').getAttribute('data-drive-x'));
+  expect(idleX).toBeLessThan(5);
   await page.locator('[data-pedal="go"]').dispatchEvent('pointerdown');
   await page.waitForTimeout(1200);
   const movedX = Number(await page.locator('[data-drive]').getAttribute('data-drive-x'));
@@ -27,9 +34,13 @@ test('brake slows the truck', async ({ page }) => {
   await enterDrive(page);
   await page.locator('[data-vehicle="bumble"]').click();
   await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
-  await page.waitForTimeout(1500);
+  await page.locator('[data-pedal="go"]').dispatchEvent('pointerdown');
+  await page.waitForTimeout(1200);
+  const moving = Number(await page.locator('[data-drive]').getAttribute('data-drive-speed'));
+  expect(moving).toBeGreaterThan(20);
+  await page.locator('[data-pedal="go"]').dispatchEvent('pointerup');
   await page.locator('[data-pedal="brake"]').dispatchEvent('pointerdown');
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1200);
   const speed = Number(await page.locator('[data-drive]').getAttribute('data-drive-speed'));
   await page.locator('[data-pedal="brake"]').dispatchEvent('pointerup');
   expect(speed).toBeLessThan(2);
@@ -88,7 +99,7 @@ test('GO outruns cruise and releasing the brake resumes', async ({ page }) => {
   const stopped = Number(await page.locator('[data-drive]').getAttribute('data-drive-speed'));
   await page.locator('[data-pedal="brake"]').dispatchEvent('pointerup');
 
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(4500);
   const rolling = Number(await page.locator('[data-drive]').getAttribute('data-drive-speed'));
 
   expect(fast).toBeGreaterThan(cruise + 20);

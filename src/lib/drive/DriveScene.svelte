@@ -25,6 +25,8 @@
   let sim = null;
   let go = false;
   let brake = false;
+  let auto = false;
+  let lastInput = 0;
   let raf = 0;
   let last = 0;
   let acc = 0;
@@ -61,6 +63,8 @@
 
   function setPedal(which, down) {
     if (finished) return;
+    lastInput = performance.now();
+    auto = false;
     if (which === 'go') go = down;
     if (which === 'brake') brake = down;
   }
@@ -71,8 +75,10 @@
   }
 
   function clearPedals() {
+    if (go || brake) lastInput = performance.now();
     go = false;
     brake = false;
+    auto = false;
   }
 
   function onKeyDown(event) {
@@ -99,16 +105,18 @@
     );
     cameraX = reduced ? target : cameraX + (target - cameraX) * 0.2;
     const screenX = (sim.x - cameraX) * scale;
-    const artWidth = 300 * scale;
+    const artWidth = 340 * scale;
     const artHeight = artWidth * (800 / 1200);
-    const top = vehicleScreenY - artHeight * 0.975;
+    const top = vehicleScreenY - artHeight * (vehicle.side.groundOffset ?? 0.944);
 
     if (vehicleEl) {
       vehicleEl.style.width = `${artWidth}px`;
       vehicleEl.style.height = `${artHeight}px`;
       const squashX = 1 + 0.07 * landingPulse;
       const squashY = 1 - 0.09 * landingPulse;
-      vehicleEl.style.transform = `translate3d(${screenX - artWidth / 2}px, ${top + bob}px, 0) rotate(${-sim.pitch}rad) scaleX(-1) scale(${squashX}, ${squashY})`;
+      const wheelSpin = Math.max(0.18, 0.8 / Math.max(0.3, sim.vx / 60));
+      vehicleEl.style.setProperty('--wheel-spin', `${wheelSpin}s`);
+      vehicleEl.style.transform = `translate3d(${screenX - artWidth / 2}px, ${top + bob}px, 0) rotate(${-sim.pitch}rad) scale(${squashX}, ${squashY})`;
     }
 
     if (backdropEl) {
@@ -121,44 +129,10 @@
       rootEl.dataset.driveX = sim.x.toFixed(1);
       rootEl.dataset.driveSpeed = sim.vx.toFixed(1);
       rootEl.dataset.driveSurface = surfaceAt(course, sim.x);
+      rootEl.dataset.driveAuto = auto ? 'true' : 'false';
       rootEl.dataset.driveAirborne = sim.airborne ? 'true' : 'false';
       rootEl.dataset.driveProgress = progressAt(course, sim.x).toFixed(3);
     }
-  }
-
-  function drawSky() {
-    const g = ctx.createLinearGradient(0, 0, 0, height);
-    g.addColorStop(0, '#081026');
-    g.addColorStop(0.55, '#173a5a');
-    g.addColorStop(1, '#0c2230');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.fillStyle = 'rgba(255, 244, 205, 0.92)';
-    ctx.beginPath();
-    ctx.arc(width * 0.72, height * 0.2, Math.min(width, height) * 0.13, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-    for (let i = 0; i < 26; i += 1) {
-      const sx = ((i * 97) % 100) / 100 * width;
-      const sy = ((i * 53) % 45) / 100 * height;
-      ctx.fillRect(sx, sy, 1.5, 1.5);
-    }
-  }
-
-  function drawHills(parallax, color, amplitude, base) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(0, height);
-    for (let sx = 0; sx <= width; sx += 10) {
-      const wx = cameraX * parallax + sx;
-      const y = base - Math.sin(wx / 240) * amplitude - Math.sin(wx / 97) * amplitude * 0.35;
-      ctx.lineTo(sx, y);
-    }
-    ctx.lineTo(width, height);
-    ctx.closePath();
-    ctx.fill();
   }
 
   function screenGround(worldX) {
@@ -170,10 +144,10 @@
     if (now - lastDust < 80) return;
     lastDust = now;
     const surface = surfaceAt(course, sim.x);
-    const color = surface === 'mud' ? '#6b4a30'
-      : surface === 'ice' ? '#d8f6ff'
+    const color = surface === 'mud' ? '#7a5232'
+      : surface === 'ice' ? '#dff4f7'
       : surface === 'grass' ? '#6b8b56'
-      : '#8b8f99';
+      : '#c9a06f';
     for (let i = 0; i < 2; i += 1) {
       particles.push({
         x: sim.x - 38,
@@ -213,47 +187,97 @@
   }
 
   function drawGround() {
-    const bandBottom = height + 40;
     const points = [];
     for (let sx = -40; sx <= width + 40; sx += 8) {
       const wx = cameraX + sx / scale;
       points.push([sx, screenGround(wx), wx]);
     }
+    const bottom = height + 40;
+    const first = points[0];
+    const last = points[points.length - 1];
 
-    const earth = ctx.createLinearGradient(0, points[0][1], 0, height);
-    earth.addColorStop(0, '#142128');
-    earth.addColorStop(1, '#070c10');
-    ctx.fillStyle = earth;
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(points[0][0], height);
+    ctx.moveTo(first[0], bottom);
     for (const [sx, sy] of points) ctx.lineTo(sx, sy);
-    ctx.lineTo(width + 40, height);
+    ctx.lineTo(last[0], bottom);
     ctx.closePath();
-    ctx.fill();
+    ctx.clip();
 
-    const bandColor = (surface) => {
-      if (surface === 'mud') return '#4b3322';
-      if (surface === 'ice') return '#9fdce8';
-      if (surface === 'grass') return '#3f5f3a';
-      if (surface === 'wood') return '#8a582c';
-      return '#343b44';
-    };
+    const kraft = ctx.createLinearGradient(0, vehicleScreenY, 0, height);
+    kraft.addColorStop(0, '#c49a6c');
+    kraft.addColorStop(0.55, '#a97b4f');
+    kraft.addColorStop(1, '#6d4a2d');
+    ctx.fillStyle = kraft;
+    ctx.fillRect(0, 0, width, height);
 
     for (let i = 0; i < points.length - 1; i += 1) {
       const [sx, sy, wx] = points[i];
       const [nx, ny] = points[i + 1];
-      ctx.fillStyle = bandColor(surfaceAt(course, wx));
+      const surface = surfaceAt(course, wx);
+      const tint = surface === 'mud' ? 'rgba(82, 50, 28, 0.45)'
+        : surface === 'ice' ? 'rgba(170, 220, 225, 0.4)'
+        : surface === 'grass' ? 'rgba(74, 116, 64, 0.4)'
+        : 'rgba(120, 122, 124, 0.16)';
+      ctx.fillStyle = tint;
       ctx.beginPath();
       ctx.moveTo(sx, sy);
       ctx.lineTo(nx, ny);
-      ctx.lineTo(nx, bandBottom);
-      ctx.lineTo(sx, bandBottom);
+      ctx.lineTo(nx, bottom);
+      ctx.lineTo(sx, bottom);
       ctx.closePath();
       ctx.fill();
     }
 
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(255, 240, 200, 0.2)';
+    ctx.strokeStyle = 'rgba(90, 58, 33, 0.16)';
+    ctx.lineWidth = 1;
+    for (let y = Math.max(0, vehicleScreenY - 20); y < height; y += 8) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(70, 44, 24, 0.08)';
+    for (let x = 0; x < width; x += 26) {
+      ctx.beginPath();
+      ctx.moveTo(x, vehicleScreenY - 20);
+      ctx.lineTo(x + 5, height);
+      ctx.stroke();
+    }
+
+    const step = 46;
+    const start = Math.floor((cameraX - 40) / step) * step;
+    for (let wx = start; wx < cameraX + VIEW_UNITS + 40; wx += step) {
+      if (surfaceAt(course, wx) === 'mud' || surfaceAt(course, wx) === 'grass') continue;
+      const sx = (wx - cameraX) * scale;
+      const sy = screenGround(wx) + 58;
+      ctx.fillStyle = 'rgba(78, 80, 82, 0.55)';
+      ctx.fillRect(sx, sy, 16 * scale, 4);
+    }
+
+    for (let wx = Math.floor((cameraX - 200) / 320) * 320; wx < cameraX + VIEW_UNITS + 200; wx += 320) {
+      const sx = (wx - cameraX) * scale;
+      const sy = screenGround(wx) + 96;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(((wx / 320) % 3 - 1) * 0.06);
+      ctx.fillStyle = 'rgba(238, 218, 170, 0.34)';
+      ctx.fillRect(-28, -6, 56, 12);
+      ctx.strokeStyle = 'rgba(120, 90, 60, 0.25)';
+      ctx.strokeRect(-28, -6, 56, 12);
+      ctx.restore();
+    }
+
+    const shade = ctx.createLinearGradient(0, vehicleScreenY, 0, height);
+    shade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    shade.addColorStop(1, 'rgba(30, 16, 8, 0.38)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, vehicleScreenY, width, height - vehicleScreenY);
+    ctx.restore();
+
+    ctx.strokeStyle = '#5c3a22';
+    ctx.lineWidth = 7;
+    ctx.lineJoin = 'round';
     ctx.beginPath();
     for (let i = 0; i < points.length; i += 1) {
       const [sx, sy] = points[i];
@@ -261,55 +285,94 @@
       else ctx.lineTo(sx, sy);
     }
     ctx.stroke();
+    ctx.strokeStyle = '#d8b083';
+    ctx.lineWidth = 3;
+    ctx.stroke();
 
-    // Asphalt lane dashes give the surface a sense of speed.
-    const step = 46;
-    const start = Math.floor((cameraX - 40) / step) * step;
-    for (let wx = start; wx < cameraX + VIEW_UNITS + 40; wx += step) {
-      if (surfaceAt(course, wx) !== 'asphalt') continue;
+    for (let wx = Math.floor(cameraX / 42) * 42; wx < cameraX + VIEW_UNITS; wx += 42) {
       const sx = (wx - cameraX) * scale;
-      const sy = screenGround(wx) + 58;
-      ctx.fillStyle = 'rgba(255, 240, 200, 0.32)';
-      ctx.fillRect(sx, sy, 16 * scale, 3);
+      const sy = screenGround(wx);
+      ctx.fillStyle = Math.floor(wx / 42) % 3 === 0 ? '#2e7254' : '#3f8a63';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 3);
+      ctx.lineTo(sx + 4, sy - 16);
+      ctx.lineTo(sx + 8, sy - 3);
+      ctx.fill();
     }
 
-    const shade = ctx.createLinearGradient(0, vehicleScreenY, 0, height);
-    shade.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    shade.addColorStop(1, 'rgba(0, 0, 0, 0.55)');
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, vehicleScreenY, width, height - vehicleScreenY);
+    for (let wx = Math.floor(cameraX / 260) * 260; wx < cameraX + VIEW_UNITS + 260; wx += 260) {
+      const sx = (wx - cameraX) * scale;
+      if (sx < -60 || sx > width + 60) continue;
+      const sy = screenGround(wx);
+      ctx.fillStyle = '#6b3f22';
+      ctx.fillRect(sx - 3, sy - 48, 6, 46);
+      ctx.fillStyle = '#25644b';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 120);
+      ctx.lineTo(sx + 34, sy - 48);
+      ctx.lineTo(sx - 34, sy - 48);
+      ctx.fill();
+      ctx.fillStyle = '#2f7a59';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 150);
+      ctx.lineTo(sx + 26, sy - 82);
+      ctx.lineTo(sx - 26, sy - 82);
+      ctx.fill();
+    }
 
-    // Ramp deck.
+    for (let wx = Math.floor((cameraX + 120) / 420) * 420; wx < cameraX + VIEW_UNITS; wx += 420) {
+      const sx = (wx - cameraX) * scale;
+      const sy = screenGround(wx);
+      ctx.fillStyle = '#d9792f';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy - 9, 8, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#5c3a1c';
+      ctx.fillRect(sx - 1, sy - 16, 2, 5);
+    }
+
     const ramp = course.ramp;
     if (ramp.height > 0) {
       const rx0 = (ramp.x - cameraX) * scale;
       const rx1 = ((ramp.x + ramp.width) - cameraX) * scale;
       if (rx1 > -60 && rx0 < width + 60) {
-        ctx.strokeStyle = '#a86a33';
-        ctx.lineWidth = 15;
+        const y0 = screenGround(ramp.x);
+        const y1 = screenGround(ramp.x + ramp.width);
+        ctx.fillStyle = '#a86a33';
         ctx.beginPath();
-        ctx.moveTo(rx0, screenGround(ramp.x));
-        ctx.lineTo(rx1, screenGround(ramp.x + ramp.width));
+        ctx.moveTo(rx0, y0);
+        ctx.lineTo(rx1, y1);
+        ctx.lineTo(rx1, y1 + 50);
+        ctx.lineTo(rx0, y0 + 50);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(70, 44, 24, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i += 1) {
+          const t = i / 6;
+          ctx.moveTo(rx0 + (rx1 - rx0) * t, y0 + (y1 - y0) * t + 8);
+          ctx.lineTo(rx0 + (rx1 - rx0) * t, y0 + (y1 - y0) * t + 44);
+        }
         ctx.stroke();
       }
     }
 
-    // Finish arch and checkered line.
     const arch = (course.archX - cameraX) * scale;
     if (arch > -120 && arch < width + 120) {
       const gy = screenGround(course.archX);
-      ctx.strokeStyle = '#e9d9b0';
-      ctx.lineWidth = 7;
+      ctx.strokeStyle = '#c49a6c';
+      ctx.lineWidth = 9;
       ctx.beginPath();
       ctx.moveTo(arch - 42, gy);
       ctx.lineTo(arch - 42, gy - 120);
       ctx.lineTo(arch + 42, gy - 120);
       ctx.lineTo(arch + 42, gy);
       ctx.stroke();
-      ctx.fillStyle = '#ffe082';
-      ctx.fillRect(arch - 48, gy - 130, 96, 14);
+      ctx.fillStyle = '#e9d9b0';
+      ctx.fillRect(arch - 50, gy - 132, 100, 16);
       for (let i = 0; i < 8; i += 1) {
-        ctx.fillStyle = i % 2 === 0 ? '#f7f2df' : '#1b1b1b';
+        ctx.fillStyle = i % 2 === 0 ? '#f7f2df' : '#3a2a1a';
         ctx.fillRect(arch - 42 + i * 10.5, gy - 116, 10.5, 12);
       }
     }
@@ -318,7 +381,7 @@
     if (finish > -20 && finish < width + 20) {
       const gy = screenGround(course.finishX);
       for (let i = 0; i < 4; i += 1) {
-        ctx.fillStyle = i % 2 === 0 ? '#f7f2df' : '#1b1b1b';
+        ctx.fillStyle = i % 2 === 0 ? '#f7f2df' : '#3a2a1a';
         ctx.fillRect(finish - 16, gy - 8 + i * 4, 32, 5);
       }
     }
@@ -335,11 +398,12 @@
     if (!last) last = now;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    if (!go && !brake && !finished && now - lastInput >= 4000) auto = true;
     acc += dt;
     let guard = 0;
     const wasAirborne = sim.airborne;
     while (acc >= STEP && guard < 6) {
-      sim = stepDrive(sim, { go, brake }, STEP, course, profile);
+      sim = stepDrive(sim, { go, brake, auto }, STEP, course, profile);
       acc -= STEP;
       guard += 1;
     }
@@ -380,6 +444,7 @@
 
   onMount(() => {
     layout();
+    lastInput = performance.now();
     sim = createDriveState(course, profile);
     update();
     draw();
@@ -410,16 +475,26 @@
 </script>
 
 <div class="drive-scene" bind:this={rootEl} data-drive>
-  <img class="backdrop" bind:this={backdropEl} src="/art/drive/road.webp" alt="" draggable="false" />
+  <img class="backdrop" bind:this={backdropEl} src="/art/drive/cardboard.webp" alt="" draggable="false" />
   <canvas bind:this={canvasEl} aria-hidden="true"></canvas>
 
   <div class="vehicle-layer" bind:this={vehicleEl}>
-    <img src={vehicle.art} alt="" draggable="false" />
+    <img src={vehicle.side.art} alt="" draggable="false" data-side />
+    {#each vehicle.side.wheels as wheel, index (index)}
+      <span
+        class="drive-wheel"
+        data-wheel={index}
+        style:left="{(wheel.x - wheel.size / 2) * 100}%"
+        style:top="{(wheel.y - wheel.size * 0.75) * 100}%"
+        style:width="{wheel.size * 100}%"
+        aria-hidden="true"
+      ></span>
+    {/each}
     <div
       class="eye-wrap"
-      style:left="{vehicle.eye.left * 100}%"
-      style:top="{vehicle.eye.top * 100}%"
-      style:width="{vehicle.eye.width * 100}%"
+      style:left="{vehicle.side.eye.left * 100}%"
+      style:top="{vehicle.side.eye.top * 100}%"
+      style:width="{vehicle.side.eye.width * 100}%"
     >
       <Eye mood={eyeMood} />
     </div>
@@ -509,9 +584,41 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
+    position: relative;
+    z-index: 1;
   }
+  .drive-wheel {
+    position: absolute;
+    z-index: 2;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, #f0c06a 0 14%, #b37a38 15% 27%, #6f4a2a 28% 35%, #24272b 36% 54%, #101316 55% 100%);
+    box-shadow:
+      inset 0 0 0 3px #0a0c0e,
+      inset 0 0 0 5px rgba(255, 220, 160, 0.12),
+      0 3px 5px rgba(0, 0, 0, 0.35);
+    animation: drive-spin var(--wheel-spin, 0.6s) linear infinite;
+  }
+  .drive-wheel::before {
+    content: '';
+    position: absolute;
+    inset: 37%;
+    border-radius: 50%;
+    background: repeating-conic-gradient(#e7b25b 0 12deg, #865427 12deg 24deg);
+  }
+  .drive-wheel::after {
+    content: '';
+    position: absolute;
+    inset: 46%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe6a8, #a26a2f 75%);
+    box-shadow: inset 0 0 0 2px #4a2f14;
+  }
+  @keyframes drive-spin { to { transform: rotate(360deg); } }
   .eye-wrap {
     position: absolute;
+    z-index: 3;
     aspect-ratio: 1;
   }
   .progress {

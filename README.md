@@ -21,14 +21,14 @@ The launch picker has **Wash** and **Drive** tabs over the same garage.
 
 **Wash** is the five-step hands-on car wash at Monster Motors.
 
-**Drive** is one big 4000-unit side-scrolling course: a street start, rolling hills, a mud bog, a ramp jump, an ice patch, a bumpy field and a steep climb to a finish arch. Each vehicle has its own top speed, acceleration, brake and weight. The truck auto-cruises when nothing is held, so a child can finish without pressing anything; **GO** speeds up and **BRAKE** slows down. A 48px garage button returns to the picker at any time.
+**Drive** is one big 4000-unit side-scrolling course inside a hand-built cardboard diorama: a street start, rolling hills, a mud bog, a ramp jump, an ice patch, a bumpy field and a steep climb to a finish arch. Each vehicle gets a true side view with its own spinning wheels, plus top speed, acceleration, brake and weight. **GO** accelerates, **BRAKE** stops; after four seconds with no input the truck auto-starts so a child can never dead-end. A 48px garage button returns to the picker at any time.
 
 ## What makes it work
 
 - **No fail state.** One active tool, a ghost hand after a few idle seconds, an idle fallback that finishes a step after 8 seconds, and victory buttons to replay or pick the other truck.
 - **A small garage.** Eight vehicles on the launch picker, each with its own painted cutout, silhouette mask, eye anchor and name. Victory offers **next truck** as well as **wash again**.
 - **Every step is hands-on.** Soap, brush, hose, dryer and cloth follow the finger and change the truck under it: foam blooms, mud lifts, water flies, droplets vanish, sparkles follow the cloth.
-- **A driving adventure.** Auto-cruise means no dead ends; the ramp, mud cap and stall assist are no-fail too. Vehicles feel different through four readable stats.
+- **A driving adventure.** Side-view vehicles with spinning wheels, a cardboard world with paper trees, tape and string lights, and no dead ends: idle auto-start, ramp, mud cap and stall assist. Vehicles feel different through four readable stats.
 - **A real reveal.** Foam, water, dryer droplets, sparkles, a happy eye, confetti, and a short victory lap (skipped under reduced motion).
 - **Toddler sizing.** 64px targets, five columns on a phone, three plus two at 320px, and a portrait-first composition.
 - **Sound that respects the mute.** Every cue is synthesized; a speaker button sits in the top corner.
@@ -37,13 +37,13 @@ The launch picker has **Wash** and **Drive** tabs over the same garage.
 ## Stack
 
 - SvelteKit 3 + Svelte 5, static adapter, PWA via `@vite-pwa/sveltekit`
-- Canvas 2D for the wash effects and the drive world; a DOM layer carries the vehicle and eye
+- Canvas 2D for the wash effects, the cardboard drive world and the ground; a DOM layer carries the side-view vehicle, spinning wheels and eye
 - Web Audio for all sound
 - Vitest for unit/behavioral tests, Playwright for browser tests
 
 ## Art
 
-All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The backgrounds, all eight vehicle cutouts, silhouette masks, eye anchors and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup, Spark a classic pumper, Siren a four-door black-and-white cruiser, Bumble a long teal city bus, Scoop a pastel ice cream van with a roof cone, Patch a cream-and-red ambulance with a box body, Sarge an olive cargo truck under a canvas tarp, and Rubble a yellow construction dump truck. All windshields are empty; the eye is a separate SVG overlay. The drive uses the same cutouts and a painted night road behind the canvas.
+All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The backgrounds, all eight vehicle cutouts, silhouette masks, eye anchors and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup, Spark a classic pumper, Siren a four-door black-and-white cruiser, Bumble a long teal city bus, Scoop a pastel ice cream van with a roof cone, Patch a cream-and-red ambulance with a box body, Sarge an olive cargo truck under a canvas tarp, and Rubble a yellow construction dump truck. All windshields are empty; the eye is a separate SVG overlay. The drive uses new side-view cutouts for all eight vehicles, spinning wheel overlays and a handmade Cardboard Rally diorama behind the canvas.
 
 ## Tests
 
@@ -74,7 +74,7 @@ vercel deploy --prod
 | `src/lib/drive/course.js` | The big course, its surfaces and the compact test course |
 | `src/lib/drive/terrain.js` | Height, slope, surface and progress sampling |
 | `src/lib/drive/physics.js` | Pure cruise, pedals, surfaces, jump, finish and stall assist |
-| `src/lib/drive/DriveScene.svelte` | Canvas world, camera, vehicle and eye layer, pedals, garage |
+| `src/lib/drive/DriveScene.svelte` | Cardboard canvas world, camera, side-view vehicle, spinning wheels, eye, pedals, garage |
 | `src/lib/monster-wash/mask.js` | Truck-silhouette alpha grid |
 | `src/lib/monster-wash/ToolProp.svelte` | Sponge, brush, hose, dryer and cloth props |
 | `src/lib/monster-wash/particles.js` | Canvas particle field |

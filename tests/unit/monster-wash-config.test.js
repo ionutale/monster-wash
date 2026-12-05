@@ -71,3 +71,31 @@ describe('monster wash config', () => {
     expect(vehicleById('nope')).toBeNull();
   });
 });
+
+describe('drive side-view art', () => {
+  it('gives every vehicle side art, an eye and spinning-wheel anchors', () => {
+    const sideArts = new Set();
+    for (const vehicle of VEHICLES) {
+      expect(vehicle.side, vehicle.id).toBeTruthy();
+      expect(vehicle.side.art, vehicle.id).toMatch(/^\/art\/drive\/.+-side\.webp$/);
+      sideArts.add(vehicle.side.art);
+
+      for (const value of Object.values(vehicle.side.eye)) {
+        expect(value).toBeGreaterThan(0);
+        expect(value).toBeLessThan(1);
+      }
+      expect(vehicle.side.wheels.length).toBeGreaterThanOrEqual(2);
+      for (const wheel of vehicle.side.wheels) {
+        expect(wheel.x).toBeGreaterThan(0);
+        expect(wheel.x).toBeLessThan(1);
+        expect(wheel.y).toBeGreaterThan(0);
+        expect(wheel.y).toBeLessThan(1);
+        expect(wheel.size).toBeGreaterThan(0.1);
+        expect(wheel.size).toBeLessThan(0.4);
+      }
+      expect(vehicle.side.groundOffset).toBeGreaterThan(0.8);
+      expect(vehicle.side.groundOffset).toBeLessThan(1);
+    }
+    expect(sideArts.size).toBe(VEHICLES.length);
+  });
+});

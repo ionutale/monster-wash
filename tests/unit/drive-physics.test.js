@@ -14,11 +14,18 @@ const step = (state, input, seconds, profile, course = MAIN_COURSE) => {
 };
 
 describe('drive longitudinal physics', () => {
-  it('auto-cruises with no input', () => {
+  it('auto-cruises when the idle auto-start is on', () => {
     const profile = driveProfile('patch');
-    const state = step(createDriveState(MAIN_COURSE, profile), { go: false, brake: false }, 4, profile);
+    const state = step(createDriveState(MAIN_COURSE, profile), { go: false, brake: false, auto: true }, 4, profile);
     expect(state.vx).toBeGreaterThan(45);
     expect(state.vx).toBeLessThan(60);
+  });
+
+  it('waits for GO when the idle auto-start is off', () => {
+    const profile = driveProfile('patch');
+    const state = step(createDriveState(MAIN_COURSE, profile), { go: false, brake: false }, 4, profile);
+    expect(state.vx).toBe(0);
+    expect(state.x).toBe(0);
   });
 
   it('accelerates on GO and stops on BRAKE', () => {
@@ -30,10 +37,10 @@ describe('drive longitudinal physics', () => {
     expect(stopped.vx).toBeLessThan(1);
   });
 
-  it('returns to cruise when both pedals are released', () => {
+  it('auto-start returns to cruise after the pedals are released', () => {
     const profile = driveProfile('siren');
     const stopped = step(createDriveState(MAIN_COURSE, profile), { go: false, brake: true }, 2, profile);
-    const rolling = step(stopped, { go: false, brake: false }, 3, profile);
+    const rolling = step(stopped, { go: false, brake: false, auto: true }, 3, profile);
     expect(rolling.vx).toBeGreaterThan(40);
   });
 
@@ -93,7 +100,7 @@ describe('drive no-fail on the real course', () => {
       let state = createDriveState(MAIN_COURSE, profile);
       let t = 0;
       while (!state.finished && t < 240) {
-        state = stepDrive(state, { go: false, brake: false }, 1 / 60, MAIN_COURSE, profile);
+        state = stepDrive(state, { go: false, brake: false, auto: true }, 1 / 60, MAIN_COURSE, profile);
         t += 1 / 60;
       }
       expect(state.finished, `${vehicle.id} stuck at ${state.x.toFixed(0)} after ${t.toFixed(0)}s`).toBe(true);
@@ -114,7 +121,7 @@ describe('drive no-fail on the real course', () => {
     const profile = driveProfile('sarge');
     let state = { ...createDriveState(MAIN_COURSE, profile), x: 1700, vx: 0 };
     for (let i = 0; i < 60 * 20; i += 1) {
-      state = stepDrive(state, { go: false, brake: false }, 1 / 60, MAIN_COURSE, profile);
+      state = stepDrive(state, { go: false, brake: false, auto: true }, 1 / 60, MAIN_COURSE, profile);
     }
     expect(state.x).toBeGreaterThan(1720);
   });

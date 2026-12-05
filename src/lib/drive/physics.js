@@ -72,11 +72,16 @@ export function stepDrive(state, input, dt, course, profile) {
   } else if (input.go) {
     const drive = (profile.accel / profile.weightFactor) * grip;
     vx = Math.min(profile.maxSpeed, vx + drive * dt);
-  } else if (vx < DRIVE_CONSTANTS.cruiseSpeed) {
-    const drive = (profile.accel * 0.5 * grip) / profile.weightFactor;
-    vx = Math.min(DRIVE_CONSTANTS.cruiseSpeed, vx + drive * dt);
+  } else if (input.auto) {
+    if (vx < DRIVE_CONSTANTS.cruiseSpeed) {
+      const drive = (profile.accel * 0.5 * grip) / profile.weightFactor;
+      vx = Math.min(DRIVE_CONSTANTS.cruiseSpeed, vx + drive * dt);
+    } else {
+      vx = Math.max(DRIVE_CONSTANTS.cruiseSpeed, vx - profile.accel * 0.35 * dt);
+    }
   } else {
-    vx = Math.max(DRIVE_CONSTANTS.cruiseSpeed, vx - profile.accel * 0.35 * dt);
+    // Manual throttle: released pedals coast to a stop.
+    vx = Math.max(0, vx - 12 * dt);
   }
 
   if (!input.brake) {
@@ -92,7 +97,7 @@ export function stepDrive(state, input, dt, course, profile) {
   }
 
   // Friendly push when a climb stalls the truck. Never while braking.
-  if (!input.brake && vx < 15 && slope > 0.03) {
+  if (!input.brake && (input.go || input.auto) && vx < 15 && slope > 0.03) {
     stuckMs += dt * 1000;
   } else {
     stuckMs = 0;

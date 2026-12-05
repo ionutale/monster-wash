@@ -231,7 +231,7 @@ magick -size 1200x800 xc:white /tmp/mw-rubble-alpha.png -alpha off -compose Copy
   -strip rubble-mask.png
 ```
 
-## Drive backdrop — the road out of Monster Motors (2026-12-05)
+## Drive backdrop — the road out of Monster Motors (2026-12-05, superseded by Cardboard Rally)
 
 - Seed: 1602
 - Source: 768×1344 PNG, 9:16
@@ -247,3 +247,48 @@ so the near ground can be drawn over the painted far ground.
 ```bash
 magick drive-road-flux.png -resize '1080x1920^' -gravity center -extent 1080x1920 -strip -quality 84 road.webp
 ```
+
+
+## Drive world — Cardboard Rally (2026-12-05)
+
+- Seed: 1801
+- Source: 768×1344 PNG, 9:16
+- Output: `/art/drive/cardboard.webp`, 1080×1920, 82 KB
+- Prompt:
+
+> Vertical 9:16 handmade cardboard diorama of a nighttime monster truck rally. Corrugated cardboard road, layered construction-paper hills, tiny paper trees, wooden block ramps, string lights, cotton-wool clouds, cut-paper moon, visible seams, tape, pins and paint, stop-motion craft aesthetic, deep indigo sky, warm amber lanterns. Horizon at 60%, lower center clear, no vehicles, no people, no text, no logos.
+
+Chosen from three drive prototypes (Storybook Night Drive, Cardboard Rally,
+Neon Wet Highway). The near ground is drawn in canvas as corrugated card with
+construction-paper surface tints, printed lane marks, tape and paper trees.
+
+```bash
+magick lab-cardboard-flux.png -resize '1080x1920^' -gravity center -extent 1080x1920 -strip -quality 84 cardboard.webp
+```
+
+## Drive side views — Cardboard Rally (2026-12-05)
+
+The wash keeps the 3/4 cutouts; the drive uses new side-profile art so the
+vehicles face right in a side-scroller and the wheels can spin as separate
+overlays. Seeds and files:
+
+| Vehicle | Seed | File |
+|---|---|---|
+| Grumble | 1702 | `/art/drive/grumble-side.webp` |
+| Spark | 1710 | `/art/drive/spark-side.webp` |
+| Siren | 1711 (flipped to face right) | `/art/drive/siren-side.webp` |
+| Bumble | 1712 | `/art/drive/bumble-side.webp` |
+| Scoop | 1713 | `/art/drive/scoop-side.webp` |
+| Patch | 1714 (flipped to face right) | `/art/drive/patch-side.webp` |
+| Sarge | 1715 | `/art/drive/sarge-side.webp` |
+| Rubble | 1716 | `/art/drive/rubble-side.webp` |
+
+Shared prompt (each vehicle's description and wheel count filled in):
+
+> Original children's book character: {description}, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, {two or three} big circular wheels, {body details}, empty window pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+Processed with the same flood-key, shadow cleanup, 2px alpha erode and fit to
+1200×800, bottom-aligned with a 20px margin. Siren and Patch were mirrored to
+face right. Wheel centres and the eye anchor are recorded per vehicle in
+`src/lib/monster-wash/config.js`; the wheels are separate DOM overlays so they
+spin with speed.

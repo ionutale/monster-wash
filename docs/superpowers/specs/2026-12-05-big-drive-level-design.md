@@ -1,14 +1,14 @@
 # Monster Drive — a big level for the garage
 
 **Date:** 2026-12-05
-**Status:** Implemented
+**Status:** Implemented — Cardboard Rally look
 **Route:** `/` as a second mode
 
-> **Implementation note (2026-12-05):** the drive ships with a portrait 9:16
-> painted road backdrop behind the canvas (not a wide panorama), a slow
-> horizontal drift, dust/mud/ice particles, and jump/land/mud/finish cues.
-> A continuous engine hum was left for a later audio pass; the existing mute
-> governs every cue.
+> **Implementation note (2026-12-05):** the drive ships as **Cardboard
+> Rally**: a handmade cardboard diorama backdrop, side-view art for all eight
+> vehicles with separate spinning wheels, and manual GO/BRAKE with a
+> four-second auto-start. Jump/land/mud/finish cues ship; a continuous engine
+> hum was left for a later audio pass, and the existing mute governs every cue.
 
 ## Intent
 
@@ -101,13 +101,12 @@ upslope, not in a pit.
 
 ## Controls and camera
 
-- **Auto-cruise.** With nothing held, the truck rolls at about 52 units/s.
-  A child who never touches the screen still reaches the flag. This is the
-  drive's equivalent of the wash's idle fallback.
-- **GO** (right, hold): accelerate toward the vehicle's top speed.
-- **BRAKE** (left, hold): decelerate to a stop and hold there. Brake
-  outranks the stall assist; the assist never fights a held brake.
-- Release both: return to cruise. There is no toggle and no neutral.
+- The truck starts at rest. **GO** (right, hold) accelerates; **BRAKE**
+  (left, hold) decelerates and holds. Release both and the truck coasts.
+- After four seconds with no pedal input, **auto-start** engages and rolls
+  at about 52 units/s. A child who never touches the screen still reaches
+  the flag. Brake outranks auto-start; holding BRAKE never auto-starts.
+- The assist never fights a held brake.
 - Keyboard for development: Right/D = go, Left/A = brake, R = restart.
 - No steering; the level drives itself left to right.
 - A thin progress ribbon at the top carries a small vehicle marker toward a
@@ -150,8 +149,8 @@ Mapping to physics (tunable):
 
 ## No-fail
 
-- Auto-cruise: no input still moves the truck toward the flag, like the
-  wash's idle fallback.
+- Auto-start: four seconds without input starts the truck rolling toward
+  the flag, like the wash's idle fallback.
 - No pits: the creek is a continuous dip; every launch lands on terrain, and
   the far bank rises back to the path.
 - Stall assist: after 1.5 s below 15 units/s while cruising or accelerating
@@ -201,10 +200,14 @@ remain, and the controls behave identically.
   bob) as one unit. The eye keeps its blink and mood classes; it widens on a
   jump or a big bump and is happy at the finish. The cutout is not just a
   sprite sliding along a hill.
-- One new painted panorama for the mode: a wide night countryside road with
-  the Monster Motors station and hills, generated with the local FLUX studio
-  and split into two parallax layers. Ground surfaces are canvas textures
-  (asphalt, grass, mud, ice, wood) in the established palette.
+- One handmade **Cardboard Rally** diorama for the mode: corrugated road,
+  construction-paper hills, paper trees, cotton clouds, string lights and a
+  cut-paper moon, generated with the local FLUX studio. The near ground is
+  cardboard texture with construction-paper surface tints, tape, printed
+  lane marks and paper props.
+- Each vehicle gets a true side-view cutout facing right, with two or three
+  separate wheel overlays that spin with speed. The eye rides in the side
+  window, anchored per vehicle.
 - Particles: dust on asphalt, mud clods, ice shavings, grass, landing puff,
   finish confetti.
 - Sound: engine hum tied to speed, mud squelch, jump whoosh, landing thud,
@@ -234,11 +237,12 @@ src/lib/drive/
 
 ## Testing
 
-- Unit: every vehicle has stats; derived constants are finite; terrain
-  heights and surfaces at zone boundaries; acceleration, braking, slope,
-  mud, ice, jump, landing, stall assist; auto-cruise reaches the flag with
-  no input; a held brake suppresses the assist; launch speed is clamped; the
-  step is deterministic.
+- Unit: every vehicle has stats and side art with wheel anchors; derived
+  constants are finite; terrain heights and surfaces at zone boundaries;
+  acceleration, braking, slope, mud, ice, jump, landing, stall assist;
+  auto-start reaches the flag with no input; a held brake suppresses the
+  assist and holds on downhills; launch speed is clamped; the step is
+  deterministic.
 - Browser: mode switch and title; pick a vehicle and launch Drive; GO moves,
   BRAKE slows; hands-free cruise reaches the finish on the short test course;
   garage exit returns to the picker; finish actions; wash still completes;
@@ -256,11 +260,15 @@ and tests. Not a small change.
 - **One big level**, per the answer "big level with all sorts of
   challenges", not the short course or the endless runner.
 - **Canvas 2D**, for control, determinism and no new dependency.
-- **Auto-cruise** (no input still moves at ~52 units/s, GO boosts, BRAKE
-  slows) so the mode is no-fail and a 2-year-old can finish it. This also
-  makes 4000 units map to the 60–90 second target.
-- **Reuse the cutouts**, flipped, rather than an eight-vehicle side-view art
-  pass; the eye overlay rides along on the vehicle layer.
+- **Manual throttle with a four-second auto-start**: GO accelerates, BRAKE
+  stops and holds, and no input after four seconds starts the truck rolling
+  so a 2-year-old can still finish.
+- **Side-view art for all eight vehicles**, with separate spinning wheels;
+  the old 3/4 cutouts remain the wash art. A side-view art pass replaced the
+  first paper-cutout plan because the 3/4 view read as 2.5D and the wheels
+  could not spin.
+- **Cardboard Rally** was chosen from three visual prototypes (Storybook,
+  Cardboard, Neon).
 - **Continuous creek terrain**, so there is no pit and no over-jump failure;
   launch speed is clamped.
 - **Garage button** for a one-tap exit to the picker, plus Drive again /
