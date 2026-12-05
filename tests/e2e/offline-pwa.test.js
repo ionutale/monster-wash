@@ -23,6 +23,7 @@ test.describe('PWA offline shell', () => {
 
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       await expect(page.locator('[data-testid="vehicle-picker"]')).toBeVisible({ timeout: 20000 });
+      await page.waitForFunction(() => document.querySelector('[data-hydrated]'));
       await page.locator('[data-mode="drive"]').click();
       await page.locator('[data-vehicle="sarge"]').click();
       await page.waitForFunction(
@@ -30,7 +31,7 @@ test.describe('PWA offline shell', () => {
         null,
         { timeout: 20000 }
       );
-      await expect(page.locator('img.backdrop')).toHaveJSProperty('complete', true);
+      expect(await page.locator('img.backdrop').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
     } finally {
       await context.setOffline(false);
     }

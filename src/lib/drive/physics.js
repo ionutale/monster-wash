@@ -67,6 +67,7 @@ export function stepDrive(state, input, dt, course, profile) {
   let assistMs = Math.max(0, state.assistMs - dt * 1000);
 
   if (input.brake) {
+    // A held brake also holds against gravity; no downhill creep.
     vx = Math.max(0, vx - profile.brakeForce * grip * dt);
   } else if (input.go) {
     const drive = (profile.accel / profile.weightFactor) * grip;
@@ -78,8 +79,11 @@ export function stepDrive(state, input, dt, course, profile) {
     vx = Math.max(DRIVE_CONSTANTS.cruiseSpeed, vx - profile.accel * 0.35 * dt);
   }
 
-  // Gravity along the slope; heavier vehicles lose more uphill.
-  vx -= DRIVE_CONSTANTS.gravity * slope * 0.35 * profile.weightFactor * dt;
+  if (!input.brake) {
+    // Gravity along the slope; heavier vehicles lose more uphill. The brake
+    // branch skips this so a held brake cannot creep downhill.
+    vx -= DRIVE_CONSTANTS.gravity * slope * 0.1 * profile.weightFactor * dt;
+  }
   vx -= vx * surface.drag * dt;
 
   if (surfaceKey === 'mud') {
@@ -88,16 +92,17 @@ export function stepDrive(state, input, dt, course, profile) {
   }
 
   // Friendly push when a climb stalls the truck. Never while braking.
-  if (!input.brake && vx < 15 && slope > 0.15) {
+  if (!input.brake && vx < 15 && slope > 0.03) {
     stuckMs += dt * 1000;
   } else {
     stuckMs = 0;
   }
   if (!input.brake && stuckMs >= 1500 && assistMs <= 0) {
     assistMs = 1000;
+    stuckMs = 0;
   }
   if (!input.brake && assistMs > 0) {
-    vx = Math.min(profile.maxSpeed, vx + 180 * dt);
+    vx = Math.min(profile.maxSpeed, vx + 260 * dt);
     assistMs -= dt * 1000;
   }
 

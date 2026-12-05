@@ -1,9 +1,14 @@
 import { test, expect } from '@playwright/test';
 
+async function enterDrive(page) {
+  await page.waitForFunction(() => document.querySelector('[data-hydrated]'));
+  await page.locator('[data-mode="drive"]').click();
+}
+
 test('drive mode launches with the chosen vehicle', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?drive=test');
-  await page.locator('[data-mode="drive"]').click();
+  await enterDrive(page);
   await expect(page.locator('#picker-title')).toContainText(/drive/i);
   await page.locator('[data-vehicle="siren"]').click();
   await expect(page.locator('[data-drive]')).toBeVisible();
@@ -19,7 +24,7 @@ test('drive mode launches with the chosen vehicle', async ({ page }) => {
 
 test('brake slows the truck', async ({ page }) => {
   await page.goto('/?drive=test');
-  await page.locator('[data-mode="drive"]').click();
+  await enterDrive(page);
   await page.locator('[data-vehicle="bumble"]').click();
   await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
   await page.waitForTimeout(1500);
@@ -32,10 +37,14 @@ test('brake slows the truck', async ({ page }) => {
 
 test('hands-free cruise finishes the test course and can switch to the wash', async ({ page }) => {
   await page.goto('/?drive=test');
-  await page.locator('[data-mode="drive"]').click();
+  await enterDrive(page);
   await page.locator('[data-vehicle="patch"]').click();
   await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
   await expect(page.locator('[data-action="drive-again"]')).toBeVisible({ timeout: 30000 });
+  const viewport = page.viewportSize();
+  const box = await page.locator('.vehicle-layer').boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(-1);
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1);
   await page.locator('[data-action="wash-this-truck"]').click();
   await expect(page.locator('.monster-wash')).toBeVisible();
   await expect(page.locator('.monster-wash')).toHaveAttribute('data-vehicle', 'patch');
@@ -43,7 +52,7 @@ test('hands-free cruise finishes the test course and can switch to the wash', as
 
 test('garage returns to the picker mid-run', async ({ page }) => {
   await page.goto('/?drive=test');
-  await page.locator('[data-mode="drive"]').click();
+  await enterDrive(page);
   await page.locator('[data-vehicle="grumble"]').click();
   await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
   await page.locator('[data-action="garage"]').click();
@@ -54,7 +63,7 @@ test('garage returns to the picker mid-run', async ({ page }) => {
 test('reduced motion still finishes the drive', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?drive=test');
-  await page.locator('[data-mode="drive"]').click();
+  await enterDrive(page);
   await page.locator('[data-vehicle="bumble"]').click();
   await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
   await expect(page.locator('[data-action="drive-again"]')).toBeVisible({ timeout: 30000 });
@@ -63,7 +72,7 @@ test('reduced motion still finishes the drive', async ({ page }) => {
 
 test('GO outruns cruise and releasing the brake resumes', async ({ page }) => {
   await page.goto('/?drive=test');
-  await page.locator('[data-mode="drive"]').click();
+  await enterDrive(page);
   await page.locator('[data-vehicle="siren"]').click();
   await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
   await page.waitForTimeout(1500);
@@ -89,7 +98,7 @@ test('GO outruns cruise and releasing the brake resumes', async ({ page }) => {
 
 test('drive again restarts from the start line', async ({ page }) => {
   await page.goto('/?drive=test');
-  await page.locator('[data-mode="drive"]').click();
+  await enterDrive(page);
   await page.locator('[data-vehicle="patch"]').click();
   await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
   await expect(page.locator('[data-action="drive-again"]')).toBeVisible({ timeout: 30000 });

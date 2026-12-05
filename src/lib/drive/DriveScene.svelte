@@ -3,11 +3,11 @@
   import { _ } from '#lib/stores/locale.js';
   import Eye from '../monster-wash/Eye.svelte';
   import { driveProfile } from './stats.js';
-  import { SURFACES } from './course.js';
-  import { heightAt, surfaceAt, slopeAt, progressAt } from './terrain.js';
+  import { MAIN_COURSE } from './course.js';
+  import { heightAt, surfaceAt, progressAt } from './terrain.js';
   import { createDriveState, stepDrive } from './physics.js';
 
-  let { vehicle, course, reduced = false, onFinish, onExit, onCue = () => {} } = $props();
+  let { vehicle, course = MAIN_COURSE, reduced = false, onFinish, onExit, onCue = () => {} } = $props();
 
   const profile = $derived(driveProfile(vehicle.id));
   const VIEW_UNITS = 600;
@@ -18,7 +18,6 @@
   let vehicleEl = $state(null);
   let progressEl = $state(null);
   let backdropEl = $state(null);
-  let ready = $state(false);
   let finished = $state(false);
   let eyeMood = $state('idle');
 
@@ -30,8 +29,11 @@
   let last = 0;
   let acc = 0;
   let scale = 1;
-  let cameraX = 0;
+  let cameraX = -210;
   let vehicleScreenY = 0;
+  let bob = 0;
+  let bobPhase = 0;
+  let landingPulse = 0;
   let announced = false;
   let width = 0;
   let height = 0;
@@ -90,11 +92,12 @@
   }
 
   function update() {
-    cameraX = clamp(
+    const target = clamp(
       sim.x - VIEW_UNITS * 0.35,
       -VIEW_UNITS * 0.35,
-      Math.max(0, course.length - VIEW_UNITS)
+      course.finishX - VIEW_UNITS * 0.35
     );
+    cameraX = reduced ? target : cameraX + (target - cameraX) * 0.2;
     const screenX = (sim.x - cameraX) * scale;
     const artWidth = 300 * scale;
     const artHeight = artWidth * (800 / 1200);
@@ -103,7 +106,9 @@
     if (vehicleEl) {
       vehicleEl.style.width = `${artWidth}px`;
       vehicleEl.style.height = `${artHeight}px`;
-      vehicleEl.style.transform = `translate3d(${screenX - artWidth / 2}px, ${top}px, 0) rotate(${sim.pitch}rad) scaleX(-1)`;
+      const squashX = 1 + 0.07 * landingPulse;
+      const squashY = 1 - 0.09 * landingPulse;
+      vehicleEl.style.transform = `translate3d(${screenX - artWidth / 2}px, ${top + bob}px, 0) rotate(${-sim.pitch}rad) scaleX(-1) scale(${squashX}, ${squashY})`;
     }
 
     if (backdropEl) {
@@ -117,6 +122,7 @@
       rootEl.dataset.driveSpeed = sim.vx.toFixed(1);
       rootEl.dataset.driveSurface = surfaceAt(course, sim.x);
       rootEl.dataset.driveAirborne = sim.airborne ? 'true' : 'false';
+      rootEl.dataset.driveProgress = progressAt(course, sim.x).toFixed(3);
     }
   }
 
@@ -337,8 +343,22 @@
       acc -= STEP;
       guard += 1;
     }
-    if (!wasAirborne && sim.airborne) onCue('jump');
-    if (wasAirborne && !sim.airborne) onCue('land');
+    if (!wasAirborne && sim.airborne) {
+      onCue('jump');
+      if (!finished) eyeMood = 'happy';
+    }
+    if (wasAirborne && !sim.airborne) {
+      onCue('land');
+      landingPulse = 1;
+      if (!finished) eyeMood = 'idle';
+    }
+    if (!reduced && !sim.airborne) {
+      bobPhase += dt * (7 + sim.vx * 0.02);
+      bob = Math.sin(bobPhase) * Math.min(2.2, sim.vx / 40);
+    } else {
+      bob = 0;
+    }
+    landingPulse = Math.max(0, landingPulse - dt * 3);
     if (sim.vx > 10 && surfaceAt(course, sim.x) === 'mud' && now - lastMud > 350) {
       lastMud = now;
       onCue('mud');
@@ -363,7 +383,6 @@
     sim = createDriveState(course, profile);
     update();
     draw();
-    ready = true;
     if (rootEl) rootEl.dataset.driveReady = 'true';
     const resize = () => layout();
     window.addEventListener('resize', resize);
@@ -394,7 +413,7 @@
   <img class="backdrop" bind:this={backdropEl} src="/art/drive/road.webp" alt="" draggable="false" />
   <canvas bind:this={canvasEl} aria-hidden="true"></canvas>
 
-  <div class="vehicle-layer" bind:this={vehicleEl} class:reduced>
+  <div class="vehicle-layer" bind:this={vehicleEl}>
     <img src={vehicle.art} alt="" draggable="false" />
     <div
       class="eye-wrap"
@@ -477,15 +496,13 @@
   }
   .vehicle-layer {
     position: absolute;
+    z-index: 2;
     top: 0;
     left: 0;
     transform-origin: 50% 97.5%;
     pointer-events: none;
     will-change: transform;
     filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.45));
-  }
-  .vehicle-layer.reduced {
-    filter: none;
   }
   .vehicle-layer img {
     display: block;

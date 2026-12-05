@@ -22,6 +22,7 @@
   import { MAIN_COURSE, TEST_COURSE } from '#lib/drive/course.js';
 
   const seed = seedFromUrl(page.url) ?? makeSeed();
+  let hydrated = $state(false);
   let mode = $state('wash');
   let driveRun = $state(0);
   let driveFinished = $state(false);
@@ -252,6 +253,7 @@
   });
 
   onMount(() => {
+    hydrated = true;
     paused = document.hidden;
     const unlock = () => sound.unlock();
     window.addEventListener('pointerdown', unlock, { once: true });
@@ -272,7 +274,7 @@
   });
 </script>
 
-<div class="game-root">
+<div class="game-root" data-hydrated={hydrated}>
   <div class="top-bar"><SoundButton /></div>
   {#if vehicle}
     {#if mode === 'drive'}

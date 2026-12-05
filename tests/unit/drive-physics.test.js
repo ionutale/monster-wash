@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { MAIN_COURSE } from '../../src/lib/drive/course.js';
+import { VEHICLES } from '../../src/lib/monster-wash/config.js';
 import { heightAt } from '../../src/lib/drive/terrain.js';
 import { driveProfile } from '../../src/lib/drive/stats.js';
 import { createDriveState, stepDrive } from '../../src/lib/drive/physics.js';
@@ -82,5 +83,77 @@ describe('drive jumps and finish', () => {
     expect(state.finished).toBe(true);
     expect(state.x).toBeLessThanOrEqual(MAIN_COURSE.length);
     expect(state.vx).toBeLessThan(80);
+  });
+});
+
+describe('drive no-fail on the real course', () => {
+  it('finishes the main course with no input for every vehicle', { timeout: 30000 }, () => {
+    for (const vehicle of VEHICLES) {
+      const profile = driveProfile(vehicle.id);
+      let state = createDriveState(MAIN_COURSE, profile);
+      let t = 0;
+      while (!state.finished && t < 240) {
+        state = stepDrive(state, { go: false, brake: false }, 1 / 60, MAIN_COURSE, profile);
+        t += 1 / 60;
+      }
+      expect(state.finished, `${vehicle.id} stuck at ${state.x.toFixed(0)} after ${t.toFixed(0)}s`).toBe(true);
+    }
+  });
+
+  it('holds still on a downhill while braking', () => {
+    const profile = driveProfile('sarge');
+    let state = { ...createDriveState(MAIN_COURSE, profile), x: 980, vx: 20 };
+    const start = state.x;
+    for (let i = 0; i < 60 * 20; i += 1) {
+      state = stepDrive(state, { go: false, brake: true }, 1 / 60, MAIN_COURSE, profile);
+    }
+    expect(state.x).toBeLessThan(start + 2);
+  });
+
+  it('recovers after stopping in the mud', () => {
+    const profile = driveProfile('sarge');
+    let state = { ...createDriveState(MAIN_COURSE, profile), x: 1700, vx: 0 };
+    for (let i = 0; i < 60 * 20; i += 1) {
+      state = stepDrive(state, { go: false, brake: false }, 1 / 60, MAIN_COURSE, profile);
+    }
+    expect(state.x).toBeGreaterThan(1720);
+  });
+
+  it('caps speed in mud', () => {
+    const profile = driveProfile('siren');
+    let state = { ...createDriveState(MAIN_COURSE, profile), x: 1400, vx: 160 };
+    for (let i = 0; i < 60 * 5; i += 1) {
+      state = stepDrive(state, { go: true, brake: false }, 1 / 60, MAIN_COURSE, profile);
+    }
+    expect(state.vx).toBeLessThanOrEqual(profile.maxSpeed * 0.44 + 1);
+  });
+});
+
+describe('drive surface and determinism checks', () => {
+  it('is deterministic for the same inputs', () => {
+    const profile = driveProfile('patch');
+    const run = () => {
+      let state = createDriveState(MAIN_COURSE, profile);
+      for (let i = 0; i < 600; i += 1) {
+        state = stepDrive(state, { go: i % 120 < 80, brake: false }, 1 / 60, MAIN_COURSE, profile);
+      }
+      return state;
+    };
+    const a = run();
+    const b = run();
+    expect(a.x).toBe(b.x);
+    expect(a.vx).toBe(b.vx);
+    expect(a.y).toBe(b.y);
+  });
+
+  it('brakes less on ice than on asphalt', () => {
+    const profile = driveProfile('siren');
+    let asphalt = { ...createDriveState(MAIN_COURSE, profile), x: 0, vx: 100 };
+    let ice = { ...createDriveState(MAIN_COURSE, profile), x: 2500, vx: 100 };
+    for (let i = 0; i < 60; i += 1) {
+      asphalt = stepDrive(asphalt, { go: false, brake: true }, 1 / 60, MAIN_COURSE, profile);
+      ice = stepDrive(ice, { go: false, brake: true }, 1 / 60, MAIN_COURSE, profile);
+    }
+    expect(ice.vx).toBeGreaterThan(asphalt.vx);
   });
 });
