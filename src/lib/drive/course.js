@@ -5,7 +5,7 @@ export const SURFACES = Object.freeze({
   asphalt: Object.freeze({ grip: 1, drag: 0 }),
   grass: Object.freeze({ grip: 0.92, drag: 0.02 }),
   mud: Object.freeze({ grip: 0.45, drag: 0.9 }),
-  ice: Object.freeze({ grip: 0.25, drag: 0.01 }),
+  ice: Object.freeze({ grip: 0.06, drag: 0.01 }),
   wood: Object.freeze({ grip: 0.95, drag: 0 })
 });
 

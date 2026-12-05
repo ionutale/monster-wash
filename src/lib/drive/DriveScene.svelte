@@ -5,7 +5,7 @@
   import { driveProfile } from './stats.js';
   import { MAIN_COURSE } from './course.js';
   import { heightAt, surfaceAt, progressAt } from './terrain.js';
-  import { createDriveState, stepDrive } from './physics.js';
+  import { createDriveSim } from './physics.js';
 
   let { vehicle, course = MAIN_COURSE, reduced = false, onFinish, onExit, onCue = () => {} } = $props();
 
@@ -22,6 +22,7 @@
   let eyeMood = $state('idle');
 
   let ctx = null;
+  let drive = null;
   let sim = null;
   let go = false;
   let brake = false;
@@ -33,6 +34,10 @@
   let scale = 1;
   let cameraX = -210;
   let vehicleScreenY = 0;
+  let chassisScreenY = 0;
+  let artWidth = 0;
+  let artHeight = 0;
+  let wheelEls = [];
   let bob = 0;
   let bobPhase = 0;
   let landingPulse = 0;
@@ -59,6 +64,11 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     scale = width / VIEW_UNITS;
     vehicleScreenY = Math.round(height * 0.62);
+    artWidth = 340 * scale;
+    artHeight = artWidth * (800 / 1200);
+    // The art's wheel line sits at groundOffset; put the chassis centre where
+    // the physics body sits so the body and the drawn art share a pivot.
+    chassisScreenY = vehicleScreenY - (vehicle.side.groundOffset - 0.5) * artHeight;
   }
 
   function setPedal(which, down) {
@@ -98,6 +108,7 @@
   }
 
   function update() {
+    if (!sim) return;
     const target = clamp(
       sim.x - VIEW_UNITS * 0.35,
       -VIEW_UNITS * 0.35,
@@ -105,18 +116,37 @@
     );
     cameraX = reduced ? target : cameraX + (target - cameraX) * 0.2;
     const screenX = (sim.x - cameraX) * scale;
-    const artWidth = 340 * scale;
-    const artHeight = artWidth * (800 / 1200);
-    const top = vehicleScreenY - artHeight * (vehicle.side.groundOffset ?? 0.944);
+    const poses = drive ? drive.wheelPose() : [];
+    // Let the drawn body ride the real suspension: line the painted wheels up
+    // with the physical wheel centres so no static tyre peeks out.
+    let artLift = 0;
+    if (poses.length) {
+      let sum = 0;
+      for (let i = 0; i < poses.length; i += 1) {
+        const wheel = vehicle.side.wheels[i];
+        if (!wheel) continue;
+        sum += poses[i].dy - (0.5 - wheel.y) * (340 * (800 / 1200));
+      }
+      artLift = sum / poses.length;
+    }
+    const top = chassisScreenY - artHeight / 2 + bob - artLift * scale;
 
     if (vehicleEl) {
       vehicleEl.style.width = `${artWidth}px`;
       vehicleEl.style.height = `${artHeight}px`;
       const squashX = 1 + 0.07 * landingPulse;
       const squashY = 1 - 0.09 * landingPulse;
-      const wheelSpin = Math.max(0.18, 0.8 / Math.max(0.3, sim.vx / 60));
-      vehicleEl.style.setProperty('--wheel-spin', `${wheelSpin}s`);
-      vehicleEl.style.transform = `translate3d(${screenX - artWidth / 2}px, ${top + bob}px, 0) rotate(${-sim.pitch}rad) scale(${squashX}, ${squashY})`;
+      vehicleEl.style.transform = `translate3d(${screenX - artWidth / 2}px, ${top}px, 0) rotate(${-sim.pitch}rad) scale(${squashX}, ${squashY})`;
+    }
+
+    if (drive) {
+      for (let i = 0; i < wheelEls.length; i += 1) {
+        const el = wheelEls[i];
+        const pose = poses[i];
+        if (!el || !pose) continue;
+        const spin = Math.abs(pose.omega) > 0.2 ? (Math.PI * 2) / Math.abs(pose.omega) : 2;
+        el.style.setProperty('--wheel-spin', `${clamp(spin, 0.07, 2)}s`);
+      }
     }
 
     if (backdropEl) {
@@ -136,7 +166,7 @@
   }
 
   function screenGround(worldX) {
-    return vehicleScreenY - (heightAt(course, worldX) - sim.y) * scale;
+    return chassisScreenY + (sim.y - heightAt(course, worldX)) * scale;
   }
 
   function spawnDust(now) {
@@ -151,7 +181,7 @@
     for (let i = 0; i < 2; i += 1) {
       particles.push({
         x: sim.x - 38,
-        y: sim.y + 1,
+        y: sim.y - 95,
         vx: -30 - Math.random() * 22,
         vy: 12 + Math.random() * 24,
         life: 0.5,
@@ -176,7 +206,7 @@
   function drawParticles() {
     for (const p of particles) {
       const sx = (p.x - cameraX) * scale;
-      const sy = vehicleScreenY - (p.y - sim.y) * scale;
+      const sy = chassisScreenY + (sim.y - p.y) * scale;
       ctx.globalAlpha = Math.max(0, p.life / p.max) * 0.65;
       ctx.fillStyle = p.color;
       ctx.beginPath();
@@ -403,9 +433,18 @@
     let guard = 0;
     const wasAirborne = sim.airborne;
     while (acc >= STEP && guard < 6) {
-      sim = stepDrive(sim, { go, brake, auto }, STEP, course, profile);
+      drive.step({ go, brake, auto }, STEP);
       acc -= STEP;
       guard += 1;
+    }
+    sim = drive.state();
+    if (!sim.finished && (sim.y < -300 || Math.abs(sim.pitch) > 1.45)) {
+      // Last-resort no-fail: a solver blow-up restarts the run rather than
+      // losing the truck off the world.
+      drive = createDriveSim(course, profile, vehicle);
+      sim = drive.state();
+      announced = false;
+      particles = [];
     }
     if (!wasAirborne && sim.airborne) {
       onCue('jump');
@@ -445,7 +484,8 @@
   onMount(() => {
     layout();
     lastInput = performance.now();
-    sim = createDriveState(course, profile);
+    drive = createDriveSim(course, profile, vehicle);
+    sim = drive.state();
     update();
     draw();
     if (rootEl) rootEl.dataset.driveReady = 'true';
@@ -484,6 +524,7 @@
       <span
         class="drive-wheel"
         data-wheel={index}
+        bind:this={wheelEls[index]}
         style:left="{(wheel.x - wheel.size / 2) * 100}%"
         style:top="{(wheel.y - wheel.size * 0.75) * 100}%"
         style:width="{wheel.size * 100}%"
@@ -574,7 +615,7 @@
     z-index: 2;
     top: 0;
     left: 0;
-    transform-origin: 50% 97.5%;
+    transform-origin: 50% 50%;
     pointer-events: none;
     will-change: transform;
     filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.45));
@@ -704,6 +745,6 @@
   .pedal-label { font-size: 14px; font-weight: 700; }
   @media (max-height: 640px) {
     .pedal { width: 72px; height: 72px; }
-    .vehicle-layer { transform-origin: 50% 97.5%; }
+    .vehicle-layer { transform-origin: 50% 50%; }
   }
 </style>

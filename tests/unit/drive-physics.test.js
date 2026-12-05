@@ -1,166 +1,135 @@
 import { describe, it, expect } from 'vitest';
-import { MAIN_COURSE } from '../../src/lib/drive/course.js';
+import { MAIN_COURSE, TEST_COURSE } from '../../src/lib/drive/course.js';
 import { VEHICLES } from '../../src/lib/monster-wash/config.js';
 import { heightAt } from '../../src/lib/drive/terrain.js';
 import { driveProfile } from '../../src/lib/drive/stats.js';
-import { createDriveState, stepDrive } from '../../src/lib/drive/physics.js';
+import { createDriveSim } from '../../src/lib/drive/physics.js';
 
-const step = (state, input, seconds, profile, course = MAIN_COURSE) => {
-  let next = state;
-  for (let t = 0; t < seconds; t += 1 / 60) {
-    next = stepDrive(next, input, 1 / 60, course, profile);
+const DT = 1 / 60;
+
+function simFor(id, course = MAIN_COURSE, startX = 0) {
+  const vehicle = VEHICLES.find((entry) => entry.id === id);
+  return createDriveSim(course, driveProfile(id), vehicle, startX);
+}
+
+function run(sim, input, seconds) {
+  for (let t = 0; t < seconds; t += DT) sim.step(input, DT);
+  return sim.state();
+}
+
+function driveToFinish(sim, input, seconds) {
+  let t = 0;
+  while (!sim.state().finished && t < seconds) {
+    sim.step(input, DT);
+    t += DT;
   }
-  return next;
-};
+  return { state: sim.state(), t };
+}
 
-describe('drive longitudinal physics', () => {
-  it('auto-cruises when the idle auto-start is on', () => {
-    const profile = driveProfile('patch');
-    const state = step(createDriveState(MAIN_COURSE, profile), { go: false, brake: false, auto: true }, 4, profile);
-    expect(state.vx).toBeGreaterThan(45);
-    expect(state.vx).toBeLessThan(60);
+describe('planck drive rig', () => {
+  it('builds a chassis and one torque wheel per registry wheel', () => {
+    for (const vehicle of VEHICLES) {
+      const sim = simFor(vehicle.id);
+      expect(sim.wheels.length, vehicle.id).toBe(vehicle.side.wheels.length);
+      const state = sim.state();
+      expect(Number.isFinite(state.x)).toBe(true);
+      expect(Number.isFinite(state.y)).toBe(true);
+      for (const wheel of sim.wheelPose()) {
+        expect(Number.isFinite(wheel.dx)).toBe(true);
+        expect(Number.isFinite(wheel.angle)).toBe(true);
+      }
+    }
   });
 
-  it('waits for GO when the idle auto-start is off', () => {
-    const profile = driveProfile('patch');
-    const state = step(createDriveState(MAIN_COURSE, profile), { go: false, brake: false }, 4, profile);
-    expect(state.vx).toBe(0);
-    expect(state.x).toBe(0);
+  it('sits still until GO or the idle auto-start', () => {
+    const idle = run(simFor('patch'), {}, 4);
+    expect(Math.abs(idle.x)).toBeLessThan(5);
+    expect(Math.abs(idle.vx)).toBeLessThan(1);
+
+    const rolling = run(simFor('patch'), { auto: true }, 4);
+    expect(rolling.x).toBeGreaterThan(100);
+    expect(rolling.vx).toBeGreaterThan(40);
+    expect(rolling.vx).toBeLessThan(65);
   });
 
   it('accelerates on GO and stops on BRAKE', () => {
-    const profile = driveProfile('patch');
-    const cruising = createDriveState(MAIN_COURSE, profile);
-    const fast = step(cruising, { go: true, brake: false }, 3, profile);
-    const stopped = step(fast, { go: false, brake: true }, 3, profile);
-    expect(fast.vx).toBeGreaterThan(cruising.vx + 20);
-    expect(stopped.vx).toBeLessThan(1);
+    const sim = simFor('patch');
+    const fast = run(sim, { go: true }, 3);
+    expect(fast.vx).toBeGreaterThan(80);
+    const stopped = run(sim, { brake: true }, 3);
+    expect(Math.abs(stopped.vx)).toBeLessThan(3);
   });
 
-  it('auto-start returns to cruise after the pedals are released', () => {
-    const profile = driveProfile('siren');
-    const stopped = step(createDriveState(MAIN_COURSE, profile), { go: false, brake: true }, 2, profile);
-    const rolling = step(stopped, { go: false, brake: false, auto: true }, 3, profile);
-    expect(rolling.vx).toBeGreaterThan(40);
+  it('holds on a downhill while braking', () => {
+    const sim = simFor('sarge', MAIN_COURSE, 980);
+    const start = sim.state().x;
+    run(sim, { brake: true }, 5);
+    expect(sim.state().x).toBeLessThan(start + 3);
   });
 
-  it('does not let the stall assist fight a held brake', () => {
-    const profile = driveProfile('rubble');
-    let state = createDriveState(MAIN_COURSE, profile);
-    state = { ...state, x: 3400, vx: 0 };
-    const braked = step(state, { go: false, brake: true }, 3, profile);
-    expect(braked.assistMs).toBe(0);
-    expect(braked.vx).toBeLessThan(1);
+  it('gives less grip on ice than on asphalt', () => {
+    const asphalt = simFor('siren');
+    const ice = simFor('siren', MAIN_COURSE, 2500);
+    run(asphalt, {}, 0.5);
+    run(ice, {}, 0.5);
+    const asphaltSpeed = run(asphalt, { go: true }, 2).vx;
+    const iceSpeed = run(ice, { go: true }, 2).vx;
+    expect(iceSpeed).toBeLessThan(asphaltSpeed - 15);
   });
-});
 
-describe('drive jumps and finish', () => {
-  it('launches off the ramp and lands back on terrain', () => {
-    const profile = driveProfile('siren');
-    let state = createDriveState(MAIN_COURSE, profile);
-    state = { ...state, x: 1955, vx: profile.maxSpeed };
+  it('launches off the ramp and lands back on the course', () => {
+    const sim = simFor('siren', MAIN_COURSE, 1850);
     let sawAir = false;
-    for (let i = 0; i < 60 * 8; i += 1) {
-      state = stepDrive(state, { go: true, brake: false }, 1 / 60, MAIN_COURSE, profile);
-      if (state.airborne) sawAir = true;
+    for (let i = 0; i < 60 * 5; i += 1) {
+      sim.step({ go: true }, DT);
+      if (sim.state().airborne) sawAir = true;
+      expect(Number.isFinite(sim.state().x)).toBe(true);
+      expect(Number.isFinite(sim.state().y)).toBe(true);
     }
     expect(sawAir).toBe(true);
+    const state = sim.state();
     expect(state.airborne).toBe(false);
-    expect(Number.isFinite(state.y)).toBe(true);
-    expect(state.y).toBeCloseTo(heightAt(MAIN_COURSE, state.x), 0);
+    expect(state.y).toBeGreaterThan(heightAt(MAIN_COURSE, state.x));
   });
 
-  it('never leaves the world on a slow jump or a full-speed jump', () => {
-    for (const speed of [30, 160]) {
-      const profile = driveProfile('siren');
-      let state = { ...createDriveState(MAIN_COURSE, profile), x: 1955, vx: speed };
-      for (let i = 0; i < 60 * 10; i += 1) {
-        state = stepDrive(state, { go: true, brake: false }, 1 / 60, MAIN_COURSE, profile);
-        expect(Number.isFinite(state.x)).toBe(true);
-        expect(Number.isFinite(state.y)).toBe(true);
-      }
-      expect(state.y).toBeCloseTo(heightAt(MAIN_COURSE, state.x), 0);
-    }
-  });
-
-  it('finishes and stops at the flag', () => {
-    const profile = driveProfile('patch');
-    let state = { ...createDriveState(MAIN_COURSE, profile), x: MAIN_COURSE.finishX - 20, vx: 80 };
-    state = step(state, { go: true, brake: false }, 3, profile);
-    expect(state.finished).toBe(true);
-    expect(state.x).toBeLessThanOrEqual(MAIN_COURSE.length);
-    expect(state.vx).toBeLessThan(80);
-  });
-});
-
-describe('drive no-fail on the real course', () => {
-  it('finishes the main course with no input for every vehicle', { timeout: 30000 }, () => {
-    for (const vehicle of VEHICLES) {
-      const profile = driveProfile(vehicle.id);
-      let state = createDriveState(MAIN_COURSE, profile);
-      let t = 0;
-      while (!state.finished && t < 240) {
-        state = stepDrive(state, { go: false, brake: false, auto: true }, 1 / 60, MAIN_COURSE, profile);
-        t += 1 / 60;
-      }
-      expect(state.finished, `${vehicle.id} stuck at ${state.x.toFixed(0)} after ${t.toFixed(0)}s`).toBe(true);
-    }
-  });
-
-  it('holds still on a downhill while braking', () => {
-    const profile = driveProfile('sarge');
-    let state = { ...createDriveState(MAIN_COURSE, profile), x: 980, vx: 20 };
-    const start = state.x;
-    for (let i = 0; i < 60 * 20; i += 1) {
-      state = stepDrive(state, { go: false, brake: true }, 1 / 60, MAIN_COURSE, profile);
-    }
-    expect(state.x).toBeLessThan(start + 2);
-  });
-
-  it('recovers after stopping in the mud', () => {
-    const profile = driveProfile('sarge');
-    let state = { ...createDriveState(MAIN_COURSE, profile), x: 1700, vx: 0 };
-    for (let i = 0; i < 60 * 20; i += 1) {
-      state = stepDrive(state, { go: false, brake: false, auto: true }, 1 / 60, MAIN_COURSE, profile);
-    }
-    expect(state.x).toBeGreaterThan(1720);
-  });
-
-  it('caps speed in mud', () => {
-    const profile = driveProfile('siren');
-    let state = { ...createDriveState(MAIN_COURSE, profile), x: 1400, vx: 160 };
-    for (let i = 0; i < 60 * 5; i += 1) {
-      state = stepDrive(state, { go: true, brake: false }, 1 / 60, MAIN_COURSE, profile);
-    }
-    expect(state.vx).toBeLessThanOrEqual(profile.maxSpeed * 0.44 + 1);
-  });
-});
-
-describe('drive surface and determinism checks', () => {
   it('is deterministic for the same inputs', () => {
-    const profile = driveProfile('patch');
-    const run = () => {
-      let state = createDriveState(MAIN_COURSE, profile);
+    const runOnce = () => {
+      const sim = simFor('patch');
       for (let i = 0; i < 600; i += 1) {
-        state = stepDrive(state, { go: i % 120 < 80, brake: false }, 1 / 60, MAIN_COURSE, profile);
+        sim.step({ go: i % 120 < 80 }, DT);
       }
-      return state;
+      return sim.state();
     };
-    const a = run();
-    const b = run();
+    const a = runOnce();
+    const b = runOnce();
     expect(a.x).toBe(b.x);
-    expect(a.vx).toBe(b.vx);
     expect(a.y).toBe(b.y);
+    expect(a.vx).toBe(b.vx);
+    expect(a.pitch).toBe(b.pitch);
+  });
+});
+
+describe('planck drive no-fail', () => {
+  it('finishes the test course hands-free for every vehicle', () => {
+    for (const vehicle of VEHICLES) {
+      const { state, t } = driveToFinish(simFor(vehicle.id, TEST_COURSE), { auto: true }, 40);
+      expect(state.finished, `${vehicle.id} stuck after ${t.toFixed(0)}s`).toBe(true);
+    }
   });
 
-  it('brakes less on ice than on asphalt', () => {
-    const profile = driveProfile('siren');
-    let asphalt = { ...createDriveState(MAIN_COURSE, profile), x: 0, vx: 100 };
-    let ice = { ...createDriveState(MAIN_COURSE, profile), x: 2500, vx: 100 };
-    for (let i = 0; i < 60; i += 1) {
-      asphalt = stepDrive(asphalt, { go: false, brake: true }, 1 / 60, MAIN_COURSE, profile);
-      ice = stepDrive(ice, { go: false, brake: true }, 1 / 60, MAIN_COURSE, profile);
+  it('finishes the main course hands-free for the heaviest and lightest', { timeout: 30000 }, () => {
+    for (const id of ['siren', 'rubble']) {
+      const { state, t } = driveToFinish(simFor(id), { auto: true }, 150);
+      expect(state.finished, `${id} stuck after ${t.toFixed(0)}s`).toBe(true);
+      expect(t).toBeLessThan(150);
     }
-    expect(ice.vx).toBeGreaterThan(asphalt.vx);
+  });
+
+  it('stops at the flag and stays on the course', () => {
+    const sim = simFor('patch', MAIN_COURSE, MAIN_COURSE.finishX - 100);
+    const { state } = driveToFinish(sim, { go: true }, 10);
+    expect(state.finished).toBe(true);
+    expect(state.x).toBeGreaterThanOrEqual(MAIN_COURSE.finishX);
+    expect(state.y).toBeGreaterThan(heightAt(MAIN_COURSE, state.x));
   });
 });

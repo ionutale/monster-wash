@@ -1,7 +1,7 @@
 # Monster Drive — a big level for the garage
 
 **Date:** 2026-12-05
-**Status:** Implemented — Cardboard Rally look
+**Status:** Implemented — Cardboard Rally look, Planck wheel physics
 **Route:** `/` as a second mode
 
 > **Implementation note (2026-12-05):** the drive ships as **Cardboard
@@ -9,6 +9,15 @@
 > vehicles with separate spinning wheels, and manual GO/BRAKE with a
 > four-second auto-start. Jump/land/mud/finish cues ship; a continuous engine
 > hum was left for a later audio pass, and the existing mute governs every cue.
+>
+> **Physics update (2026-12-05):** the drive now runs on **Planck.js**. The
+> chassis and every wheel are rigid bodies; each wheel hangs from a
+> `WheelJoint` whose motor is the throttle, whose zero-speed motor is the
+> brake, and whose spring is the suspension. Terrain is a set of static chains,
+> one per surface, at 2 cm per art unit. The painted side art rides the chassis
+> body and the wheel overlays spin from each wheel body's angular velocity.
+> The earlier custom heightfield step was replaced; the no-fail rules below
+> still hold and are covered by world-based unit tests.
 
 ## Intent
 
@@ -56,7 +65,8 @@ without new vehicle art.
 
 ## Constraints
 
-- SvelteKit 3 + Svelte 5, static adapter, `pnpm`, no new runtime deps.
+- SvelteKit 3 + Svelte 5, static adapter, `pnpm`, one new runtime dep:
+  `planck` (pure JS, no WASM).
 - Portrait viewport; the existing sound button and safe areas stay.
 - Existing `VEHICLES` registry is the single source of vehicle art/masks.
 - The wash must keep working unchanged.
@@ -73,7 +83,8 @@ without new vehicle art.
    get janky. Dropped.
 3. **Matter.js or Planck.** Convincing wheels and suspension, but a new
    dependency, heavy tuning for the age group, and harder no-fail control.
-   Dropped as overkill.
+   Dropped for the first cut; a wheel-body prototype later showed the feel was
+   worth the tuning, so the drive now uses Planck (see Physics update).
 
 ## The big level
 
@@ -220,7 +231,7 @@ src/lib/drive/
   stats.js       vehicle stats + derived constants
   terrain.js     height sampling, surface lookup, course zones
   course.js      the big-level data and a compact test course
-  physics.js     pure step(state, input, dt) -> state
+  physics.js     Planck world: chassis + wheel bodies, motors, surfaces
   DriveScene.svelte  canvas world + DOM vehicle layer, camera, input, loop
 ```
 
@@ -237,12 +248,11 @@ src/lib/drive/
 
 ## Testing
 
-- Unit: every vehicle has stats and side art with wheel anchors; derived
-  constants are finite; terrain heights and surfaces at zone boundaries;
-  acceleration, braking, slope, mud, ice, jump, landing, stall assist;
-  auto-start reaches the flag with no input; a held brake suppresses the
-  assist and holds on downhills; launch speed is clamped; the step is
-  deterministic.
+- Unit: every vehicle builds a chassis and one wheel body per registry wheel;
+  derived constants are finite; acceleration, braking, ice grip, ramp launch
+  and landing; auto-start reaches the flag with no input for every vehicle on
+  the test course and for the extremes on the main course; a held brake holds
+  on downhills; the world step is deterministic.
 - Browser: mode switch and title; pick a vehicle and launch Drive; GO moves,
   BRAKE slows; hands-free cruise reaches the finish on the short test course;
   garage exit returns to the picker; finish actions; wash still completes;

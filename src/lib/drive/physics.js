@@ -1,158 +1,274 @@
-// Pure drive simulation. The scene owns rendering; this module owns motion.
-// World units, y up, one fixed step at a time.
+// Real 2D drive simulation on Planck.js. The chassis and every wheel are
+// rigid bodies; each wheel hangs from a WheelJoint whose motor is the throttle
+// and whose brake is the pedal. Art units are the course's world units; the
+// solver works in metres (one art unit = 2 cm).
 
+import { World, Vec2, Chain, Circle, Box, WheelJoint } from 'planck';
 import { DRIVE_CONSTANTS } from './stats.js';
 import { SURFACES } from './course.js';
 import { heightAt, slopeAt, surfaceAt } from './terrain.js';
 
+const M = 0.02;
+const ART_W = 340;
+const ART_H = ART_W * (800 / 1200);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-export function createDriveState(course, profile) {
-  return {
-    x: 0,
-    y: heightAt(course, 0),
-    vx: 0,
-    vy: 0,
-    airborne: false,
-    pitch: 0,
-    finished: false,
-    stuckMs: 0,
-    assistMs: 0,
-    profileId: profile.id
+function buildTerrain(world, course) {
+  // Sample coarsely enough to keep the chain cheap, finely enough that the
+  // rounded tyres never catch on a sampled corner.
+  const step = 10;
+  let run = [];
+  let runSurface = null;
+
+  const flush = () => {
+    if (run.length > 1) {
+      const body = world.createBody({ type: 'static' });
+      const surface = SURFACES[runSurface] ?? SURFACES.asphalt;
+      body.createFixture({
+        shape: new Chain(run),
+        friction: surface.grip,
+        restitution: 0
+      });
+    }
+    run = [];
   };
+
+  for (let x = -300; x <= course.length + 600; x += step) {
+    const key = surfaceAt(course, x);
+    if (key !== runSurface) {
+      const last = run[run.length - 1];
+      flush();
+      runSurface = key;
+      if (last) run.push(last);
+    }
+    run.push(new Vec2(x * M, heightAt(course, x) * M));
+  }
+  flush();
 }
 
-export function stepDrive(state, input, dt, course, profile) {
-  if (state.finished) {
-    return { ...state, vx: 0 };
+function chassisGeometry(vehicle) {
+  const wheels = vehicle.side.wheels.map((wheel) => {
+    const local = new Vec2((wheel.x - 0.5) * ART_W * M, (0.5 - wheel.y) * ART_H * M);
+    return {
+      local,
+      radius: (wheel.size * ART_W * M) / 2
+    };
+  });
+  const restHeight = wheels.reduce(
+    (tallest, wheel) => Math.max(tallest, wheel.radius - wheel.local.y),
+    0
+  );
+  return { wheels, restHeight };
+}
+
+export function createDriveSim(course, profile, vehicle, startX = 0) {
+  const world = new World({ gravity: { x: 0, y: -9.8 } });
+  buildTerrain(world, course);
+
+  const { wheels: wheelDefs, restHeight } = chassisGeometry(vehicle);
+  const groundY = heightAt(course, startX) * M;
+
+  const chassis = world.createBody({
+    type: 'dynamic',
+    position: new Vec2(startX * M, groundY + restHeight + 0.04),
+    linearDamping: 0.02,
+    angularDamping: 0.35
+  });
+  chassis.createFixture({
+    shape: new Box(2.7, 1.0),
+    density: 26 + profile.weight * 4,
+    friction: 0.25
+  });
+
+  const wheels = wheelDefs.map((def) => {
+    const body = world.createBody({
+      type: 'dynamic',
+      position: new Vec2(
+        startX * M + def.local.x,
+        groundY + restHeight + 0.04 + def.local.y
+      ),
+      linearDamping: 0.02,
+      angularDamping: 0.02
+    });
+    body.createFixture({
+      shape: new Circle(def.radius),
+      density: 16,
+      friction: 1.25,
+      restitution: 0.02
+    });
+    const joint = world.createJoint(
+      new WheelJoint(
+        {
+          motorSpeed: 0,
+          maxMotorTorque: 0,
+          enableMotor: false,
+          frequencyHz: 4.2,
+          dampingRatio: 0.7
+        },
+        chassis,
+        body,
+        body.getPosition(),
+        new Vec2(0, 1)
+      )
+    );
+    return { body, joint, radius: def.radius, local: def.local };
+  });
+
+  const goTorque = ((1100 + profile.weightFactor * 700) * 2 * profile.weightFactor) / wheels.length;
+  const brakeTorque = (profile.brakeForce * 7 * 2) / wheels.length;
+  const cruise = DRIVE_CONSTANTS.cruiseSpeed * M;
+
+  let finished = false;
+  let airborne = false;
+  let assistMs = 0;
+  let stuckMs = 0;
+
+  function applyMotor(input, dt) {
+    const x = chassis.getPosition().x / M;
+    const surface = surfaceAt(course, x);
+    const speed = chassis.getLinearVelocity().x / M;
+    const mudCap = profile.maxSpeed * (0.4 + (5 - profile.weight) * 0.03);
+
+    let targetSpeed = 0;
+    let torque = 0;
+    let enabled = false;
+
+    if (finished) {
+      enabled = true;
+      torque = brakeTorque;
+    } else if (input.brake) {
+      enabled = true;
+      torque = brakeTorque;
+    } else if (input.go) {
+      enabled = true;
+      targetSpeed = surface === 'mud' ? Math.min(profile.maxSpeed, mudCap) : profile.maxSpeed;
+      torque = goTorque;
+    } else if (input.auto) {
+      enabled = true;
+      targetSpeed = surface === 'mud'
+        ? Math.min(DRIVE_CONSTANTS.cruiseSpeed, mudCap)
+        : DRIVE_CONSTANTS.cruiseSpeed;
+      torque = goTorque * 0.6;
+    }
+
+    for (const wheel of wheels) {
+      if (!enabled) {
+        wheel.joint.enableMotor(false);
+        continue;
+      }
+      wheel.joint.enableMotor(true);
+      wheel.joint.setMotorSpeed(-(targetSpeed * M) / wheel.radius);
+      wheel.joint.setMaxMotorTorque(torque);
+    }
+
+    // Mud drag: the speed cap sets the pace, this makes the bog feel heavy.
+    if (surface === 'mud' && speed > 20) {
+      chassis.applyForceToCenter(new Vec2(-speed * M * chassis.getMass() * 0.9, 0), true);
+    }
+
+    // A held brake also damps the chassis so the suspension cannot rock the
+    // truck forwards and back while the wheels are locked.
+    if (input.brake || finished) {
+      const velocity = chassis.getLinearVelocity();
+      const force = clamp(-velocity.x * chassis.getMass() * 18, -9000, 9000);
+      chassis.applyForceToCenter(new Vec2(force, 0), true);
+    }
+
+    if (input.brake || finished) return;
+
+    // Friendly push when a climb stalls the truck.
+    const slope = slopeAt(course, x);
+    if ((input.go || input.auto) && speed < 15 && slope > 0.03) {
+      stuckMs += dt;
+    } else {
+      stuckMs = 0;
+    }
+    if (stuckMs >= 1.5 && assistMs <= 0) {
+      assistMs = 1;
+      stuckMs = 0;
+    }
+    if (assistMs > 0) {
+      assistMs -= dt;
+      chassis.applyForceToCenter(new Vec2(2600, 0), true);
+    }
   }
 
-  if (state.airborne) {
-    const vx = state.vx;
-    const vy = state.vy - DRIVE_CONSTANTS.gravity * dt;
-    let x = Math.min(state.x + vx * dt, course.length);
-    let y = state.y + vy * dt;
-    let finished = false;
-    if (x >= course.finishX) {
-      x = course.finishX;
+  function updateAirborne() {
+    airborne = wheels.every((wheel) => {
+      const pos = wheel.body.getPosition();
+      const ground = heightAt(course, pos.x / M) * M;
+      return pos.y - wheel.radius > ground + 0.06;
+    });
+  }
+
+  function step(input, dt) {
+    applyMotor(input, dt);
+
+    // No rollovers: past a generous lean, ease the body upright. Normal hill
+    // tilt is untouched.
+    const angle = chassis.getAngle();
+    if (!airborne && Math.abs(angle) > 0.55) {
+      const av = chassis.getAngularVelocity();
+      chassis.applyTorque(
+        -Math.sign(angle) * (Math.abs(angle) - 0.55) * 5000 - av * 250,
+        true
+      );
+    }
+
+    world.step(dt, 8, 3);
+    updateAirborne();
+
+    // Hold absolutely still once the brake has done its work, so a parked
+    // truck cannot creep down a hill.
+    if (input.brake || finished) {
+      const velocity = chassis.getLinearVelocity();
+      if (Math.abs(velocity.x) < 0.06) {
+        chassis.setLinearVelocity(new Vec2(0, velocity.y));
+        for (const wheel of wheels) wheel.body.setAngularVelocity(0);
+      }
+    }
+
+    const x = chassis.getPosition().x / M;
+    if (!finished && x >= course.finishX) {
       finished = true;
     }
-    let airborne = true;
-    const ground = heightAt(course, x);
-    if (y <= ground) {
-      y = ground;
-      airborne = false;
-    }
+  }
+
+  function state() {
+    const position = chassis.getPosition();
+    const velocity = chassis.getLinearVelocity();
     return {
-      ...state,
-      x,
-      y,
-      vx: finished ? 0 : vx,
-      vy: airborne ? vy : 0,
+      x: position.x / M,
+      y: position.y / M,
+      vx: velocity.x / M,
+      vy: velocity.y / M,
+      pitch: chassis.getAngle(),
       airborne,
-      pitch: Math.atan(slopeAt(course, x)),
-      finished,
-      stuckMs: 0,
-      assistMs: Math.max(0, state.assistMs - dt * 1000)
+      finished
     };
   }
 
-  const surfaceKey = surfaceAt(course, state.x);
-  const surface = SURFACES[surfaceKey] ?? SURFACES.asphalt;
-  const slope = slopeAt(course, state.x);
-  const grip = surface.grip;
-
-  let vx = state.vx;
-  let stuckMs = state.stuckMs;
-  let assistMs = Math.max(0, state.assistMs - dt * 1000);
-
-  if (input.brake) {
-    // A held brake also holds against gravity; no downhill creep.
-    vx = Math.max(0, vx - profile.brakeForce * grip * dt);
-  } else if (input.go) {
-    const drive = (profile.accel / profile.weightFactor) * grip;
-    vx = Math.min(profile.maxSpeed, vx + drive * dt);
-  } else if (input.auto) {
-    if (vx < DRIVE_CONSTANTS.cruiseSpeed) {
-      const drive = (profile.accel * 0.5 * grip) / profile.weightFactor;
-      vx = Math.min(DRIVE_CONSTANTS.cruiseSpeed, vx + drive * dt);
-    } else {
-      vx = Math.max(DRIVE_CONSTANTS.cruiseSpeed, vx - profile.accel * 0.35 * dt);
-    }
-  } else {
-    // Manual throttle: released pedals coast to a stop.
-    vx = Math.max(0, vx - 12 * dt);
+  function wheelPose() {
+    const chassisPos = chassis.getPosition();
+    const angle = chassis.getAngle();
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    return wheels.map((wheel) => {
+      const pos = wheel.body.getPosition();
+      const wx = pos.x - chassisPos.x;
+      const wy = pos.y - chassisPos.y;
+      // Wheel offsets in the chassis frame: the DOM layer is rotated with the
+      // body, so world offsets would apply the pitch twice.
+      return {
+        dx: (wx * cos + wy * sin) / M,
+        dy: (-wx * sin + wy * cos) / M,
+        angle: wheel.body.getAngle(),
+        omega: wheel.body.getAngularVelocity()
+      };
+    });
   }
 
-  if (!input.brake) {
-    // Gravity along the slope; heavier vehicles lose more uphill. The brake
-    // branch skips this so a held brake cannot creep downhill.
-    vx -= DRIVE_CONSTANTS.gravity * slope * 0.1 * profile.weightFactor * dt;
-  }
-  vx -= vx * surface.drag * dt;
-
-  if (surfaceKey === 'mud') {
-    const cap = profile.maxSpeed * (0.35 + (5 - profile.weight) * 0.03);
-    vx = Math.min(vx, cap);
-  }
-
-  // Friendly push when a climb stalls the truck. Never while braking.
-  if (!input.brake && (input.go || input.auto) && vx < 15 && slope > 0.03) {
-    stuckMs += dt * 1000;
-  } else {
-    stuckMs = 0;
-  }
-  if (!input.brake && stuckMs >= 1500 && assistMs <= 0) {
-    assistMs = 1000;
-    stuckMs = 0;
-  }
-  if (!input.brake && assistMs > 0) {
-    vx = Math.min(profile.maxSpeed, vx + 260 * dt);
-    assistMs -= dt * 1000;
-  }
-
-  vx = clamp(vx, 0, profile.maxSpeed);
-
-  let x = Math.min(state.x + vx * dt, course.length);
-  let finished = false;
-  if (x >= course.finishX) {
-    x = course.finishX;
-    finished = true;
-    vx = 0;
-  }
-
-  // The ramp lip launches the truck once it crosses the end at speed.
-  const ramp = course.ramp;
-  const rampEnd = ramp.x + ramp.width;
-  if (!finished && ramp.height > 0 && state.x < rampEnd && x >= rampEnd && vx > 20) {
-    const launch = vx * Math.sin((ramp.angle * Math.PI) / 180) * 3.2;
-    return {
-      ...state,
-      x,
-      y: heightAt(course, rampEnd),
-      vx,
-      vy: launch,
-      airborne: true,
-      pitch: 0,
-      finished: false,
-      stuckMs,
-      assistMs
-    };
-  }
-
-  const y = heightAt(course, x);
-  const pitch = Math.atan(slopeAt(course, x));
-
-  return {
-    ...state,
-    x,
-    y,
-    vx,
-    vy: 0,
-    airborne: false,
-    pitch,
-    finished,
-    stuckMs,
-    assistMs
-  };
+  return { world, chassis, wheels, step, state, wheelPose };
 }
+
+export { M as METRES_PER_ART_UNIT };
