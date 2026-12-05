@@ -27,6 +27,36 @@ export function stepDrive(state, input, dt, course, profile) {
     return { ...state, vx: 0 };
   }
 
+  if (state.airborne) {
+    const vx = state.vx;
+    const vy = state.vy - DRIVE_CONSTANTS.gravity * dt;
+    let x = Math.min(state.x + vx * dt, course.length);
+    let y = state.y + vy * dt;
+    let finished = false;
+    if (x >= course.finishX) {
+      x = course.finishX;
+      finished = true;
+    }
+    let airborne = true;
+    const ground = heightAt(course, x);
+    if (y <= ground) {
+      y = ground;
+      airborne = false;
+    }
+    return {
+      ...state,
+      x,
+      y,
+      vx: finished ? 0 : vx,
+      vy: airborne ? vy : 0,
+      airborne,
+      pitch: Math.atan(slopeAt(course, x)),
+      finished,
+      stuckMs: 0,
+      assistMs: Math.max(0, state.assistMs - dt * 1000)
+    };
+  }
+
   const surfaceKey = surfaceAt(course, state.x);
   const surface = SURFACES[surfaceKey] ?? SURFACES.asphalt;
   const slope = slopeAt(course, state.x);
@@ -81,6 +111,25 @@ export function stepDrive(state, input, dt, course, profile) {
     vx = 0;
   }
 
+  // The ramp lip launches the truck once it crosses the end at speed.
+  const ramp = course.ramp;
+  const rampEnd = ramp.x + ramp.width;
+  if (!finished && ramp.height > 0 && state.x < rampEnd && x >= rampEnd && vx > 20) {
+    const launch = vx * Math.sin((ramp.angle * Math.PI) / 180) * 3.2;
+    return {
+      ...state,
+      x,
+      y: heightAt(course, rampEnd),
+      vx,
+      vy: launch,
+      airborne: true,
+      pitch: 0,
+      finished: false,
+      stuckMs,
+      assistMs
+    };
+  }
+
   const y = heightAt(course, x);
   const pitch = Math.atan(slopeAt(course, x));
 
@@ -89,6 +138,8 @@ export function stepDrive(state, input, dt, course, profile) {
     x,
     y,
     vx,
+    vy: 0,
+    airborne: false,
     pitch,
     finished,
     stuckMs,

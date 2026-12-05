@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { MAIN_COURSE } from '../../src/lib/drive/course.js';
+import { heightAt } from '../../src/lib/drive/terrain.js';
 import { driveProfile } from '../../src/lib/drive/stats.js';
 import { createDriveState, stepDrive } from '../../src/lib/drive/physics.js';
 
@@ -42,5 +43,44 @@ describe('drive longitudinal physics', () => {
     const braked = step(state, { go: false, brake: true }, 3, profile);
     expect(braked.assistMs).toBe(0);
     expect(braked.vx).toBeLessThan(1);
+  });
+});
+
+describe('drive jumps and finish', () => {
+  it('launches off the ramp and lands back on terrain', () => {
+    const profile = driveProfile('siren');
+    let state = createDriveState(MAIN_COURSE, profile);
+    state = { ...state, x: 1955, vx: profile.maxSpeed };
+    let sawAir = false;
+    for (let i = 0; i < 60 * 8; i += 1) {
+      state = stepDrive(state, { go: true, brake: false }, 1 / 60, MAIN_COURSE, profile);
+      if (state.airborne) sawAir = true;
+    }
+    expect(sawAir).toBe(true);
+    expect(state.airborne).toBe(false);
+    expect(Number.isFinite(state.y)).toBe(true);
+    expect(state.y).toBeCloseTo(heightAt(MAIN_COURSE, state.x), 0);
+  });
+
+  it('never leaves the world on a slow jump or a full-speed jump', () => {
+    for (const speed of [30, 160]) {
+      const profile = driveProfile('siren');
+      let state = { ...createDriveState(MAIN_COURSE, profile), x: 1955, vx: speed };
+      for (let i = 0; i < 60 * 10; i += 1) {
+        state = stepDrive(state, { go: true, brake: false }, 1 / 60, MAIN_COURSE, profile);
+        expect(Number.isFinite(state.x)).toBe(true);
+        expect(Number.isFinite(state.y)).toBe(true);
+      }
+      expect(state.y).toBeCloseTo(heightAt(MAIN_COURSE, state.x), 0);
+    }
+  });
+
+  it('finishes and stops at the flag', () => {
+    const profile = driveProfile('patch');
+    let state = { ...createDriveState(MAIN_COURSE, profile), x: MAIN_COURSE.finishX - 20, vx: 80 };
+    state = step(state, { go: true, brake: false }, 3, profile);
+    expect(state.finished).toBe(true);
+    expect(state.x).toBeLessThanOrEqual(MAIN_COURSE.length);
+    expect(state.vx).toBeLessThan(80);
   });
 });
