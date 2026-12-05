@@ -126,6 +126,9 @@ bank is always reachable and an overshoot lands on the upslope, not in a pit.
 - No steering; the level drives itself left to right.
 - A thin progress ribbon at the top carries a small vehicle marker toward a
   flag; no timer or score.
+- A round cardboard speedometer sits between the pedals: needle, ticks and a
+  digital `km/h` readout. Its dial runs to 40 km/h so the fastest trucks have
+  headroom, and it reads zero when the truck is stopped.
 - Camera follows with a 120-unit look-ahead, lerps vertically, and clamps to
   the course. The vehicle is drawn about 300 world units wide, tilted to the
   terrain and bobbing on bumps.
@@ -149,7 +152,7 @@ Each vehicle gets 1–5 values. They are readable, not simulated:
 
 Mapping to physics (tunable):
 
-- `maxSpeed = 60 + top * 20` world units/s (100–160).
+- `maxSpeed = (60 + top * 20) * 2.5` world units/s (250–400).
 - `accel = 80 + acceleration * 35`, divided by weight factor.
 - `brake = 160 + brake * 45`.
 - `weightFactor = 0.8 + weight * 0.12` (1.04–1.4).
@@ -261,7 +264,8 @@ src/lib/drive/
   the test course and for the extremes on the main course; a held brake holds
   on downhills; the world step is deterministic.
 - Browser: mode switch and title; pick a vehicle and launch Drive; GO moves,
-  BRAKE slows; hands-free cruise reaches the finish on the short test course;
+  BRAKE slows; the speedometer rises and falls with the truck; hands-free
+  cruise reaches the finish on the short test course;
   garage exit returns to the picker; finish actions; wash still completes;
   offline PWA loads the mode; reduced motion path runs.
 - Performance: 60 fps target; cap device pixel ratio at 2; one canvas plus

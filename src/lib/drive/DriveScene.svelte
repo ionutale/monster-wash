@@ -2,6 +2,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { _ } from '#lib/stores/locale.js';
   import DriveWheel from './DriveWheel.svelte';
+  import Speedometer from './Speedometer.svelte';
   import PedalIcon from './PedalIcon.svelte';
   import { driveProfile } from './stats.js';
   import { MAIN_COURSE } from './course.js';
@@ -24,6 +25,7 @@
   let progressEl = $state(null);
   let backdropEl = $state(null);
   let finished = $state(false);
+  let speedKmh = $state(0);
 
   let ctx = null;
   let drive = null;
@@ -167,9 +169,12 @@
 
     if (progressEl) progressEl.style.width = `${progressAt(course, sim.x) * 100}%`;
 
+    speedKmh = Math.abs(sim.vx) * 0.072;
+
     if (rootEl) {
       rootEl.dataset.driveX = sim.x.toFixed(1);
       rootEl.dataset.driveSpeed = sim.vx.toFixed(1);
+      rootEl.dataset.driveSpeedKmh = speedKmh.toFixed(1);
       rootEl.dataset.driveSurface = surfaceAt(course, sim.x);
       rootEl.dataset.driveAuto = auto ? 'true' : 'false';
       rootEl.dataset.driveAirborne = sim.airborne ? 'true' : 'false';
@@ -566,6 +571,12 @@
     <span class="flag">⚑</span>
   </div>
 
+  {#if !finished}
+    <div class="speedometer-wrap">
+      <Speedometer value={speedKmh} />
+    </div>
+  {/if}
+
   <button
     type="button"
     class="garage"
@@ -708,6 +719,14 @@
     line-height: 1;
   }
   .garage:active { transform: translateY(2px); }
+  .speedometer-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: calc(18px + var(--safe-bottom));
+    z-index: 7;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
   .pedals {
     position: absolute;
     left: 14px;

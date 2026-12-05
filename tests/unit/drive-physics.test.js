@@ -73,8 +73,8 @@ describe('planck drive rig', () => {
     const ice = simFor('siren', MAIN_COURSE, 2500);
     run(asphalt, {}, 0.5);
     run(ice, {}, 0.5);
-    const asphaltSpeed = run(asphalt, { go: true }, 2).vx;
-    const iceSpeed = run(ice, { go: true }, 2).vx;
+    const asphaltSpeed = run(asphalt, { go: true }, 1).vx;
+    const iceSpeed = run(ice, { go: true }, 1).vx;
     expect(iceSpeed).toBeLessThan(asphaltSpeed - 15);
   });
 

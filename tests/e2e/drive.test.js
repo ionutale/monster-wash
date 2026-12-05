@@ -55,6 +55,29 @@ test('brake slows the truck', async ({ page }) => {
   expect(wheelStillStopped).toBe(wheelStopped);
 });
 
+test('speedometer follows the truck speed', async ({ page }) => {
+  await page.goto('/?drive=test');
+  await enterDrive(page);
+  await page.locator('[data-vehicle="siren"]').click();
+  await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
+  const gauge = page.locator('[data-speedometer]');
+  await expect(gauge).toBeVisible();
+  expect(Number(await gauge.getAttribute('data-speed'))).toBeLessThan(1);
+
+  await page.locator('[data-pedal="go"]').dispatchEvent('pointerdown');
+  await page.waitForTimeout(1400);
+  const moving = Number(await gauge.getAttribute('data-speed'));
+  await page.locator('[data-pedal="go"]').dispatchEvent('pointerup');
+
+  await page.locator('[data-pedal="brake"]').dispatchEvent('pointerdown');
+  await page.waitForTimeout(1200);
+  const stopped = Number(await gauge.getAttribute('data-speed'));
+  await page.locator('[data-pedal="brake"]').dispatchEvent('pointerup');
+
+  expect(moving).toBeGreaterThan(10);
+  expect(stopped).toBeLessThan(2);
+});
+
 test('hands-free cruise finishes the test course and can switch to the wash', async ({ page }) => {
   await page.goto('/?drive=test');
   await enterDrive(page);

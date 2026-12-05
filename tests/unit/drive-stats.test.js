@@ -14,6 +14,12 @@ describe('drive stats', () => {
     }
   });
 
+  it('scales every top speed by 2.5', () => {
+    const siren = driveProfile('siren');
+    expect(siren.maxSpeed).toBeCloseTo((60 + 5 * 20) * 2.5);
+    expect(driveProfile('bumble').maxSpeed).toBeCloseTo((60 + 2 * 20) * 2.5);
+  });
+
   it('derives finite, ordered handling values', () => {
     const siren = driveProfile('siren');
     const bumble = driveProfile('bumble');

@@ -5,6 +5,7 @@ export const DRIVE_CONSTANTS = Object.freeze({
   cruiseSpeed: 52,
   maxSpeedBase: 60,
   maxSpeedPerTop: 20,
+  maxSpeedMultiplier: 2.5,
   accelBase: 80,
   accelPerPoint: 35,
   brakeBase: 160,
@@ -32,7 +33,9 @@ export function driveProfile(id) {
   return {
     id,
     ...stats,
-    maxSpeed: DRIVE_CONSTANTS.maxSpeedBase + stats.topSpeed * DRIVE_CONSTANTS.maxSpeedPerTop,
+    maxSpeed:
+      (DRIVE_CONSTANTS.maxSpeedBase + stats.topSpeed * DRIVE_CONSTANTS.maxSpeedPerTop) *
+      DRIVE_CONSTANTS.maxSpeedMultiplier,
     accel: DRIVE_CONSTANTS.accelBase + stats.acceleration * DRIVE_CONSTANTS.accelPerPoint,
     brakeForce: DRIVE_CONSTANTS.brakeBase + stats.brake * DRIVE_CONSTANTS.brakePerPoint,
     weightFactor: DRIVE_CONSTANTS.weightBase + stats.weight * DRIVE_CONSTANTS.weightPerPoint
