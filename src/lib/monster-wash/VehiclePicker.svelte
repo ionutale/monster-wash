@@ -43,8 +43,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: clamp(18px, 4.5vh, 34px);
-    padding: calc(26px + var(--safe-top)) 18px calc(26px + var(--safe-bottom));
+    gap: clamp(16px, 3.5vh, 24px);
+    padding: calc(66px + var(--safe-top)) 18px calc(26px + var(--safe-bottom));
     overflow: hidden;
     isolation: isolate;
   }
@@ -80,14 +80,14 @@
   }
   .cards {
     display: grid;
-    gap: 14px;
+    gap: 10px;
     width: min(92%, 420px);
   }
   .card {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     align-items: center;
-    min-height: 108px;
+    min-height: 92px;
     padding: 6px 10px 6px 6px;
     border: 3px solid #e9b949;
     border-radius: 26px;
@@ -110,7 +110,7 @@
   }
   .art img {
     width: 100%;
-    max-height: 98px;
+    max-height: 82px;
     object-fit: contain;
     filter: drop-shadow(0 7px 7px rgba(0, 0, 0, 0.55));
   }

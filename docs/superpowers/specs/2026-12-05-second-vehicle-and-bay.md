@@ -36,7 +36,7 @@ the victory screen.
 
 | Field | Meaning |
 |---|---|
-| `id` | Stable key used by tests and the picker (`grumble`, `spark`, `siren`, `bumble`, `scoop`) |
+| `id` | Stable key used by tests and the picker (`grumble`, `spark`, `siren`, `bumble`, `scoop`, `patch`) |
 | `name` | Display name on the card (`Grumble`, `Spark`) |
 | `label` | Accessible name for the wash surface |
 | `art` | Painted transparent WebP, 1200×800 |
@@ -100,9 +100,15 @@ fit at 320×568.
 
 Scoop, a pastel cream-and-pink ice cream van with a striped serving awning and a
 giant soft-serve cone on the roof, joined on the same contract. Its art is
-bottom-aligned and its eye sits in the cab windshield. Five cards no longer fit
-at 320×568, so on short screens the card list scrolls inside the picker while
-the title and background stay fixed.
+bottom-aligned and its eye sits in the cab windshield.
+
+## Sixth vehicle — Patch
+
+Patch, a cream-and-red ambulance with a tall patient box, red medical crosses
+and a roof light bar, joined on the same contract. Its eye sits in the cab
+windshield. With six cards the picker was compacted (92px cards, 82px art) so
+all six fit at 390×844; at 320×568 the card list scrolls while the title and
+background stay fixed.
 
 ## Out of scope
 

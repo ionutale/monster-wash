@@ -166,3 +166,25 @@ magick scoop.webp -alpha extract /tmp/mw-scoop-alpha.png
 magick -size 1200x800 xc:white /tmp/mw-scoop-alpha.png -alpha off -compose CopyOpacity -composite \
   -strip scoop-mask.png
 ```
+
+## Patch
+
+- Seed: 1301
+- Source: 1216×832 PNG, 3:2, flat magenta field
+- Output: `patch.webp`, 1200×800 transparent canvas, 100 KB
+- Mask: `patch-mask.png`, 1200×800 white silhouette with alpha, 31 KB
+- Eye anchor: left 0.31, top 0.26, width 0.14
+- Prompt:
+
+> Original children's book character: a friendly monster AMBULANCE, unmistakably an ambulance, three-quarter side view facing left, full body, boxy van with a tall rear patient compartment, cream-white body with a wide red stripe and red fenders, a red-and-white light bar, a big red medical cross symbol on the side and hood with no lettering, a red emergency light bar on the roof, a large empty dark windshield pane with no eye and no face, chrome front bumper and grille, big round headlights, four oversized chunky wheels with dark treads, side windows and rear doors, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+Chosen over a red/cream van and a chibi version: the cream body, wide red
+stripe, large side cross and roof light bar read as an ambulance at card size.
+The model's cast shadow was dropped; the art is bottom-aligned so the wheels
+meet the scene shadow.
+
+```bash
+magick patch.webp -alpha extract /tmp/mw-patch-alpha.png
+magick -size 1200x800 xc:white /tmp/mw-patch-alpha.png -alpha off -compose CopyOpacity -composite \
+  -strip patch-mask.png
+```

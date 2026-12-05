@@ -95,7 +95,8 @@ test('the picker offers every vehicle and Spark is washable', async ({ page }) =
   await expect(page.locator('[data-vehicle="siren"]')).toBeVisible();
   await expect(page.locator('[data-vehicle="bumble"]')).toBeVisible();
   await expect(page.locator('[data-vehicle="scoop"]')).toBeVisible();
-  await expect(page.locator('[data-vehicle]')).toHaveCount(5);
+  await expect(page.locator('[data-vehicle="patch"]')).toBeVisible();
+  await expect(page.locator('[data-vehicle]')).toHaveCount(6);
 
   await page.locator('[data-vehicle="spark"]').click();
   await expect(root(page)).toHaveAttribute('data-vehicle', 'spark');
@@ -106,7 +107,7 @@ test('the picker offers every vehicle and Spark is washable', async ({ page }) =
   await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
 });
 
-test('the picker scrolls to the fifth vehicle at 320px', async ({ page }) => {
+test('the picker scrolls to the last vehicle at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/?seed=7');
   await expect(page.locator('[data-testid="vehicle-picker"]')).toBeVisible();
@@ -114,15 +115,15 @@ test('the picker scrolls to the fifth vehicle at 320px', async ({ page }) => {
   const cards = page.locator('.cards');
   await expect(cards).toHaveCSS('overflow-y', 'auto');
 
-  const scoop = page.locator('[data-vehicle="scoop"]');
-  await scoop.scrollIntoViewIfNeeded();
-  await expect(scoop).toBeVisible();
-  await scoop.click();
+  const patch = page.locator('[data-vehicle="patch"]');
+  await patch.scrollIntoViewIfNeeded();
+  await expect(patch).toBeVisible();
+  await patch.click();
 
-  await expect(root(page)).toHaveAttribute('data-vehicle', 'scoop');
+  await expect(root(page)).toHaveAttribute('data-vehicle', 'patch');
   await expect(page.locator('[data-rub-surface]')).toHaveAttribute(
     'aria-label',
-    'Scoop the monster ice cream truck'
+    'Patch the monster ambulance'
   );
 });
 
