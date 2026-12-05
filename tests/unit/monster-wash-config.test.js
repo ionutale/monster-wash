@@ -43,8 +43,8 @@ describe('monster wash config', () => {
   });
 
   it('registers both vehicles with their own art, mask and eye anchor', () => {
-    expect(VEHICLES.map((v) => v.id)).toEqual(['grumble', 'spark']);
-    expect(VEHICLES.map((v) => v.name)).toEqual(['Grumble', 'Spark']);
+    expect(VEHICLES.map((v) => v.id)).toEqual(['grumble', 'spark', 'siren']);
+    expect(VEHICLES.map((v) => v.name)).toEqual(['Grumble', 'Spark', 'Siren']);
 
     for (const vehicle of VEHICLES) {
       expect(vehicle.art).toMatch(/^\/art\/monster-wash\/.+\.webp$/);

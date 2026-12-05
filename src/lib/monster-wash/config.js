@@ -62,6 +62,14 @@ export const VEHICLES = Object.freeze([
     art: '/art/monster-wash/spark.webp',
     mask: '/art/monster-wash/spark-mask.png',
     eye: Object.freeze({ left: 0.335, top: 0.17, width: 0.14 })
+  }),
+  Object.freeze({
+    id: 'siren',
+    name: 'Siren',
+    label: 'Siren the monster police car',
+    art: '/art/monster-wash/siren.webp',
+    mask: '/art/monster-wash/siren-mask.png',
+    eye: Object.freeze({ left: 0.385, top: 0.32, width: 0.13 })
   })
 ]);
 

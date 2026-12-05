@@ -92,6 +92,8 @@ test('the picker offers both trucks and Spark is washable', async ({ page }) => 
   await expect(page.locator('[data-testid="vehicle-picker"]')).toBeVisible();
   await expect(page.locator('[data-vehicle="grumble"]')).toBeVisible();
   await expect(page.locator('[data-vehicle="spark"]')).toBeVisible();
+  await expect(page.locator('[data-vehicle="siren"]')).toBeVisible();
+  await expect(page.locator('[data-vehicle]')).toHaveCount(3);
 
   await page.locator('[data-vehicle="spark"]').click();
   await expect(root(page)).toHaveAttribute('data-vehicle', 'spark');

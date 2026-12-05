@@ -82,3 +82,25 @@ magick spark.webp -alpha extract /tmp/mw-spark-alpha.png
 magick -size 1200x800 xc:white /tmp/mw-spark-alpha.png -alpha off -compose CopyOpacity -composite \
   -strip spark-mask.png
 ```
+
+## Siren
+
+- Seed: 910
+- Source: 1216×832 PNG, 3:2, flat magenta field
+- Output: `siren.webp`, 1200×800 transparent canvas, 103 KB
+- Mask: `siren-mask.png`, 1200×800 white silhouette with alpha, 29 KB
+- Eye anchor: left 0.385, top 0.32, width 0.13
+- Prompt:
+
+> Original children's book character: a friendly monster POLICE CAR, unmistakably a classic American police sedan, four-door saloon car, long enclosed passenger cabin with two side windows, a closed rear trunk with a flat lid, absolutely no pickup bed, no truck bed, no cargo bed, no open rear. Three-quarter side view facing left, full body, four oversized chunky wheels with dark treads, black body with a cream-white roof and cream-white front and rear doors, the classic black-and-white police sedan, a big glowing red-and-blue police light bar on the roof, chrome front bumper and tall chrome grille, big round headlights, a chrome spotlight beside the windshield, a star-shaped police badge on the front door with no lettering, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no logos, no people, centered with generous margin, cute not scary.
+
+The first police batch came back as police pickups, which read as trucks rather than cruisers and duplicated Grumble's silhouette. The explicit four-door sedan and closed-trunk wording produced this version; it was the approved pick because the black-and-white livery, roof light bar and star badge read at card size.
+
+```bash
+# Key the flat magenta (tolerance 90), drop the tinted cast shadow in the lower
+# band, erode 2px of fringe, trim, fit to 1160×630, then bottom-align with a
+# 20px margin so the wheels meet the scene's painted shadow.
+magick siren.webp -alpha extract /tmp/mw-siren-alpha.png
+magick -size 1200x800 xc:white /tmp/mw-siren-alpha.png -alpha off -compose CopyOpacity -composite \
+  -strip siren-mask.png
+```

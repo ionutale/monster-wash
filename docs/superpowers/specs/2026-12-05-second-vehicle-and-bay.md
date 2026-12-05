@@ -18,8 +18,8 @@ the victory screen.
 - **One shared bay.** The wash bay is now a Halloween fire station. Spark has a
   home; Grumble still fits the world. A per-vehicle background would double the
   art and split the scene code for little gain.
-- **Picker at launch.** Two large cards, one per vehicle. No persistence: a
-  reload returns to the picker, which is also the "more vehicles" surface.
+- **Picker at launch.** One large card per vehicle. No persistence: a reload
+  returns to the picker, which is also the "more vehicles" surface.
 - **Next truck on victory.** A second action beside the replay button returns
   to the picker and starts a fresh wash for the newly chosen vehicle.
 - **No difficulty, timing or copy changes per vehicle.** Only art, mask, eye
@@ -31,7 +31,7 @@ the victory screen.
 
 | Field | Meaning |
 |---|---|
-| `id` | Stable key used by tests and the picker (`grumble`, `spark`) |
+| `id` | Stable key used by tests and the picker (`grumble`, `spark`, `siren`) |
 | `name` | Display name on the card (`Grumble`, `Spark`) |
 | `label` | Accessible name for the wash surface |
 | `art` | Painted transparent WebP, 1200×800 |
@@ -75,9 +75,16 @@ and anchors are in `static/art/monster-wash/PROVENANCE.md`.
   truck returns to the picker and starts a fresh wash; Grumble's full loop and
   the offline PWA shell still pass.
 
+## Third vehicle — Siren
+
+Siren, a monster police car, joined on the same contract. It is a four-door
+black-and-white sedan with a red-and-blue roof bar, chrome grille and a star
+badge, so the police read survives at card size. Its art is bottom-aligned in
+the 1200×800 canvas to meet the scene's painted shadow. No code changed beyond
+the registry entry; the picker renders a third card automatically.
+
 ## Out of scope
 
 - Vehicle selection persistence or profiles.
 - A larger garage, unlocks, or vehicle-specific steps.
 - Per-vehicle backgrounds or palettes.
-- More than two vehicles.
