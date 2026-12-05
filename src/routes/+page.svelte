@@ -18,10 +18,18 @@
   import ToolDock from '#lib/monster-wash/ToolDock.svelte';
   import WashScene from '#lib/monster-wash/WashScene.svelte';
   import VehiclePicker from '#lib/monster-wash/VehiclePicker.svelte';
+  import DriveScene from '#lib/drive/DriveScene.svelte';
+  import { MAIN_COURSE, TEST_COURSE } from '#lib/drive/course.js';
 
   const seed = seedFromUrl(page.url) ?? makeSeed();
+  let mode = $state('wash');
+  let driveRun = $state(0);
+  let driveFinished = $state(false);
   let vehicleId = $state(null);
   const vehicle = $derived(vehicleById(vehicleId));
+  const driveCourse = $derived(
+    page.url.searchParams.get('drive') === 'test' ? TEST_COURSE : MAIN_COURSE
+  );
   let wash = $state(createWash(seed));
   let effectNonce = $state(0);
   let finishNonce = $state(0);
@@ -137,6 +145,8 @@
     finishedId = null;
     showHint = false;
     victoryPlayed = false;
+    driveFinished = false;
+    driveRun += 1;
     effectNonce += 1;
     resetNonce += 1;
     vehicleId = id;
@@ -148,6 +158,30 @@
     finishedId = null;
     showHint = false;
     vehicleId = null;
+  }
+
+  function setMode(next) {
+    mode = next;
+    driveFinished = false;
+  }
+
+  function backToGarage() {
+    driveFinished = false;
+    vehicleId = null;
+  }
+
+  function driveAgain() {
+    driveFinished = false;
+    driveRun += 1;
+  }
+
+  function washThisTruck() {
+    mode = 'wash';
+    driveFinished = false;
+    wash = resetWash(wash, makeSeed());
+    finishedId = null;
+    effectNonce += 1;
+    resetNonce += 1;
   }
 
   function pausePlay() {
@@ -230,6 +264,44 @@
 <div class="game-root">
   <div class="top-bar"><SoundButton /></div>
   {#if vehicle}
+    {#if mode === 'drive'}
+      <div class="drive-shell" data-vehicle={vehicle.id} data-phase="drive">
+        {#key driveRun}
+          <DriveScene
+            {vehicle}
+            course={driveCourse}
+            {reduced}
+            onFinish={() => (driveFinished = true)}
+            onExit={backToGarage}
+          />
+        {/key}
+        {#if driveFinished}
+          <div class="victory-bar">
+            <p class="victory-line">{$_('mwDriveDone')}</p>
+            <div class="victory-actions">
+              <button
+                type="button"
+                class="again"
+                data-action="drive-again"
+                aria-label={$_('mwDriveAgain')}
+                onclick={driveAgain}
+              >
+                <span class="again-icon" aria-hidden="true">↻</span>
+              </button>
+              <button
+                type="button"
+                class="next"
+                data-action="wash-this-truck"
+                onclick={washThisTruck}
+              >
+                <span>{$_('mwWashThisTruck')}</span>
+                <span class="next-icon" aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        {/if}
+      </div>
+    {:else}
     <div
       class="monster-wash"
       data-vehicle={vehicle.id}
@@ -285,8 +357,9 @@
 
       <p class="sr-only" data-testid="live" aria-live="polite">{liveText}</p>
     </div>
+    {/if}
   {:else}
-    <VehiclePicker onPick={pickVehicle} />
+    <VehiclePicker mode={mode} onMode={setMode} onPick={pickVehicle} />
   {/if}
 </div>
 
@@ -307,6 +380,13 @@
     justify-content: flex-end;
   }
   .monster-wash {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .drive-shell {
     position: relative;
     display: flex;
     flex: 1;

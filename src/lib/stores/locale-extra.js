@@ -80,7 +80,16 @@ export const extraTranslations = {
     mwAgain: 'Wash again',
     mwAllClean: 'All clean!',
     mwPickTitle: "Who's getting a wash?",
-    mwNextTruck: 'Next truck'
+    mwNextTruck: 'Next truck',
+    mwWashTab: 'Wash',
+    mwDriveTab: 'Drive',
+    mwDrivePickTitle: "Who's going for a drive?",
+    mwGo: 'Go',
+    mwBrake: 'Brake',
+    mwGarage: 'Back to the garage',
+    mwDriveAgain: 'Drive again',
+    mwWashThisTruck: 'Wash this truck',
+    mwDriveDone: 'You made it!'
   },
   it: {
     goodTry: 'Bel tentativo',
@@ -161,7 +170,16 @@ export const extraTranslations = {
     mwAgain: 'Lava ancora',
     mwAllClean: 'Tutto pulito!',
     mwPickTitle: 'Chi si lava?',
-    mwNextTruck: 'Altro camion'
+    mwNextTruck: 'Altro camion',
+    mwWashTab: 'Lavaggio',
+    mwDriveTab: 'Guida',
+    mwDrivePickTitle: 'Chi va a fare un giro?',
+    mwGo: 'Vai',
+    mwBrake: 'Frena',
+    mwGarage: 'Torna al garage',
+    mwDriveAgain: 'Guida ancora',
+    mwWashThisTruck: 'Lava questo camion',
+    mwDriveDone: 'Arrivato!'
   },
   ro: {
     goodTry: 'Bună încercare',
@@ -242,7 +260,16 @@ export const extraTranslations = {
     mwAgain: 'Spală din nou',
     mwAllClean: 'Totul curat!',
     mwPickTitle: 'Cine face baie?',
-    mwNextTruck: 'Alt camion'
+    mwNextTruck: 'Alt camion',
+    mwWashTab: 'Spălare',
+    mwDriveTab: 'Condus',
+    mwDrivePickTitle: 'Cine merge la plimbare?',
+    mwGo: 'Start',
+    mwBrake: 'Frână',
+    mwGarage: 'Înapoi în garaj',
+    mwDriveAgain: 'Condu din nou',
+    mwWashThisTruck: 'Spală acest camion',
+    mwDriveDone: 'Ai ajuns!'
   },
   de: {
     goodTry: 'Gut versucht',
@@ -323,7 +350,16 @@ export const extraTranslations = {
     mwAgain: 'Nochmal waschen',
     mwAllClean: 'Alles sauber!',
     mwPickTitle: 'Wer wird gewaschen?',
-    mwNextTruck: 'Nächstes Fahrzeug'
+    mwNextTruck: 'Nächstes Fahrzeug',
+    mwWashTab: 'Waschen',
+    mwDriveTab: 'Fahren',
+    mwDrivePickTitle: 'Wer fährt los?',
+    mwGo: 'Los',
+    mwBrake: 'Bremse',
+    mwGarage: 'Zurück zur Garage',
+    mwDriveAgain: 'Nochmal fahren',
+    mwWashThisTruck: 'Dieses Fahrzeug waschen',
+    mwDriveDone: 'Geschafft!'
   },
   fr: {
     goodTry: 'Bien essayé',
@@ -404,7 +440,16 @@ export const extraTranslations = {
     mwAgain: 'Laver encore',
     mwAllClean: 'Tout propre !',
     mwPickTitle: 'Qui se fait laver ?',
-    mwNextTruck: 'Autre camion'
+    mwNextTruck: 'Autre camion',
+    mwWashTab: 'Lavage',
+    mwDriveTab: 'Conduire',
+    mwDrivePickTitle: 'Qui part en balade ?',
+    mwGo: 'Go',
+    mwBrake: 'Frein',
+    mwGarage: 'Retour au garage',
+    mwDriveAgain: 'Conduire encore',
+    mwWashThisTruck: 'Laver ce camion',
+    mwDriveDone: 'Arrivé !'
   },
   zh: {
     goodTry: '做得不错',
@@ -485,6 +530,15 @@ export const extraTranslations = {
     mwAgain: '再洗一次',
     mwAllClean: '全干净了！',
     mwPickTitle: '谁来洗澡？',
-    mwNextTruck: '下一辆车'
+    mwNextTruck: '下一辆车',
+    mwWashTab: '洗车',
+    mwDriveTab: '驾驶',
+    mwDrivePickTitle: '谁想开车去兜风？',
+    mwGo: '出发',
+    mwBrake: '刹车',
+    mwGarage: '返回车库',
+    mwDriveAgain: '再开一次',
+    mwWashThisTruck: '洗这辆车',
+    mwDriveDone: '到达啦！'
   }
 };

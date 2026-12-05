@@ -2,7 +2,7 @@
   import { _ } from '#lib/stores/locale.js';
   import { VEHICLES } from './config.js';
 
-  let { onPick } = $props();
+  let { mode = 'wash', onMode = () => {}, onPick } = $props();
 </script>
 
 <section class="picker" data-testid="vehicle-picker" aria-labelledby="picker-title">
@@ -15,7 +15,24 @@
   />
   <div class="veil" aria-hidden="true"></div>
 
-  <h1 id="picker-title" class="title">{$_('mwPickTitle')}</h1>
+  <div class="modes" role="group">
+    <button
+      type="button"
+      data-mode="wash"
+      aria-pressed={mode === 'wash'}
+      onclick={() => onMode('wash')}
+    >{$_('mwWashTab')}</button>
+    <button
+      type="button"
+      data-mode="drive"
+      aria-pressed={mode === 'drive'}
+      onclick={() => onMode('drive')}
+    >{$_('mwDriveTab')}</button>
+  </div>
+
+  <h1 id="picker-title" class="title">
+    {mode === 'drive' ? $_('mwDrivePickTitle') : $_('mwPickTitle')}
+  </h1>
 
   <div class="cards">
     {#each VEHICLES as vehicle (vehicle.id)}
@@ -64,6 +81,33 @@
       radial-gradient(ellipse at 50% 46%, rgba(9, 12, 32, 0.12) 20%, rgba(5, 7, 20, 0.72) 100%),
       linear-gradient(180deg, rgba(6, 9, 26, 0.35), rgba(14, 8, 24, 0.55));
   }
+  .modes {
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    border: 3px solid #c98f3e;
+    border-radius: 22px;
+    background: rgba(24, 13, 9, 0.86);
+    box-shadow: 0 5px 0 #210f06;
+  }
+  .modes button {
+    min-width: 108px;
+    padding: 8px 18px;
+    border-radius: 16px;
+    color: #d8b98a;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .modes button[aria-pressed="true"] {
+    color: #3a1e08;
+    background: linear-gradient(160deg, #ffe082, #f2a93b);
+    box-shadow: 0 3px 0 #7a4a2e;
+  }
+  .modes button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
   .title {
     margin: 0;
     padding: 10px 24px 12px;
@@ -82,7 +126,7 @@
     display: grid;
     gap: 10px;
     width: min(92%, 420px);
-    max-height: calc(100vh - 180px);
+    max-height: calc(100vh - 250px);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 4px 4px 8px;
@@ -137,11 +181,12 @@
     .title { font-size: 24px; padding: 8px 18px 9px; }
     .cards {
       gap: 10px;
-      max-height: calc(100vh - 160px);
+      max-height: calc(100vh - 210px);
       overflow-y: auto;
       overscroll-behavior: contain;
       padding: 4px 4px 8px;
     }
+    .modes button { min-width: 92px; padding: 7px 14px; font-size: 16px; }
     .card { min-height: 90px; }
     .art img { max-height: 78px; }
   }
