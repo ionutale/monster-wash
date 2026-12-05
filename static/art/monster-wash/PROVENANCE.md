@@ -188,3 +188,24 @@ magick patch.webp -alpha extract /tmp/mw-patch-alpha.png
 magick -size 1200x800 xc:white /tmp/mw-patch-alpha.png -alpha off -compose CopyOpacity -composite \
   -strip patch-mask.png
 ```
+
+## Sarge
+
+- Seed: 1401
+- Source: 1216×832 PNG, 3:2, flat magenta field
+- Output: `sarge.webp`, 1200×800 transparent canvas, 131 KB
+- Mask: `sarge-mask.png`, 1200×800 white silhouette with alpha, 36 KB
+- Eye anchor: left 0.27, top 0.21, width 0.14
+- Prompt:
+
+> Original children's book character: a friendly monster ARMY TRUCK, unmistakably a military cargo truck, three-quarter side view facing left, full body, angular cab with a flat windshield, a long cargo bed covered by a canvas tarp with rounded ribs and straps, a white five-point star insignia on the door with no lettering, a spare tire mounted on the side, jerry cans, a sturdy front bumper with tow hooks, six oversized chunky wheels with knobby treads, olive-drab green body with a cream canvas tarp and black fenders, a big empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+Chosen over a desert-sand truck and a chibi version: the cream tarp against
+olive paint, the white star, spare tire and six wheels read as an army truck
+immediately. Bottom-aligned to meet the scene shadow.
+
+```bash
+magick sarge.webp -alpha extract /tmp/mw-sarge-alpha.png
+magick -size 1200x800 xc:white /tmp/mw-sarge-alpha.png -alpha off -compose CopyOpacity -composite \
+  -strip sarge-mask.png
+```

@@ -94,6 +94,14 @@ export const VEHICLES = Object.freeze([
     art: '/art/monster-wash/patch.webp',
     mask: '/art/monster-wash/patch-mask.png',
     eye: Object.freeze({ left: 0.31, top: 0.26, width: 0.14 })
+  }),
+  Object.freeze({
+    id: 'sarge',
+    name: 'Sarge',
+    label: 'Sarge the monster army truck',
+    art: '/art/monster-wash/sarge.webp',
+    mask: '/art/monster-wash/sarge-mask.png',
+    eye: Object.freeze({ left: 0.27, top: 0.21, width: 0.14 })
   })
 ]);
 

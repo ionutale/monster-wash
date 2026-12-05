@@ -82,6 +82,10 @@
     display: grid;
     gap: 10px;
     width: min(92%, 420px);
+    max-height: calc(100vh - 180px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 4px 8px;
   }
   .card {
     display: grid;
