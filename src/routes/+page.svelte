@@ -8,7 +8,7 @@
   import { seedFromUrl, makeSeed } from '#lib/game/seed.js';
   import {
     STEPS, HINT_MS, HINT_REDUCED_MS, RUB_HINT_MS, RUB_HINT_REDUCED_MS,
-    idleTimeout, rubDistance
+    idleTimeout, rubDistance, vehicleById
   } from '#lib/monster-wash/config.js';
   import {
     createWash, activeStep, tapTool, addWork, finishStep, resetWash, statusKey,
@@ -17,8 +17,11 @@
   import { createWashSound } from '#lib/monster-wash/sound.js';
   import ToolDock from '#lib/monster-wash/ToolDock.svelte';
   import WashScene from '#lib/monster-wash/WashScene.svelte';
+  import VehiclePicker from '#lib/monster-wash/VehiclePicker.svelte';
 
   const seed = seedFromUrl(page.url) ?? makeSeed();
+  let vehicleId = $state(null);
+  const vehicle = $derived(vehicleById(vehicleId));
   let wash = $state(createWash(seed));
   let effectNonce = $state(0);
   let finishNonce = $state(0);
@@ -39,6 +42,7 @@
 
   let idleTimer = null;
   let victoryPlayed = false;
+  let firstPick = true;
 
   function clearIdle() {
     if (idleTimer) clearTimeout(idleTimer);
@@ -123,6 +127,29 @@
     touch();
   }
 
+  function pickVehicle(id) {
+    if (!vehicleById(id)) return;
+    sound.unlock();
+    sound.tap();
+    clearIdle();
+    wash = resetWash(wash, firstPick ? seed : makeSeed());
+    firstPick = false;
+    finishedId = null;
+    showHint = false;
+    victoryPlayed = false;
+    effectNonce += 1;
+    resetNonce += 1;
+    vehicleId = id;
+    touch();
+  }
+
+  function chooseAnother() {
+    clearIdle();
+    finishedId = null;
+    showHint = false;
+    vehicleId = null;
+  }
+
   function pausePlay() {
     paused = true;
     clearIdle();
@@ -202,48 +229,65 @@
 
 <div class="game-root">
   <div class="top-bar"><SoundButton /></div>
-  <div
-    class="monster-wash"
-    data-phase={wash.phase}
-    data-step={current?.id ?? 'done'}
-    data-dirt={wash.dirt.toFixed(2)}
-    data-work={wash.work.toFixed(2)}
-    data-washes={wash.washes}
-  >
-    <WashScene
-      {wash}
-      {reduced}
-      {effectNonce}
-      {finishNonce}
-      {finishedId}
-      {resetNonce}
-      {restoreNonce}
-      {showHint}
-      onRubStart={onRubStart}
-      onRub={onRub}
-      onRubEnd={onRubEnd}
-    />
+  {#if vehicle}
+    <div
+      class="monster-wash"
+      data-vehicle={vehicle.id}
+      data-phase={wash.phase}
+      data-step={current?.id ?? 'done'}
+      data-dirt={wash.dirt.toFixed(2)}
+      data-work={wash.work.toFixed(2)}
+      data-washes={wash.washes}
+    >
+      <WashScene
+        {vehicle}
+        {wash}
+        {reduced}
+        {effectNonce}
+        {finishNonce}
+        {finishedId}
+        {resetNonce}
+        {restoreNonce}
+        {showHint}
+        onRubStart={onRubStart}
+        onRub={onRub}
+        onRubEnd={onRubEnd}
+      />
 
-    {#if wash.phase === 'victory'}
-      <div class="victory-bar">
-        {#if !reduced}<Confetti />{/if}
-        <p class="victory-line">{$_('mwAllClean')}</p>
-        <button
-          type="button"
-          class="again"
-          data-action="again"
-          aria-label={$_('mwAgain')}
-          onclick={playAgain}
-        >
-          <span class="again-icon" aria-hidden="true">↻</span>
-        </button>
-      </div>
-    {:else}
-      <ToolDock {wash} showHint={showHint && wash.phase === 'idle'} onTap={tap} />
-    {/if}
+      {#if wash.phase === 'victory'}
+        <div class="victory-bar">
+          {#if !reduced}<Confetti />{/if}
+          <p class="victory-line">{$_('mwAllClean')}</p>
+          <div class="victory-actions">
+            <button
+              type="button"
+              class="again"
+              data-action="again"
+              aria-label={$_('mwAgain')}
+              onclick={playAgain}
+            >
+              <span class="again-icon" aria-hidden="true">↻</span>
+            </button>
+            <button
+              type="button"
+              class="next"
+              data-action="next"
+              onclick={chooseAnother}
+            >
+              <span>{$_('mwNextTruck')}</span>
+              <span class="next-icon" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      {:else}
+        <ToolDock {wash} showHint={showHint && wash.phase === 'idle'} onTap={tap} />
+      {/if}
 
-    <p class="sr-only" data-testid="live" aria-live="polite">{liveText}</p>
-  </div>
+      <p class="sr-only" data-testid="live" aria-live="polite">{liveText}</p>
+    </div>
+  {:else}
+    <VehiclePicker onPick={pickVehicle} />
+  {/if}
 </div>
 
 <style>
@@ -289,12 +333,54 @@
   .again {
     display: grid;
     place-items: center;
-    width: 76px;
-    height: 76px;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
     background: linear-gradient(160deg, #ffe082, #f2a93b);
     color: #3a1e08;
     box-shadow: 0 4px 0 #7a4a2e, 0 8px 18px rgba(0, 0, 0, 0.4);
+  }
+  .victory-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  .next {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding: 0 22px;
+    border: 3px solid #ffe082;
+    border-radius: 32px;
+    background: linear-gradient(160deg, #3a2a58, #22163a);
+    color: #ffe9b0;
+    font-size: 20px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 5px 0 #120a20, 0 8px 18px rgba(0, 0, 0, 0.4);
+  }
+  .next-icon {
+    font-size: 26px;
+    line-height: 1;
+  }
+  .next:active { transform: translateY(2px); }
+  .next:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  @media (max-width: 360px) {
+    .again { width: 64px; height: 64px; }
+    .again-icon { font-size: 40px; }
+    .next {
+      min-height: 56px;
+      padding: 0 14px;
+      font-size: 16px;
+      gap: 6px;
+    }
+    .next-icon { font-size: 20px; }
   }
   .again-icon {
     display: block;

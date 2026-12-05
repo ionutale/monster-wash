@@ -57,6 +57,7 @@ async function alphaMean(page, selector) {
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?seed=7');
+  await page.locator('[data-vehicle="grumble"]').click();
   await expect(root(page)).toHaveAttribute('data-phase', 'idle');
 });
 
@@ -84,6 +85,38 @@ test('plays the five-step wash and replays', async ({ page }) => {
   await expect(root(page)).toHaveAttribute('data-phase', 'idle');
   await expect(root(page)).toHaveAttribute('data-step', 'suds');
   await expect(root(page)).toHaveAttribute('data-washes', '1');
+});
+
+test('the picker offers both trucks and Spark is washable', async ({ page }) => {
+  await page.goto('/?seed=7');
+  await expect(page.locator('[data-testid="vehicle-picker"]')).toBeVisible();
+  await expect(page.locator('[data-vehicle="grumble"]')).toBeVisible();
+  await expect(page.locator('[data-vehicle="spark"]')).toBeVisible();
+
+  await page.locator('[data-vehicle="spark"]').click();
+  await expect(root(page)).toHaveAttribute('data-vehicle', 'spark');
+  await expect(page.locator('[data-truck]')).toHaveAttribute('src', /spark\.webp/);
+
+  await startStep(page, 'suds');
+  await rubTruck(page);
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
+});
+
+test('next truck returns to the picker and starts fresh', async ({ page }) => {
+  await finishStep(page, 'suds');
+  await finishStep(page, 'scrub');
+  await finishStep(page, 'rinse');
+  await finishStep(page, 'dry');
+  await finishStep(page, 'shine');
+  await expect(root(page)).toHaveAttribute('data-phase', 'victory', { timeout: 3000 });
+
+  await page.locator('[data-action="next"]').click();
+  await expect(page.locator('[data-testid="vehicle-picker"]')).toBeVisible();
+  await page.locator('[data-vehicle="spark"]').click();
+
+  await expect(root(page)).toHaveAttribute('data-vehicle', 'spark');
+  await expect(root(page)).toHaveAttribute('data-phase', 'idle');
+  await expect(root(page)).toHaveAttribute('data-step', 'suds');
 });
 
 test('a tap alone does not advance', async ({ page }) => {
@@ -206,6 +239,7 @@ test('a resize mid-step preserves the surface and stays completable', async ({ p
 test('keeps 64px tools at 320px and wraps the dock', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/?seed=7');
+  await page.locator('[data-vehicle="grumble"]').click();
   await expect(root(page)).toHaveAttribute('data-phase', 'idle');
   await expect(page.locator('[data-tool="suds"]')).toBeVisible();
   const boxes = await page.locator('[data-tool]').evaluateAll((els) =>
@@ -238,6 +272,7 @@ test('loads the painted stage', async ({ page }) => {
 test('still plays when the truck art fails to load', async ({ page }) => {
   await page.route('**/art/monster-wash/truck.webp', (route) => route.abort());
   await page.reload();
+  await page.locator('[data-vehicle="grumble"]').click();
   await expect(root(page)).toHaveAttribute('data-phase', 'idle');
   await finishStep(page, 'suds');
   await expect(root(page)).toHaveAttribute('data-step', 'scrub');

@@ -1,4 +1,4 @@
-// Grumble's wash-bay palette. Soft, wet and positive: no negative sting, no
+// The monster wash-bay palette. Soft, wet and positive: no negative sting, no
 // music loop. Built on the shared mute-aware player so the effects slider
 // applies immediately.
 

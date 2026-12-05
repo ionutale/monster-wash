@@ -76,9 +76,11 @@ export const extraTranslations = {
     mwRinse: 'Rinse',
     mwDry: 'Dry',
     mwShine: 'Shine',
-    mwRub: 'Rub the tool on Grumble',
+    mwRub: 'Rub the tool on the truck',
     mwAgain: 'Wash again',
-    mwAllClean: 'All clean!'
+    mwAllClean: 'All clean!',
+    mwPickTitle: "Who's getting a wash?",
+    mwNextTruck: 'Next truck'
   },
   it: {
     goodTry: 'Bel tentativo',
@@ -155,9 +157,11 @@ export const extraTranslations = {
     mwRinse: 'Risciacqua',
     mwDry: 'Asciuga',
     mwShine: 'Lucida',
-    mwRub: "Strofina l'attrezzo su Grumble",
+    mwRub: "Strofina l'attrezzo sul camion",
     mwAgain: 'Lava ancora',
-    mwAllClean: 'Tutto pulito!'
+    mwAllClean: 'Tutto pulito!',
+    mwPickTitle: 'Chi si lava?',
+    mwNextTruck: 'Altro camion'
   },
   ro: {
     goodTry: 'Bună încercare',
@@ -234,9 +238,11 @@ export const extraTranslations = {
     mwRinse: 'Clătește',
     mwDry: 'Uscare',
     mwShine: 'Lustruiește',
-    mwRub: 'Freacă unealta pe Grumble',
+    mwRub: 'Freacă unealta pe camion',
     mwAgain: 'Spală din nou',
-    mwAllClean: 'Totul curat!'
+    mwAllClean: 'Totul curat!',
+    mwPickTitle: 'Cine face baie?',
+    mwNextTruck: 'Alt camion'
   },
   de: {
     goodTry: 'Gut versucht',
@@ -313,9 +319,11 @@ export const extraTranslations = {
     mwRinse: 'Abspülen',
     mwDry: 'Trocknen',
     mwShine: 'Polieren',
-    mwRub: 'Reibe das Werkzeug über Grumble',
+    mwRub: 'Reibe das Werkzeug über das Fahrzeug',
     mwAgain: 'Nochmal waschen',
-    mwAllClean: 'Alles sauber!'
+    mwAllClean: 'Alles sauber!',
+    mwPickTitle: 'Wer wird gewaschen?',
+    mwNextTruck: 'Nächstes Fahrzeug'
   },
   fr: {
     goodTry: 'Bien essayé',
@@ -392,9 +400,11 @@ export const extraTranslations = {
     mwRinse: 'Rincer',
     mwDry: 'Sécher',
     mwShine: 'Polir',
-    mwRub: "Frotte l'outil sur Grumble",
+    mwRub: "Frotte l'outil sur le camion",
     mwAgain: 'Laver encore',
-    mwAllClean: 'Tout propre !'
+    mwAllClean: 'Tout propre !',
+    mwPickTitle: 'Qui se fait laver ?',
+    mwNextTruck: 'Autre camion'
   },
   zh: {
     goodTry: '做得不错',
@@ -471,8 +481,10 @@ export const extraTranslations = {
     mwRinse: '冲洗',
     mwDry: '吹干',
     mwShine: '擦亮',
-    mwRub: '用工具在格朗布尔身上擦一擦',
+    mwRub: '用工具在车上擦一擦',
     mwAgain: '再洗一次',
-    mwAllClean: '全干净了！'
+    mwAllClean: '全干净了！',
+    mwPickTitle: '谁来洗澡？',
+    mwNextTruck: '下一辆车'
   }
 };

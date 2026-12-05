@@ -15,6 +15,9 @@ test.describe('PWA offline shell', () => {
     try {
       const response = await page.goto('/', { waitUntil: 'domcontentloaded' });
       expect(response?.fromServiceWorker()).toBe(true);
+      await expect(page.locator('[data-testid="vehicle-picker"]')).toBeVisible({ timeout: 20000 });
+      await expect(page.locator('img[data-picker-bg]')).toHaveJSProperty('complete', true);
+      await page.locator('[data-vehicle="grumble"]').click();
       await expect(page.locator('[data-phase="idle"]')).toBeVisible({ timeout: 20000 });
       await expect(page.locator('img[data-bg]')).toHaveJSProperty('complete', true);
     } finally {

@@ -28,7 +28,7 @@ export default defineConfig({
         manifest: {
           name: 'Monster Wash',
           short_name: 'MonsterWash',
-          description: 'Wash Grumble the monster truck',
+          description: 'Wash Grumble and Spark at the monster car wash',
           theme_color: '#0B1230',
           background_color: '#0B1230',
           display: 'standalone',

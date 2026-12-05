@@ -43,9 +43,31 @@ export function idleTimeout(step, reduced = false) {
   return reduced ? step.reducedIdleMs : step.idleMs;
 }
 
-// The eye sits in Grumble's empty windshield. Percentages of the 3:2 truck
-// stack; tuned against the approved cutout.
-export const EYE_ANCHOR = Object.freeze({ left: 0.385, top: 0.17, width: 0.145 });
+// Each washable vehicle brings its own painted cutout, silhouette mask, name
+// and eye anchor. Anchors are percentages of the 3:2 truck stack and are tuned
+// against the approved cutout, so a new vehicle only needs art plus one entry.
+export const VEHICLES = Object.freeze([
+  Object.freeze({
+    id: 'grumble',
+    name: 'Grumble',
+    label: 'Grumble the monster truck',
+    art: '/art/monster-wash/truck.webp',
+    mask: '/art/monster-wash/truck-mask.png',
+    eye: Object.freeze({ left: 0.385, top: 0.17, width: 0.145 })
+  }),
+  Object.freeze({
+    id: 'spark',
+    name: 'Spark',
+    label: 'Spark the monster fire engine',
+    art: '/art/monster-wash/spark.webp',
+    mask: '/art/monster-wash/spark-mask.png',
+    eye: Object.freeze({ left: 0.335, top: 0.17, width: 0.14 })
+  })
+]);
+
+export function vehicleById(id) {
+  return VEHICLES.find((vehicle) => vehicle.id === id) ?? null;
+}
 
 const STANDARD_BUDGET = Object.freeze({ foam: 60, water: 80, sparkle: 50, mud: 24 });
 const YOUNG_SCALE = 0.6;

@@ -1,6 +1,6 @@
 # Monster Wash
 
-A no-fail car wash game for ages 2–5. Grumble, a rusty one-eyed monster truck, sits in a spooky-but-friendly farm wash bay. Pick up five big tools — **Suds → Scrub → Rinse → Dry → Shine** — and rub each one across the truck to watch him go from filthy to gleaming.
+A no-fail car wash game for ages 2–5. **Grumble**, a rusty one-eyed monster truck, and **Spark**, a scarlet monster fire engine, wait in a spooky-but-friendly Halloween fire-station wash bay. Pick a truck, then pick up five big tools — **Suds → Scrub → Rinse → Dry → Shine** — and rub each one across the vehicle to watch it go from filthy to gleaming.
 
 **Play:** https://monster-wash.vercel.app
 
@@ -17,7 +17,8 @@ Open the local URL. The game is also an installable PWA and works offline after 
 
 ## What makes it work
 
-- **No fail state.** One active tool, a ghost hand after a few idle seconds, an idle fallback that finishes a step after 8 seconds, and a single circular replay button.
+- **No fail state.** One active tool, a ghost hand after a few idle seconds, an idle fallback that finishes a step after 8 seconds, and victory buttons to replay or pick the other truck.
+- **A small garage.** Two vehicles on the launch picker, each with its own painted cutout, silhouette mask, eye anchor and name. Victory offers **next truck** as well as **wash again**.
 - **Every step is hands-on.** Soap, brush, hose, dryer and cloth follow the finger and change the truck under it: foam blooms, mud lifts, water flies, droplets vanish, sparkles follow the cloth.
 - **A real reveal.** Foam, water, dryer droplets, sparkles, a happy eye, confetti, and a short victory lap (skipped under reduced motion).
 - **Toddler sizing.** 64px targets, five columns on a phone, three plus two at 320px, and a portrait-first composition.
@@ -33,7 +34,7 @@ Open the local URL. The game is also an installable PWA and works offline after 
 
 ## Art
 
-All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The background, truck cutout, silhouette mask and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). The truck is a four-wheel pickup with a dark empty windshield; the eye is a separate SVG overlay.
+All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The background, both vehicle cutouts, silhouette masks, eye anchors and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup; Spark is a classic pumper with a chrome ladder and beacons. Both windshields are empty; the eye is a separate SVG overlay.
 
 ## Tests
 
@@ -56,12 +57,13 @@ vercel deploy --prod
 
 | Path | Responsibility |
 |---|---|
-| `src/lib/monster-wash/config.js` | Steps, rub distance, idle fallback, particle budgets, eye anchor |
+| `src/lib/monster-wash/config.js` | Steps, timing, particle budgets, vehicle registry and eye anchors |
 | `src/lib/monster-wash/washMachine.js` | Pure five-step state machine and work meter |
 | `src/lib/monster-wash/WashScene.svelte` | Painted stage, dirt/foam/detail canvases, rub engine, tool prop, eye |
+| `src/lib/monster-wash/VehiclePicker.svelte` | Launch picker with one card per vehicle |
 | `src/lib/monster-wash/mask.js` | Truck-silhouette alpha grid |
 | `src/lib/monster-wash/ToolProp.svelte` | Sponge, brush, hose, dryer and cloth props |
 | `src/lib/monster-wash/particles.js` | Canvas particle field |
 | `src/lib/monster-wash/sound.js` | Synth wash and rub cues |
-| `src/routes/+page.svelte` | Route, work, idle fallback, visibility, victory/replay |
+| `src/routes/+page.svelte` | Route, vehicle choice, work, idle fallback, visibility, victory/replay |
 | `tests/` | Unit, behavioral and Playwright coverage |

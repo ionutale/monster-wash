@@ -10,8 +10,12 @@ const webp = (name) => {
 };
 
 describe('monster wash art pack', () => {
-  it('ships a background, truck and mask', () => {
-    for (const name of ['background.webp', 'truck.webp', 'truck-mask.png']) {
+  it('ships a background, two vehicles and their masks', () => {
+    for (const name of [
+      'background.webp',
+      'truck.webp', 'truck-mask.png',
+      'spark.webp', 'spark-mask.png'
+    ]) {
       expect(existsSync(join(art, name)), name).toBe(true);
     }
   });
@@ -19,8 +23,11 @@ describe('monster wash art pack', () => {
   it('keeps the painted art within budget', () => {
     webp('background.webp');
     webp('truck.webp');
+    webp('spark.webp');
     expect(statSync(join(art, 'background.webp')).size).toBeLessThanOrEqual(350 * 1024);
     expect(statSync(join(art, 'truck.webp')).size).toBeLessThanOrEqual(300 * 1024);
+    expect(statSync(join(art, 'spark.webp')).size).toBeLessThanOrEqual(300 * 1024);
     expect(statSync(join(art, 'truck-mask.png')).size).toBeLessThanOrEqual(60 * 1024);
+    expect(statSync(join(art, 'spark-mask.png')).size).toBeLessThanOrEqual(60 * 1024);
   });
 });

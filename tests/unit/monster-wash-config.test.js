@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
   STEPS, HINT_MS, RUB_HINT_MS, RUB_HINT_REDUCED_MS,
-  rubDistance, idleTimeout, particleBudget
+  rubDistance, idleTimeout, particleBudget,
+  VEHICLES, vehicleById
 } from '../../src/lib/monster-wash/config.js';
 
 describe('monster wash config', () => {
@@ -39,5 +40,30 @@ describe('monster wash config', () => {
   it('scales the particle budget for age 2', () => {
     expect(particleBudget(2)).toEqual({ foam: 36, water: 48, sparkle: 30, mud: 14 });
     expect(particleBudget(4)).toEqual({ foam: 60, water: 80, sparkle: 50, mud: 24 });
+  });
+
+  it('registers both vehicles with their own art, mask and eye anchor', () => {
+    expect(VEHICLES.map((v) => v.id)).toEqual(['grumble', 'spark']);
+    expect(VEHICLES.map((v) => v.name)).toEqual(['Grumble', 'Spark']);
+
+    for (const vehicle of VEHICLES) {
+      expect(vehicle.art).toMatch(/^\/art\/monster-wash\/.+\.webp$/);
+      expect(vehicle.mask).toMatch(/^\/art\/monster-wash\/.+\.png$/);
+      expect(vehicle.label).toContain(vehicle.name);
+      expect(vehicle.eye.left).toBeGreaterThan(0);
+      expect(vehicle.eye.top).toBeGreaterThan(0);
+      expect(vehicle.eye.width).toBeGreaterThan(0);
+      expect(vehicle.eye.left + vehicle.eye.width).toBeLessThan(1);
+    }
+
+    const arts = new Set(VEHICLES.map((v) => v.art));
+    const masks = new Set(VEHICLES.map((v) => v.mask));
+    expect(arts.size).toBe(VEHICLES.length);
+    expect(masks.size).toBe(VEHICLES.length);
+  });
+
+  it('looks a vehicle up by id and ignores unknown ids', () => {
+    expect(vehicleById('spark')?.name).toBe('Spark');
+    expect(vehicleById('nope')).toBeNull();
   });
 });

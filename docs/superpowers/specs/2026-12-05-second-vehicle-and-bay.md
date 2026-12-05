@@ -1,0 +1,83 @@
+# Second vehicle and the fire-station bay
+
+**Date:** 2026-12-05
+**Status:** Implemented
+**Route:** `/`
+
+## Goal
+
+Add a second washable vehicle without changing the five-step, no-fail loop. The
+child picks a vehicle at launch, washes it, and can move to the other one from
+the victory screen.
+
+## Decisions
+
+- **Keep Grumble, add Spark.** Grumble remains the four-wheel pickup. Spark is
+  a longer, boxier fire engine so the two silhouettes read differently at a
+  glance.
+- **One shared bay.** The wash bay is now a Halloween fire station. Spark has a
+  home; Grumble still fits the world. A per-vehicle background would double the
+  art and split the scene code for little gain.
+- **Picker at launch.** Two large cards, one per vehicle. No persistence: a
+  reload returns to the picker, which is also the "more vehicles" surface.
+- **Next truck on victory.** A second action beside the replay button returns
+  to the picker and starts a fresh wash for the newly chosen vehicle.
+- **No difficulty, timing or copy changes per vehicle.** Only art, mask, eye
+  anchor, name and accessible label differ.
+
+## Vehicle contract
+
+`src/lib/monster-wash/config.js` exports a frozen `VEHICLES` list. Each entry:
+
+| Field | Meaning |
+|---|---|
+| `id` | Stable key used by tests and the picker (`grumble`, `spark`) |
+| `name` | Display name on the card (`Grumble`, `Spark`) |
+| `label` | Accessible name for the wash surface |
+| `art` | Painted transparent WebP, 1200×800 |
+| `mask` | White silhouette with alpha, 1200×800 |
+| `eye` | `{ left, top, width }` as fractions of the 3:2 truck stack |
+
+`vehicleById(id)` returns an entry or `null`. `WashScene` takes a `vehicle`
+prop and uses it for the mask URL, cutout, aria label and eye placement.
+
+## Flow
+
+1. Launch → picker (background, title, two cards).
+2. Tap a card → wash starts at Suds with that vehicle.
+3. Victory → **replay** (same vehicle) or **next truck** (picker).
+4. Next pick resets the wash, seed and scene, then mounts the new vehicle.
+
+The wash state machine is unchanged. Switching vehicles remounts the scene, so
+canvas work cannot leak between vehicles.
+
+## Accessibility and copy
+
+- Cards are real buttons with `aria-label` naming the vehicle; the decorative
+  cutout is `alt=""`.
+- The picker title is an `h1`; the section is labelled by it.
+- The rub hint is now vehicle-neutral in all six locales ("Rub the tool on the
+  truck" and equivalents).
+- New copy: `mwPickTitle`, `mwNextTruck` in English, Italian, Romanian, German,
+  French and Chinese.
+
+## Art
+
+Both vehicles use the same pipeline: magenta-keyed FLUX.2-klein cutout, 2px
+alpha erode, fit to 1200×800, mask from alpha, separate SVG eye. Prompts, seeds
+and anchors are in `static/art/monster-wash/PROVENANCE.md`.
+
+## Verification
+
+- Unit/behavioral: registry shape, unique assets, anchors in range, picker copy
+  in six locales, art budgets.
+- Browser: picker shows both vehicles; Spark starts and completes a step; next
+  truck returns to the picker and starts a fresh wash; Grumble's full loop and
+  the offline PWA shell still pass.
+
+## Out of scope
+
+- Vehicle selection persistence or profiles.
+- A larger garage, unlocks, or vehicle-specific steps.
+- Per-vehicle backgrounds or palettes.
+- More than two vehicles.

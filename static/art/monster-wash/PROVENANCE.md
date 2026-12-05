@@ -5,7 +5,7 @@
 **Sampling:** 4 steps, guidance 1.0.
 **Status:** Original work created for Monster Wash. Not traced from or derived from the reference frames. No show characters, logos or lettering are present.
 
-## Background
+## Background (original farm, superseded 2026-12-05)
 
 - Seed: 4242
 - Source: 768×1344 PNG, 9:16
@@ -46,3 +46,39 @@ magick -size 1200x800 xc:white /tmp/mw-alpha.png -alpha off -compose CopyOpacity
 ```
 
 Raw generations are intentionally kept out of the build under `.scratch/monster-wash/`.
+
+## Wash bay — fire station (2026-12-05)
+
+- Seed: 5151
+- Source: 768×1344 PNG, 9:16
+- Output: `background.webp`, 1080×1920, 262 KB
+- Prompt:
+
+> Vertical 9:16 children's storybook illustration, spooky-but-friendly Halloween fire station at night. Deep indigo sky, huge glowing cream full moon top center, thin painted clouds, a crooked red-brick firehouse on the left with a tall arched engine door, warm glowing windows and a brass bell, a wooden hose-drying tower behind with a fire bell, a brass fire hydrant, grinning jack-o'-lanterns, friendly carved trees, fireflies, a muddy wash bay in the lower center with a metal drain grate and wet reflections, a blank hanging wooden sign board on the right with no lettering. Painted gouache texture, visible soft brush strokes, rich teal and indigo shadows, warm amber highlights, cinematic rim light. All key props inside the central 60% width and 70% height. No people, no vehicles, no text, no letters, no logos. Leave the center bottom clear.
+
+This replaces the original barn background as the wash bay. Same world, same moon and jack-o'-lanterns, now a fire station so the second vehicle has a home.
+
+```bash
+magick bg-firestation-flux.png -resize '1080x1920^' -gravity center -extent 1080x1920 -strip -quality 84 background.webp
+```
+
+## Spark
+
+- Seed: 820
+- Source: 1216×832 PNG, 3:2, flat magenta field
+- Output: `spark.webp`, 1200×800 transparent canvas, 166 KB
+- Mask: `spark-mask.png`, 1200×800 white silhouette with alpha, 40 KB
+- Eye anchor: left 0.335, top 0.17, width 0.14
+- Prompt:
+
+> Original children's book character: a friendly monster FIRE ENGINE, unmistakably a classic fire truck, three-quarter side view facing left, full body, long bright scarlet-red body, cream-white roof, a wide cream stripe along the side, chrome front bumper, tall chrome grille, big round headlights, a long silver extension ladder mounted along the whole roof, a red-and-chrome beacon light bar on the cab roof, a large brass fire bell, a coiled white fire hose with a big brass nozzle on the side, four oversized chunky dark tires with red hubs, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no logos, no people, centered with generous margin, cute not scary. Classic American pumper, boxy water tank body behind the cab, equipment compartments with chrome latches.
+
+This is Spark, the second washable vehicle. Grumble remains the four-wheel pickup; Spark is a distinctly longer, boxier pumper with a chrome ladder, beacons and hose reel so the fire-truck read survives at small sizes. The windshield is empty; the eye is the same separate SVG overlay, anchored to Spark's windshield.
+
+```bash
+# Key the flat magenta, trim, erode 2px of fringe, drop key flecks, fit to 1200×800.
+# (Python/Pillow: flood key from the four corners, 2px alpha erode, fit 1160×760.)
+magick spark.webp -alpha extract /tmp/mw-spark-alpha.png
+magick -size 1200x800 xc:white /tmp/mw-spark-alpha.png -alpha off -compose CopyOpacity -composite \
+  -strip spark-mask.png
+```

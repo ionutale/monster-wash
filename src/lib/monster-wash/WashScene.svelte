@@ -1,7 +1,7 @@
 <script>
   import { onMount, onDestroy, untrack } from 'svelte';
   import { settings } from '#lib/stores/settings.js';
-  import { EYE_ANCHOR, STEPS, particleBudget } from './config.js';
+  import { STEPS, particleBudget } from './config.js';
   import { brushPath, brushRadius, makeSplats } from './dirt.js';
   import { maskGridFromAlpha, isOnMask } from './mask.js';
   import { createParticleField } from './particles.js';
@@ -10,6 +10,7 @@
   import ToolProp from './ToolProp.svelte';
 
   let {
+    vehicle,
     wash,
     reduced = false,
     effectNonce = 0,
@@ -690,7 +691,7 @@
 
     (async () => {
       maskImg = new Image();
-      maskImg.src = '/art/monster-wash/truck-mask.png';
+      maskImg.src = vehicle.mask;
 
       await Promise.allSettled([
         maskImg.decode?.(),
@@ -758,7 +759,7 @@
     bind:this={truckStack}
     data-rub-surface
     role="img"
-    aria-label="Grumble the monster truck"
+    aria-label={vehicle.label}
     class:shiver
     class:clean={shine}
     class:victory={wash.phase === 'victory' && !reduced}
@@ -772,7 +773,7 @@
       class="truck"
       data-truck
       bind:this={truckEl}
-      src="/art/monster-wash/truck.webp"
+      src={vehicle.art}
       alt=""
       draggable="false"
     />
@@ -784,9 +785,9 @@
     <div class="headlight two" class:on={shine} aria-hidden="true"></div>
     <div
       class="eye-wrap"
-      style:left="{EYE_ANCHOR.left * 100}%"
-      style:top="{EYE_ANCHOR.top * 100}%"
-      style:width="{EYE_ANCHOR.width * 100}%"
+      style:left="{vehicle.eye.left * 100}%"
+      style:top="{vehicle.eye.top * 100}%"
+      style:width="{vehicle.eye.width * 100}%"
     >
       <Eye mood={eyeMoodForScene} />
       </div>
