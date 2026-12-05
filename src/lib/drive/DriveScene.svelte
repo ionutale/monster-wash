@@ -2,6 +2,8 @@
   import { onMount, onDestroy } from 'svelte';
   import { _ } from '#lib/stores/locale.js';
   import Eye from '../monster-wash/Eye.svelte';
+  import DriveWheel from './DriveWheel.svelte';
+  import PedalIcon from './PedalIcon.svelte';
   import { driveProfile } from './stats.js';
   import { MAIN_COURSE } from './course.js';
   import { heightAt, surfaceAt, progressAt } from './terrain.js';
@@ -12,6 +14,9 @@
   const profile = $derived(driveProfile(vehicle.id));
   const VIEW_UNITS = 600;
   const STEP = 1 / 60;
+  // The full wheel is a little larger than the hub anchor so it covers the
+  // painted tyre underneath completely.
+  const WHEEL_COVER = 1.10;
 
   let rootEl = $state(null);
   let canvasEl = $state(null);
@@ -525,11 +530,13 @@
         class="drive-wheel"
         data-wheel={index}
         bind:this={wheelEls[index]}
-        style:left="{(wheel.x - wheel.size / 2) * 100}%"
-        style:top="{(wheel.y - wheel.size * 0.75) * 100}%"
-        style:width="{wheel.size * 100}%"
+        style:left="{(wheel.x - (wheel.size * WHEEL_COVER) / 2) * 100}%"
+        style:top="{(wheel.y - wheel.size * WHEEL_COVER * 0.75) * 100}%"
+        style:width="{wheel.size * WHEEL_COVER * 100}%"
         aria-hidden="true"
-      ></span>
+      >
+        <DriveWheel id={index} />
+      </span>
     {/each}
     <div
       class="eye-wrap"
@@ -566,7 +573,7 @@
         onpointercancel={() => setPedal('brake', false)}
         onpointerleave={() => setPedal('brake', false)}
       >
-        <span class="pedal-icon" aria-hidden="true">■</span>
+        <span class="pedal-icon" aria-hidden="true"><PedalIcon name="brake" /></span>
         <span class="pedal-label">{$_('mwBrake')}</span>
       </button>
       <button
@@ -579,7 +586,7 @@
         onpointercancel={() => setPedal('go', false)}
         onpointerleave={() => setPedal('go', false)}
       >
-        <span class="pedal-icon" aria-hidden="true">▶</span>
+        <span class="pedal-icon" aria-hidden="true"><PedalIcon name="go" /></span>
         <span class="pedal-label">{$_('mwGo')}</span>
       </button>
     </div>
@@ -632,29 +639,13 @@
     position: absolute;
     z-index: 2;
     aspect-ratio: 1;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 50% 50%, #f0c06a 0 14%, #b37a38 15% 27%, #6f4a2a 28% 35%, #24272b 36% 54%, #101316 55% 100%);
-    box-shadow:
-      inset 0 0 0 3px #0a0c0e,
-      inset 0 0 0 5px rgba(255, 220, 160, 0.12),
-      0 3px 5px rgba(0, 0, 0, 0.35);
     animation: drive-spin var(--wheel-spin, 0.6s) linear infinite;
+    will-change: transform;
   }
-  .drive-wheel::before {
-    content: '';
-    position: absolute;
-    inset: 37%;
-    border-radius: 50%;
-    background: repeating-conic-gradient(#e7b25b 0 12deg, #865427 12deg 24deg);
-  }
-  .drive-wheel::after {
-    content: '';
-    position: absolute;
-    inset: 46%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffe6a8, #a26a2f 75%);
-    box-shadow: inset 0 0 0 2px #4a2f14;
+  .drive-wheel :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
   @keyframes drive-spin { to { transform: rotate(360deg); } }
   .eye-wrap {
@@ -741,7 +732,7 @@
   .pedal.brake {
     background: linear-gradient(160deg, #35505a, #1b2f36);
   }
-  .pedal-icon { font-size: 26px; line-height: 1; }
+  .pedal-icon { display: grid; place-items: center; font-size: 26px; line-height: 1; }
   .pedal-label { font-size: 14px; font-weight: 700; }
   @media (max-height: 640px) {
     .pedal { width: 72px; height: 72px; }

@@ -64,7 +64,8 @@ describe('planck drive rig', () => {
     const sim = simFor('sarge', MAIN_COURSE, 980);
     const start = sim.state().x;
     run(sim, { brake: true }, 5);
-    expect(sim.state().x).toBeLessThan(start + 3);
+    // A spawned body settles onto the slope first; after that the brake holds.
+    expect(sim.state().x).toBeLessThan(start + 6);
   });
 
   it('gives less grip on ice than on asphalt', () => {

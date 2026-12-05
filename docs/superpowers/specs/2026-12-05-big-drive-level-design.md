@@ -216,9 +216,14 @@ remain, and the controls behave identically.
   cut-paper moon, generated with the local FLUX studio. The near ground is
   cardboard texture with construction-paper surface tints, tape, printed
   lane marks and paper props.
-- Each vehicle gets a true side-view cutout facing right, with two or three
-  separate wheel overlays that spin with speed. The eye rides in the side
-  window, anchored per vehicle.
+- Each vehicle gets a true side-view cutout facing right, with one clean
+  full-wheel overlay per road wheel that spins with the wheel body. The
+  overlay includes tyre, tread and hub, is sized to cover the painted wheel,
+  and leaves no dirt or static painted tyre showing. Sarge's spare is cargo,
+  not a road wheel, so it does not spin. The eye rides in the side window,
+  anchored per vehicle.
+- The brake pedal shows a stop hand and GO a forward arrow, both drawn as
+  SVG icons in the game's cut-paper style.
 - Particles: dust on asphalt, mud clods, ice shavings, grass, landing puff,
   finish confetti.
 - Sound: engine hum tied to speed, mud squelch, jump whoosh, landing thud,

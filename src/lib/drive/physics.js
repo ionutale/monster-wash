@@ -170,7 +170,7 @@ export function createDriveSim(course, profile, vehicle, startX = 0) {
     // truck forwards and back while the wheels are locked.
     if (input.brake || finished) {
       const velocity = chassis.getLinearVelocity();
-      const force = clamp(-velocity.x * chassis.getMass() * 18, -9000, 9000);
+      const force = clamp(-velocity.x * chassis.getMass() * 30, -12000, 12000);
       chassis.applyForceToCenter(new Vec2(force, 0), true);
     }
 
@@ -222,7 +222,7 @@ export function createDriveSim(course, profile, vehicle, startX = 0) {
     // truck cannot creep down a hill.
     if (input.brake || finished) {
       const velocity = chassis.getLinearVelocity();
-      if (Math.abs(velocity.x) < 0.06) {
+      if (Math.abs(velocity.x) < 0.1) {
         chassis.setLinearVelocity(new Vec2(0, velocity.y));
         for (const wheel of wheels) wheel.body.setAngularVelocity(0);
       }
