@@ -1,0 +1,266 @@
+# Monster Drive — a big level for the garage
+
+**Date:** 2026-12-05
+**Status:** Proposed — waiting for approval
+**Route:** `/` as a second mode
+
+## Intent
+
+Add a second way to play alongside the wash: pick any vehicle from the
+garage and drive it across one big side-scrolling level full of challenges.
+Each vehicle handles differently through four numbers — top speed,
+acceleration, brake and weight — and the level strings together street,
+hills, mud, a jump, ice, bumps and a steep climb before a finish flag.
+
+The request said "big lever with all sorts of challenges"; I read that as
+**one big level**, not a short course or an endless runner. It is for the
+same audience as the wash: ages 2–5, portrait, no fail, no reading needed.
+
+## Why
+
+The garage has eight painted vehicles. The wash gives each one a five-step
+routine; a drive gives the collection a second, faster kind of play and a
+reason to try every vehicle. It reuses the strongest asset — the cutouts —
+without new vehicle art.
+
+## Goals
+
+- One big level, roughly 60–90 seconds at a toddler's pace, with a clear
+  start and a finish flag.
+- All eight vehicles playable, each meaningfully different.
+- Street, rolling hills, mud, a ramp jump, ice, a bumpy field and a steep
+  climb, with a no-fail path through every one.
+- Painted look consistent with the wash, reusing the cutouts.
+- 60 fps on a phone, offline PWA, portrait-first.
+- Physics and terrain are pure functions with unit tests.
+
+## Non-goals
+
+- Steering, a track editor, multiple levels or unlocks.
+- Side-view sprite art for the vehicles; the 3/4 cutouts are the look.
+- Timers, scores, lives, fuel or damage.
+- Persisting the selected mode or vehicle.
+
+## Anti-goals
+
+- A twitchy physics toy that a 3-year-old cannot finish.
+- Pits or dead ends; a missed jump must never end the run.
+- Tiny controls or a level that needs precise timing.
+- A generic physics demo that loses the painted Monster Wash character.
+
+## Constraints
+
+- SvelteKit 3 + Svelte 5, static adapter, `pnpm`, no new runtime deps.
+- Portrait viewport; the existing sound button and safe areas stay.
+- Existing `VEHICLES` registry is the single source of vehicle art/masks.
+- The wash must keep working unchanged.
+
+## Approaches
+
+1. **Canvas 2D heightfield with custom arcade physics — chosen.** One canvas
+   draws the parallax backdrop, terrain, vehicle and particles. Terrain is a
+   sampled height function; the vehicle is a point with velocity and pitch.
+   Full control, deterministic, testable without a browser, no dependency.
+   Cost: hand-tuned physics and a custom camera.
+2. **SVG/DOM plus CSS transforms.** Easy shapes and DOM overlays, but slope
+   collision and a smooth camera still need custom math, and many particles
+   get janky. Dropped.
+3. **Matter.js or Planck.** Convincing wheels and suspension, but a new
+   dependency, heavy tuning for the age group, and harder no-fail control.
+   Dropped as overkill.
+
+## The big level
+
+One course of **4000 world units**, read left to right. The camera shows
+roughly 700 units at a time, so it is a little over five screens. The truck
+cruises at about 52 units/s with nothing held; GO bursts and the hills and
+mud put a run at **60–90 seconds**.
+
+| # | Zone | Units | Surface | Challenge | No-fail |
+|---|---|---|---|---|---|
+| 1 | Street start | 0–600 | asphalt | learn GO and BRAKE; one speed bump | flat run-out |
+| 2 | Rolling hills | 600–1300 | grass | three slopes, each steeper; weight and acceleration matter | shallow crests |
+| 3 | Mud bog | 1300–1900 | mud | speed capped and drag; heavy vehicles push through, light ones skim | mud ends in a flat pull-out |
+| 4 | Ramp jump | 1900–2300 | wood ramp / grass | launch over a creek dip; speed sets distance | the dip is continuous terrain: short jumps land in it and climb out, long jumps reach the far bank |
+| 5 | Ice patch | 2300–2700 | ice | low grip; brake and weight show up | short and flat |
+| 6 | Bumpy field | 2700–3100 | grass | whoops bounce the suspension; lighter vehicles hop more | bumps shrink to a stop |
+| 7 | Steep climb | 3100–3700 | grass | the long hill; acceleration vs weight | stall assist after 1.5 s |
+| 8 | Finish | 3700–4000 | asphalt | checkered arch, confetti, auto-stop | run always ends here |
+
+The level is one continuous heightfield; zones are surface spans plus props
+(ramp, bumps, arch), so there are no seams to load. The creek is a dip, not a
+hole: every launch lands on terrain. Launch speed is clamped to the vehicle's
+top speed so the far bank is always reachable and an overshoot lands on the
+upslope, not in a pit.
+
+## Controls and camera
+
+- **Auto-cruise.** With nothing held, the truck rolls at about 52 units/s.
+  A child who never touches the screen still reaches the flag. This is the
+  drive's equivalent of the wash's idle fallback.
+- **GO** (right, hold): accelerate toward the vehicle's top speed.
+- **BRAKE** (left, hold): decelerate to a stop and hold there. Brake
+  outranks the stall assist; the assist never fights a held brake.
+- Release both: return to cruise. There is no toggle and no neutral.
+- Keyboard for development: Right/D = go, Left/A = brake, R = restart.
+- No steering; the level drives itself left to right.
+- A thin progress ribbon at the top carries a small vehicle marker toward a
+  flag; no timer or score.
+- Camera follows with a 120-unit look-ahead, lerps vertically, and clamps to
+  the course. The vehicle is drawn about 300 world units wide, tilted to the
+  terrain and bobbing on bumps.
+- Launch is immediate; the truck starts rolling at cruise after a one-second
+  settle.
+
+## Vehicle stats
+
+Each vehicle gets 1–5 values. They are readable, not simulated:
+
+| Vehicle | Top speed | Acceleration | Brake | Weight | Feel |
+|---|---|---|---|---|---|
+| Grumble | 3 | 4 | 3 | 4 | punchy all-rounder |
+| Spark | 3 | 3 | 4 | 5 | steady heavy pumper |
+| Siren | 5 | 4 | 5 | 2 | quick, light, stops on a coin |
+| Bumble | 2 | 2 | 2 | 5 | slow, heavy, lots of momentum |
+| Scoop | 3 | 3 | 3 | 2 | light and bouncy |
+| Patch | 4 | 4 | 3 | 3 | quick and balanced |
+| Sarge | 2 | 3 | 3 | 5 | torquey, heavy |
+| Rubble | 2 | 2 | 4 | 5 | very heavy, strong brakes |
+
+Mapping to physics (tunable):
+
+- `maxSpeed = 60 + top * 20` world units/s (100–160).
+- `accel = 80 + acceleration * 35`, divided by weight factor.
+- `brake = 160 + brake * 45`.
+- `weightFactor = 0.8 + weight * 0.12` (1.04–1.4).
+- Slope force from the terrain gradient; heavier vehicles lose more speed
+  uphill and gain more downhill.
+- Mud caps speed at `maxSpeed * (0.35 + (5 - weight) * 0.03)` and adds drag
+  inversely to weight. Ice cuts grip and brake force. Bumps add a vertical
+  impulse scaled by speed and lightness.
+- The ramp launches at its angle; airborne gravity is constant; landing
+  squashes and rejoins the terrain.
+- Fixed timestep 1/60 with an accumulator; the pure step is deterministic.
+
+## No-fail
+
+- Auto-cruise: no input still moves the truck toward the flag, like the
+  wash's idle fallback.
+- No pits: the creek is a continuous dip; every launch lands on terrain, and
+  the far bank rises back to the path.
+- Stall assist: after 1.5 s below 15 units/s while cruising or accelerating
+  on a climb, a friendly push adds 180 units/s² for one second. It never
+  engages while BRAKE is held.
+- No rollovers: pitch follows the slope and lerps upright; a hard landing
+  bounces.
+- The finish auto-brakes and plays confetti. The run cannot be lost.
+
+## Leaving and restarting
+
+- A 48px **garage** button at the top-left, opposite the sound button,
+  returns to the vehicle picker at any time. No confirmation; one tap. This
+  is the mid-run exit and the way to change vehicles.
+- Finish actions: **Drive again** (same vehicle, restart the course) and
+  **Wash this truck** (switch to the wash with the same vehicle). The garage
+  button also works here for another vehicle.
+- Re-entering Drive always restarts the course from the beginning; there is
+  no resume state.
+
+## Reduced motion
+
+When `prefers-reduced-motion` is set: the camera snaps rather than lerps,
+the vehicle does not bob or squash (it still tilts to the slope), particles
+are reduced to a trickle, and the finish has no confetti. The truck and eye
+remain, and the controls behave identically.
+
+## Mode entry and flow
+
+- The launch picker gains a two-tab switch: **Wash** and **Drive**, each with
+  an icon and a label. The title changes from "Who's getting a wash?" to
+  "Who's going for a drive?"; the same vehicle cards follow.
+- Choosing a card starts the active mode with that vehicle.
+- Drive finish shows: **Drive again** (same vehicle) and **Wash this truck**
+  (switch to the wash with the same vehicle). The garage button in the
+  corner returns to the picker for another vehicle.
+- The wash victory keeps its current replay + next-truck actions.
+
+## Art and sound
+
+- Reuse the eight 1200×800 cutouts, flipped to face right, drawn on the
+  canvas with a ground shadow. Their 3/4 view is deliberate: paper-cutout
+  racers, not a side-view simulation.
+- **The eye rides along.** The vehicle is a DOM layer over the canvas: a
+  wrapper holding the cutout image and the existing `Eye` component, anchored
+  with the vehicle's registry eye values and transformed (flip, slope tilt,
+  bob) as one unit. The eye keeps its blink and mood classes; it widens on a
+  jump or a big bump and is happy at the finish. The cutout is not just a
+  sprite sliding along a hill.
+- One new painted panorama for the mode: a wide night countryside road with
+  the Monster Motors station and hills, generated with the local FLUX studio
+  and split into two parallax layers. Ground surfaces are canvas textures
+  (asphalt, grass, mud, ice, wood) in the established palette.
+- Particles: dust on asphalt, mud clods, ice shavings, grass, landing puff,
+  finish confetti.
+- Sound: engine hum tied to speed, mud squelch, jump whoosh, landing thud,
+  finish fanfare. The existing mute button governs all of it.
+
+## Architecture
+
+```
+src/lib/drive/
+  stats.js       vehicle stats + derived constants
+  terrain.js     height sampling, surface lookup, course zones
+  course.js      the big-level data and a compact test course
+  physics.js     pure step(state, input, dt) -> state
+  DriveScene.svelte  canvas world + DOM vehicle layer, camera, input, loop
+```
+
+- `+page.svelte` owns `mode` ('wash' | 'drive') and the chosen vehicle.
+- `VehiclePicker` takes `mode` and emits mode changes; the card action
+  starts the active mode.
+- `DriveScene` takes the vehicle, a course and callbacks (`onFinish`,
+  `onExit`), and uses the registry art. The canvas draws the world; a
+  positioned wrapper draws the cutout and eye, transformed to match the
+  simulation.
+- The wash path is untouched; `WashScene` keeps its current props.
+- A `?drive=test` query selects a short test course for browser tests; the
+  real course is the default.
+
+## Testing
+
+- Unit: every vehicle has stats; derived constants are finite; terrain
+  heights and surfaces at zone boundaries; acceleration, braking, slope,
+  mud, ice, jump, landing, stall assist; auto-cruise reaches the flag with
+  no input; a held brake suppresses the assist; launch speed is clamped; the
+  step is deterministic.
+- Browser: mode switch and title; pick a vehicle and launch Drive; GO moves,
+  BRAKE slows; hands-free cruise reaches the finish on the short test course;
+  garage exit returns to the picker; finish actions; wash still completes;
+  offline PWA loads the mode; reduced motion path runs.
+- Performance: 60 fps target; cap device pixel ratio at 2; one canvas plus
+  the vehicle DOM layer.
+
+## Size
+
+A project: one new mode, one level, eight stat sets, a new backdrop, physics
+and tests. Not a small change.
+
+## Calls made
+
+- **One big level**, per the answer "big level with all sorts of
+  challenges", not the short course or the endless runner.
+- **Canvas 2D**, for control, determinism and no new dependency.
+- **Auto-cruise** (no input still moves at ~52 units/s, GO boosts, BRAKE
+  slows) so the mode is no-fail and a 2-year-old can finish it. This also
+  makes 4000 units map to the 60–90 second target.
+- **Reuse the cutouts**, flipped, rather than an eight-vehicle side-view art
+  pass; the eye overlay rides along on the vehicle layer.
+- **Continuous creek terrain**, so there is no pit and no over-jump failure;
+  launch speed is clamped.
+- **Garage button** for a one-tap exit to the picker, plus Drive again /
+  Wash this truck at the finish.
+- **Reduced motion** is honoured: no bob, no squash, trickle particles, no
+  confetti, snapped camera.
+- **Portrait camera**, zoomed out enough to see the road and the vehicle.
+- **Mode tabs in the picker**, so the garage stays the single entry point.
+- **No timer or score**; the finish and the ride are the reward.
