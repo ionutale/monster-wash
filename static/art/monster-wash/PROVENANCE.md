@@ -121,3 +121,25 @@ side, and the drain anchors the foreground under the tool dock.
 ```bash
 magick bg-proposal-motors-flux.png -resize '1080x1920^' -gravity center -extent 1080x1920 -strip -quality 84 background.webp
 ```
+
+## Bumble
+
+- Seed: 1101
+- Source: 1216×832 PNG, 3:2, flat magenta field
+- Output: `bumble.webp`, 1200×800 transparent canvas, 115 KB
+- Mask: `bumble-mask.png`, 1200×800 white silhouette with alpha, 31 KB
+- Eye anchor: left 0.20, top 0.28, width 0.14
+- Prompt:
+
+> Original children's book character: a friendly monster CITY BUS, unmistakably a city bus, long boxy passenger body, three-quarter side view facing left, full body, a row of big side windows, a folding front door and a rear door, a large empty windshield pane with no eye and no face, a blank destination sign above the windshield with no lettering, four oversized chunky wheels with dark treads, deep teal body with a cream roof and a warm coral beltline stripe, chrome front and rear bumpers, big round headlights, a small roof vent, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no logos, no people, centered with generous margin, cute not scary.
+
+Chosen over a butter-yellow shuttle and a chibi short bus: the long teal body,
+blank destination sign and window row read as a city bus at card size. The
+model's cast shadow was dropped; the art is bottom-aligned with a 20px margin
+so the wheels meet the scene shadow.
+
+```bash
+magick bumble.webp -alpha extract /tmp/mw-bumble-alpha.png
+magick -size 1200x800 xc:white /tmp/mw-bumble-alpha.png -alpha off -compose CopyOpacity -composite \
+  -strip bumble-mask.png
+```

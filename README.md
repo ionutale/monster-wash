@@ -1,6 +1,6 @@
 # Monster Wash
 
-A no-fail car wash game for ages 2–5. **Grumble**, a rusty one-eyed monster truck, **Spark**, a scarlet monster fire engine, and **Siren**, a black-and-white monster police car, wait at **Monster Motors**, a spooky-but-friendly 1950s service-station wash bay. Pick a vehicle, then pick up five big tools — **Suds → Scrub → Rinse → Dry → Shine** — and rub each one across it to watch it go from filthy to gleaming.
+A no-fail car wash game for ages 2–5. **Grumble**, a rusty one-eyed monster truck, **Spark**, a scarlet monster fire engine, **Siren**, a black-and-white monster police car, and **Bumble**, a teal monster city bus, wait at **Monster Motors**, a spooky-but-friendly 1950s service-station wash bay. Pick a vehicle, then pick up five big tools — **Suds → Scrub → Rinse → Dry → Shine** — and rub each one across it to watch it go from filthy to gleaming.
 
 **Play:** https://monster-wash.vercel.app
 
@@ -18,7 +18,7 @@ Open the local URL. The game is also an installable PWA and works offline after 
 ## What makes it work
 
 - **No fail state.** One active tool, a ghost hand after a few idle seconds, an idle fallback that finishes a step after 8 seconds, and victory buttons to replay or pick the other truck.
-- **A small garage.** Three vehicles on the launch picker, each with its own painted cutout, silhouette mask, eye anchor and name. Victory offers **next truck** as well as **wash again**.
+- **A small garage.** Four vehicles on the launch picker, each with its own painted cutout, silhouette mask, eye anchor and name. Victory offers **next truck** as well as **wash again**.
 - **Every step is hands-on.** Soap, brush, hose, dryer and cloth follow the finger and change the truck under it: foam blooms, mud lifts, water flies, droplets vanish, sparkles follow the cloth.
 - **A real reveal.** Foam, water, dryer droplets, sparkles, a happy eye, confetti, and a short victory lap (skipped under reduced motion).
 - **Toddler sizing.** 64px targets, five columns on a phone, three plus two at 320px, and a portrait-first composition.
@@ -34,7 +34,7 @@ Open the local URL. The game is also an installable PWA and works offline after 
 
 ## Art
 
-All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The background, all three vehicle cutouts, silhouette masks, eye anchors and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup, Spark a classic pumper, and Siren a four-door black-and-white cruiser. All windshields are empty; the eye is a separate SVG overlay.
+All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The background, all four vehicle cutouts, silhouette masks, eye anchors and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup, Spark a classic pumper, Siren a four-door black-and-white cruiser, and Bumble a long teal city bus. All windshields are empty; the eye is a separate SVG overlay.
 
 ## Tests
 

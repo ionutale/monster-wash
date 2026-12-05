@@ -36,7 +36,7 @@ the victory screen.
 
 | Field | Meaning |
 |---|---|
-| `id` | Stable key used by tests and the picker (`grumble`, `spark`, `siren`) |
+| `id` | Stable key used by tests and the picker (`grumble`, `spark`, `siren`, `bumble`) |
 | `name` | Display name on the card (`Grumble`, `Spark`) |
 | `label` | Accessible name for the wash surface |
 | `art` | Painted transparent WebP, 1200×800 |
@@ -87,6 +87,14 @@ black-and-white sedan with a red-and-blue roof bar, chrome grille and a star
 badge, so the police read survives at card size. Its art is bottom-aligned in
 the 1200×800 canvas to meet the scene's painted shadow. No code changed beyond
 the registry entry; the picker renders a third card automatically.
+
+## Fourth vehicle — Bumble
+
+Bumble, a long teal city bus with a cream roof, coral beltline, blank
+destination sign, folding door and a row of windows, joined on the same
+contract. Its art is bottom-aligned to meet the scene shadow and its eye sits
+in the left windshield pane. The picker renders a fourth card; all four still
+fit at 320×568.
 
 ## Out of scope
 
