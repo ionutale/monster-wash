@@ -29,3 +29,24 @@ test('brake slows the truck', async ({ page }) => {
   await page.locator('[data-pedal="brake"]').dispatchEvent('pointerup');
   expect(speed).toBeLessThan(2);
 });
+
+test('hands-free cruise finishes the test course and can switch to the wash', async ({ page }) => {
+  await page.goto('/?drive=test');
+  await page.locator('[data-mode="drive"]').click();
+  await page.locator('[data-vehicle="patch"]').click();
+  await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
+  await expect(page.locator('[data-action="drive-again"]')).toBeVisible({ timeout: 30000 });
+  await page.locator('[data-action="wash-this-truck"]').click();
+  await expect(page.locator('.monster-wash')).toBeVisible();
+  await expect(page.locator('.monster-wash')).toHaveAttribute('data-vehicle', 'patch');
+});
+
+test('garage returns to the picker mid-run', async ({ page }) => {
+  await page.goto('/?drive=test');
+  await page.locator('[data-mode="drive"]').click();
+  await page.locator('[data-vehicle="grumble"]').click();
+  await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
+  await page.locator('[data-action="garage"]').click();
+  await expect(page.locator('[data-testid="vehicle-picker"]')).toBeVisible();
+  await expect(page.locator('[data-mode="drive"]')).toHaveAttribute('aria-pressed', 'true');
+});
