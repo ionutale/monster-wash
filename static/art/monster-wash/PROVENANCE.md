@@ -209,3 +209,24 @@ magick sarge.webp -alpha extract /tmp/mw-sarge-alpha.png
 magick -size 1200x800 xc:white /tmp/mw-sarge-alpha.png -alpha off -compose CopyOpacity -composite \
   -strip sarge-mask.png
 ```
+
+## Rubble
+
+- Seed: 1502
+- Source: 1216×832 PNG, 3:2, flat magenta field
+- Output: `rubble.webp`, 1200×800 transparent canvas, 133 KB
+- Mask: `rubble-mask.png`, 1200×800 white silhouette with alpha, 36 KB
+- Eye anchor: left 0.30, top 0.22, width 0.14
+- Prompt:
+
+> Original children's book character: a friendly monster DUMP TRUCK, unmistakably a big yellow construction work truck, three-quarter side view facing left, full body, tall angular cab, a large empty steel dump bed with a raised front shield, huge chunky tires with deep treads, a construction beacon on the roof, a chrome grille, a sturdy bumper with tow hooks, mud flaps, golden-yellow body with black-and-yellow hazard stripes on the rear bumper, a big empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+Chosen over a plain-yellow dump truck and a chibi version: the hazard stripes,
+beacon and dark bed interior separate it from Sarge while keeping the yellow
+work-truck read. Bottom-aligned to meet the scene shadow.
+
+```bash
+magick rubble.webp -alpha extract /tmp/mw-rubble-alpha.png
+magick -size 1200x800 xc:white /tmp/mw-rubble-alpha.png -alpha off -compose CopyOpacity -composite \
+  -strip rubble-mask.png
+```

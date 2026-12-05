@@ -36,7 +36,7 @@ the victory screen.
 
 | Field | Meaning |
 |---|---|
-| `id` | Stable key used by tests and the picker (`grumble`, `spark`, `siren`, `bumble`, `scoop`, `patch`, `sarge`) |
+| `id` | Stable key used by tests and the picker (`grumble`, `spark`, `siren`, `bumble`, `scoop`, `patch`, `sarge`, `rubble`) |
 | `name` | Display name on the card (`Grumble`, `Spark`) |
 | `label` | Accessible name for the wash surface |
 | `art` | Painted transparent WebP, 1200×800 |
@@ -115,6 +115,12 @@ Sarge, an olive-drab cargo truck with a cream canvas tarp, white star, spare
 tire and six knobby wheels, joined on the same contract. Seven cards no longer
 fit at 390×844, so the card list scrolls inside the picker at every height
 while the title and background stay fixed.
+
+## Eighth vehicle — Rubble
+
+Rubble, a yellow construction dump truck with hazard stripes, a beacon and a
+large empty dump bed, joined on the same contract. Its eye sits in the cab
+windshield. The scrolling picker handles the eighth card unchanged.
 
 ## Out of scope
 

@@ -19,7 +19,8 @@ describe('monster wash art pack', () => {
       'bumble.webp', 'bumble-mask.png',
       'scoop.webp', 'scoop-mask.png',
       'patch.webp', 'patch-mask.png',
-      'sarge.webp', 'sarge-mask.png'
+      'sarge.webp', 'sarge-mask.png',
+      'rubble.webp', 'rubble-mask.png'
     ]) {
       expect(existsSync(join(art, name)), name).toBe(true);
     }
@@ -34,6 +35,7 @@ describe('monster wash art pack', () => {
     webp('scoop.webp');
     webp('patch.webp');
     webp('sarge.webp');
+    webp('rubble.webp');
     expect(statSync(join(art, 'background.webp')).size).toBeLessThanOrEqual(350 * 1024);
     expect(statSync(join(art, 'truck.webp')).size).toBeLessThanOrEqual(300 * 1024);
     expect(statSync(join(art, 'spark.webp')).size).toBeLessThanOrEqual(300 * 1024);
@@ -42,6 +44,7 @@ describe('monster wash art pack', () => {
     expect(statSync(join(art, 'scoop.webp')).size).toBeLessThanOrEqual(300 * 1024);
     expect(statSync(join(art, 'patch.webp')).size).toBeLessThanOrEqual(300 * 1024);
     expect(statSync(join(art, 'sarge.webp')).size).toBeLessThanOrEqual(300 * 1024);
+    expect(statSync(join(art, 'rubble.webp')).size).toBeLessThanOrEqual(300 * 1024);
     expect(statSync(join(art, 'truck-mask.png')).size).toBeLessThanOrEqual(60 * 1024);
     expect(statSync(join(art, 'spark-mask.png')).size).toBeLessThanOrEqual(60 * 1024);
     expect(statSync(join(art, 'siren-mask.png')).size).toBeLessThanOrEqual(60 * 1024);
@@ -49,5 +52,6 @@ describe('monster wash art pack', () => {
     expect(statSync(join(art, 'scoop-mask.png')).size).toBeLessThanOrEqual(60 * 1024);
     expect(statSync(join(art, 'patch-mask.png')).size).toBeLessThanOrEqual(60 * 1024);
     expect(statSync(join(art, 'sarge-mask.png')).size).toBeLessThanOrEqual(60 * 1024);
+    expect(statSync(join(art, 'rubble-mask.png')).size).toBeLessThanOrEqual(60 * 1024);
   });
 });
