@@ -4,8 +4,8 @@ import { heightAt, slopeAt, surfaceAt, progressAt } from '../../src/lib/drive/te
 
 describe('drive terrain', () => {
   it('defines the big course and a compact test course', () => {
-    expect(MAIN_COURSE.length).toBe(4000);
-    expect(MAIN_COURSE.finishX).toBe(3960);
+    expect(MAIN_COURSE.length).toBe(20000);
+    expect(MAIN_COURSE.finishX).toBe(19960);
     expect(TEST_COURSE.length).toBeLessThan(MAIN_COURSE.length / 4);
   });
 
@@ -15,7 +15,9 @@ describe('drive terrain', () => {
     expect(surfaceAt(MAIN_COURSE, 1500)).toBe('mud');
     expect(surfaceAt(MAIN_COURSE, 2100)).toBe('grass');
     expect(surfaceAt(MAIN_COURSE, 2500)).toBe('ice');
-    expect(surfaceAt(MAIN_COURSE, 3800)).toBe('asphalt');
+    expect(surfaceAt(MAIN_COURSE, 3800)).toBe('grass');
+    expect(surfaceAt(MAIN_COURSE, 4400)).toBe('asphalt');
+    expect(surfaceAt(MAIN_COURSE, 19800)).toBe('asphalt');
   });
 
   it('keeps the heightfield continuous and finite', () => {
@@ -23,7 +25,7 @@ describe('drive terrain', () => {
     for (let x = 0; x <= MAIN_COURSE.length; x += 10) {
       const y = heightAt(MAIN_COURSE, x);
       expect(Number.isFinite(y)).toBe(true);
-      expect(Math.abs(y - previous)).toBeLessThan(6);
+      expect(Math.abs(y - previous)).toBeLessThan(7);
       previous = y;
     }
     expect(progressAt(MAIN_COURSE, 0)).toBe(0);

@@ -116,7 +116,6 @@ export function createDriveSim(course, profile, vehicle, startX = 0) {
 
   const goTorque = ((1100 + profile.weightFactor * 700) * 2 * profile.weightFactor) / wheels.length;
   const brakeTorque = (profile.brakeForce * 7 * 2) / wheels.length;
-  const cruise = DRIVE_CONSTANTS.cruiseSpeed * M;
 
   let finished = false;
   let airborne = false;
@@ -145,9 +144,13 @@ export function createDriveSim(course, profile, vehicle, startX = 0) {
       torque = goTorque;
     } else if (input.auto) {
       enabled = true;
-      targetSpeed = surface === 'mud'
-        ? Math.min(DRIVE_CONSTANTS.cruiseSpeed, mudCap)
-        : DRIVE_CONSTANTS.cruiseSpeed;
+      // The hands-free run scales with the level so a 5x course still
+      // finishes in roughly the same time as the old one.
+      const autoCruise = Math.min(
+        profile.maxSpeed,
+        DRIVE_CONSTANTS.cruiseSpeed * (course.segments ?? 1)
+      );
+      targetSpeed = surface === 'mud' ? Math.min(autoCruise, mudCap) : autoCruise;
       torque = goTorque * 0.6;
     }
 

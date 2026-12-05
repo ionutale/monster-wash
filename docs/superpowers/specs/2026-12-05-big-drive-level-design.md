@@ -42,8 +42,7 @@ without new vehicle art.
 
 ## Goals
 
-- One big level, roughly 60–90 seconds at a toddler's pace, with a clear
-  start and a finish flag.
+- One big level, roughly 1.5–2 minutes, with a clear start and a finish flag.
 - All eight vehicles playable, each meaningfully different.
 - Street, rolling hills, mud, a ramp jump, ice, a bumpy field and a steep
   climb, with a no-fail path through every one.
@@ -90,10 +89,11 @@ without new vehicle art.
 
 ## The big level
 
-One course of **4000 world units**, read left to right. The camera shows
-roughly 700 units at a time, so it is a little over five screens. The truck
-cruises at about 52 units/s with nothing held; GO bursts and the hills and
-mud put a run at **60–90 seconds**.
+One course of **20,000 world units**, read left to right: the 4000-unit
+route below repeated **five times** with a short descent between sections,
+then the final finish. The camera shows roughly 700 units at a time. The
+truck tops out at 250–400 units/s and GO puts a run at **65–105 seconds**;
+the hands-free speed scales with the level so its run stays about as long.
 
 | # | Zone | Units | Surface | Challenge | No-fail |
 |---|---|---|---|---|---|
@@ -119,8 +119,10 @@ bank is always reachable and an overshoot lands on the upslope, not in a pit.
 - The truck starts at rest. **GO** (right, hold) accelerates; **BRAKE**
   (left, hold) decelerates and holds. Release both and the truck coasts.
 - After four seconds with no pedal input, **auto-start** engages and rolls
-  at about 52 units/s. A child who never touches the screen still reaches
-  the flag. Brake outranks auto-start; holding BRAKE never auto-starts.
+  at about 52 units/s on the short test course, scaled by the course's
+  section count on the long course (about 260 units/s) so a child who never
+  touches the screen still reaches the flag in roughly the same time.
+  Brake outranks auto-start; holding BRAKE never auto-starts.
 - The assist never fights a held brake.
 - Keyboard for development: Right/D = go, Left/A = brake, R = restart.
 - No steering; the level drives itself left to right.

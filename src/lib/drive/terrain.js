@@ -16,10 +16,9 @@ function bump(x, center, halfWidth, height) {
   return arc(x, center - halfWidth, center + halfWidth, height);
 }
 
-export function heightAt(course, x) {
-  if (course.flat) return 0;
-
-  const px = clamp(x, 0, course.length);
+// One 4000-unit section of the course: street, hills, mud, jump, ice, whoops
+// and the climb. The climb tops out at 120; repeated sections ease back down.
+function segmentHeight(px) {
   let y = 0;
 
   // Street: one small speed bump.
@@ -55,6 +54,26 @@ export function heightAt(course, x) {
   if (px >= 3100) {
     const t = clamp((px - 3100) / 600, 0, 1);
     y += 120 * smoothstep(t);
+  }
+
+  return y;
+}
+
+export function heightAt(course, x) {
+  if (course.flat) return 0;
+
+  const px = clamp(x, 0, course.length);
+  const segmentLength = course.segmentLength ?? course.length;
+  const segments = course.segments ?? 1;
+  const lap = Math.min(segments - 1, Math.floor(px / segmentLength));
+  const localX = px - lap * segmentLength;
+  let y = segmentHeight(localX);
+
+  // Between laps the climb eases back down to zero, so the next section
+  // starts on flat ground without a cliff. The final lap keeps its plateau
+  // for the finish.
+  if (segments > 1 && lap < segments - 1 && localX > 3700) {
+    y = 120 * (1 - smoothstep((localX - 3700) / (segmentLength - 3700)));
   }
 
   return y;

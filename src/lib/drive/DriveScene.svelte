@@ -378,45 +378,46 @@
       ctx.fillRect(sx - 1, sy - 16, 2, 5);
     }
 
-    const ramp = course.ramp;
-    if (ramp.height > 0 && ramp.width > 0) {
+    for (const ramp of course.ramps ?? [course.ramp]) {
+      if (ramp.height <= 0 || ramp.width <= 0) continue;
       const rx0 = (ramp.x - cameraX) * scale;
       const rx1 = (ramp.x + ramp.width - cameraX) * scale;
-      if (rx1 > -60 && rx0 < width + 60) {
-        const trace = () => {
-          ctx.beginPath();
-          for (let sx = Math.max(-20, rx0); sx <= Math.min(width + 20, rx1); sx += 4) {
-            const wx = cameraX + sx / scale;
-            const sy = screenGround(wx) - 2;
-            if (sx === Math.max(-20, rx0)) ctx.moveTo(sx, sy);
-            else ctx.lineTo(sx, sy);
-          }
-        };
-        // A wooden plank band that follows the curved ramp, never a floating
-        // wedge over the terrain.
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#5c3a22';
-        ctx.lineWidth = 13;
-        trace();
-        ctx.stroke();
-        ctx.strokeStyle = '#a86a33';
-        ctx.lineWidth = 9;
-        trace();
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(70, 44, 24, 0.5)';
-        ctx.lineWidth = 1.5;
+      if (rx1 <= -60 || rx0 >= width + 60) continue;
+
+      const trace = () => {
         ctx.beginPath();
-        for (let wx = ramp.x; wx < ramp.x + ramp.width; wx += 12) {
-          const sx = (wx - cameraX) * scale;
-          if (sx < -10 || sx > width + 10) continue;
-          const sy = screenGround(wx);
-          ctx.moveTo(sx, sy - 6);
-          ctx.lineTo(sx, sy + 7);
+        for (let sx = Math.max(-20, rx0); sx <= Math.min(width + 20, rx1); sx += 4) {
+          const wx = cameraX + sx / scale;
+          const sy = screenGround(wx) - 2;
+          if (sx === Math.max(-20, rx0)) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
         }
-        ctx.stroke();
-        ctx.restore();
+      };
+
+      // A wooden plank band that follows the curved ramp, never a floating
+      // wedge over the terrain.
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#5c3a22';
+      ctx.lineWidth = 13;
+      trace();
+      ctx.stroke();
+      ctx.strokeStyle = '#a86a33';
+      ctx.lineWidth = 9;
+      trace();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(70, 44, 24, 0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let wx = ramp.x; wx < ramp.x + ramp.width; wx += 12) {
+        const sx = (wx - cameraX) * scale;
+        if (sx < -10 || sx > width + 10) continue;
+        const sy = screenGround(wx);
+        ctx.moveTo(sx, sy - 6);
+        ctx.lineTo(sx, sy + 7);
       }
+      ctx.stroke();
+      ctx.restore();
     }
 
     const arch = (course.archX - cameraX) * scale;

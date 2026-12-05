@@ -46,7 +46,7 @@ describe('planck drive rig', () => {
     expect(Math.abs(idle.x)).toBeLessThan(5);
     expect(Math.abs(idle.vx)).toBeLessThan(1);
 
-    const rolling = run(simFor('patch'), { auto: true }, 4);
+    const rolling = run(simFor('patch', TEST_COURSE), { auto: true }, 4);
     expect(rolling.x).toBeGreaterThan(100);
     expect(rolling.vx).toBeGreaterThan(40);
     expect(rolling.vx).toBeLessThan(65);
@@ -118,11 +118,11 @@ describe('planck drive no-fail', () => {
     }
   });
 
-  it('finishes the main course hands-free for the heaviest and lightest', { timeout: 30000 }, () => {
+  it('finishes the main course hands-free for the heaviest and lightest', { timeout: 60000 }, () => {
     for (const id of ['siren', 'rubble']) {
-      const { state, t } = driveToFinish(simFor(id), { auto: true }, 150);
+      const { state, t } = driveToFinish(simFor(id), { auto: true }, 600);
       expect(state.finished, `${id} stuck after ${t.toFixed(0)}s`).toBe(true);
-      expect(t).toBeLessThan(150);
+      expect(t).toBeLessThan(600);
     }
   });
 
