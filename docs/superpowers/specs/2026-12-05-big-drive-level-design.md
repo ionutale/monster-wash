@@ -14,8 +14,10 @@
 > chassis and every wheel are rigid bodies; each wheel hangs from a
 > `WheelJoint` whose motor is the throttle, whose zero-speed motor is the
 > brake, and whose spring is the suspension. Terrain is a set of static chains,
-> one per surface, at 2 cm per art unit. The painted side art rides the chassis
-> body and the wheel overlays spin from each wheel body's angular velocity.
+> one per surface, at 2 cm per art unit, sampled every five art units. The
+> painted side art rides the chassis body; the full-wheel overlays rotate at
+> the truck's true ground speed (pure rolling, so they stop dead at rest) and
+> do not squash or bob with the body.
 > The earlier custom heightfield step was replaced; the no-fail rules below
 > still hold and are covered by world-based unit tests.
 
@@ -105,10 +107,12 @@ mud put a run at **60–90 seconds**.
 | 8 | Finish | 3700–4000 | asphalt | checkered arch, confetti, auto-stop | run always ends here |
 
 The level is one continuous heightfield; zones are surface spans plus props
-(ramp, bumps, arch), so there are no seams to load. The creek is a dip, not a
-hole: every launch lands on terrain. Launch speed is clamped to the vehicle's
-top speed so the far bank is always reachable and an overshoot lands on the
-upslope, not in a pit.
+(ramp, bumps, arch), so there are no seams to load. Hills and the mud dip use
+raised sines so neighbouring zones meet with matching zero slope, the bumpy
+field fades in and out, and the jump descent is one smooth curve rather than
+straight segments meeting in a V. The creek is a dip, not a hole: every launch
+lands on terrain. Launch speed is clamped to the vehicle's top speed so the far
+bank is always reachable and an overshoot lands on the upslope, not in a pit.
 
 ## Controls and camera
 
@@ -205,12 +209,10 @@ remain, and the controls behave identically.
 - Reuse the eight 1200×800 cutouts, flipped to face right, drawn on the
   canvas with a ground shadow. Their 3/4 view is deliberate: paper-cutout
   racers, not a side-view simulation.
-- **The eye rides along.** The vehicle is a DOM layer over the canvas: a
-  wrapper holding the cutout image and the existing `Eye` component, anchored
-  with the vehicle's registry eye values and transformed (flip, slope tilt,
-  bob) as one unit. The eye keeps its blink and mood classes; it widens on a
-  jump or a big bump and is happy at the finish. The cutout is not just a
-  sprite sliding along a hill.
+- **No eye in the drive.** The vehicle is a DOM layer over the canvas: a
+  wrapper holding the cutout image and transformed (slope tilt, bob, landing
+  squash) as one unit. The cars read as plain painted vehicles; the wash keeps
+  its animated eye.
 - One handmade **Cardboard Rally** diorama for the mode: corrugated road,
   construction-paper hills, paper trees, cotton clouds, string lights and a
   cut-paper moon, generated with the local FLUX studio. The near ground is

@@ -15,8 +15,10 @@ test('drive mode launches with the chosen vehicle', async ({ page }) => {
   await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
   await expect(page.locator('img[data-side]')).toHaveAttribute('src', /siren-side\.webp/);
   await expect(page.locator('[data-wheel]')).toHaveCount(2);
-  const wheelAnimation = await page.locator('[data-wheel]').first().evaluate((el) => getComputedStyle(el).animationName);
-  expect(wheelAnimation).toContain('drive-spin');
+  const wheel = page.locator('[data-wheel]').first();
+  const wheelBefore = await wheel.evaluate((el) => el.style.transform);
+  const restAngle = Number((wheelBefore.match(/rotate\(([-\d.e]+)rad\)/) ?? [])[1] ?? 0);
+  expect(Math.abs(restAngle)).toBeLessThan(0.05);
 
   const startX = Number(await page.locator('[data-drive]').getAttribute('data-drive-x'));
   await page.waitForTimeout(1200);
@@ -25,8 +27,11 @@ test('drive mode launches with the chosen vehicle', async ({ page }) => {
   await page.locator('[data-pedal="go"]').dispatchEvent('pointerdown');
   await page.waitForTimeout(1200);
   const movedX = Number(await page.locator('[data-drive]').getAttribute('data-drive-x'));
+  const wheelAfter = await wheel.evaluate((el) => el.style.transform);
   await page.locator('[data-pedal="go"]').dispatchEvent('pointerup');
   expect(movedX).toBeGreaterThan(startX + 30);
+  expect(wheelAfter).toMatch(/rotate\(/);
+  expect(wheelAfter).not.toBe(wheelBefore);
 });
 
 test('brake slows the truck', async ({ page }) => {
@@ -42,8 +47,12 @@ test('brake slows the truck', async ({ page }) => {
   await page.locator('[data-pedal="brake"]').dispatchEvent('pointerdown');
   await page.waitForTimeout(1200);
   const speed = Number(await page.locator('[data-drive]').getAttribute('data-drive-speed'));
+  const wheelStopped = await page.locator('[data-wheel]').first().evaluate((el) => el.style.transform);
+  await page.waitForTimeout(250);
+  const wheelStillStopped = await page.locator('[data-wheel]').first().evaluate((el) => el.style.transform);
   await page.locator('[data-pedal="brake"]').dispatchEvent('pointerup');
   expect(speed).toBeLessThan(2);
+  expect(wheelStillStopped).toBe(wheelStopped);
 });
 
 test('hands-free cruise finishes the test course and can switch to the wash', async ({ page }) => {

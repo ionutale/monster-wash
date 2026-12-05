@@ -1,7 +1,6 @@
 <script>
   import { onMount, onDestroy } from 'svelte';
   import { _ } from '#lib/stores/locale.js';
-  import Eye from '../monster-wash/Eye.svelte';
   import DriveWheel from './DriveWheel.svelte';
   import PedalIcon from './PedalIcon.svelte';
   import { driveProfile } from './stats.js';
@@ -21,10 +20,10 @@
   let rootEl = $state(null);
   let canvasEl = $state(null);
   let vehicleEl = $state(null);
+  let bodyEl = $state(null);
   let progressEl = $state(null);
   let backdropEl = $state(null);
   let finished = $state(false);
-  let eyeMood = $state('idle');
 
   let ctx = null;
   let drive = null;
@@ -43,6 +42,7 @@
   let artWidth = 0;
   let artHeight = 0;
   let wheelEls = [];
+  let wheelAngles = [];
   let bob = 0;
   let bobPhase = 0;
   let landingPulse = 0;
@@ -112,7 +112,7 @@
     if (event.key === 'ArrowLeft' || event.key === 'a' || event.key === 'A') setPedal('brake', false);
   }
 
-  function update() {
+  function update(dt = 0) {
     if (!sim) return;
     const target = clamp(
       sim.x - VIEW_UNITS * 0.35,
@@ -134,23 +134,30 @@
       }
       artLift = sum / poses.length;
     }
-    const top = chassisScreenY - artHeight / 2 + bob - artLift * scale;
+    const top = chassisScreenY - artHeight / 2 - artLift * scale;
 
     if (vehicleEl) {
       vehicleEl.style.width = `${artWidth}px`;
       vehicleEl.style.height = `${artHeight}px`;
+      vehicleEl.style.transform = `translate3d(${screenX - artWidth / 2}px, ${top}px, 0) rotate(${-sim.pitch}rad)`;
+    }
+
+    if (bodyEl) {
       const squashX = 1 + 0.07 * landingPulse;
       const squashY = 1 - 0.09 * landingPulse;
-      vehicleEl.style.transform = `translate3d(${screenX - artWidth / 2}px, ${top}px, 0) rotate(${-sim.pitch}rad) scale(${squashX}, ${squashY})`;
+      bodyEl.style.transform = `translateY(${bob}px) scale(${squashX}, ${squashY})`;
     }
 
     if (drive) {
       for (let i = 0; i < wheelEls.length; i += 1) {
         const el = wheelEls[i];
-        const pose = poses[i];
-        if (!el || !pose) continue;
-        const spin = Math.abs(pose.omega) > 0.2 ? (Math.PI * 2) / Math.abs(pose.omega) : 2;
-        el.style.setProperty('--wheel-spin', `${clamp(spin, 0.07, 2)}s`);
+        const wheel = vehicle.side.wheels[i];
+        if (!el || !wheel) continue;
+        // Pure rolling: the tyre turns with the truck's ground speed, never
+        // with motor slip, and stops dead when the truck stops.
+        const radius = (wheel.size * 340) / 2;
+        wheelAngles[i] = (wheelAngles[i] ?? 0) + (sim.vx / radius) * dt;
+        el.style.transform = `rotate(${wheelAngles[i]}rad)`;
       }
     }
 
@@ -223,7 +230,7 @@
 
   function drawGround() {
     const points = [];
-    for (let sx = -40; sx <= width + 40; sx += 8) {
+    for (let sx = -40; sx <= width + 40; sx += 4) {
       const wx = cameraX + sx / scale;
       points.push([sx, screenGround(wx), wx]);
     }
@@ -367,29 +374,43 @@
     }
 
     const ramp = course.ramp;
-    if (ramp.height > 0) {
+    if (ramp.height > 0 && ramp.width > 0) {
       const rx0 = (ramp.x - cameraX) * scale;
-      const rx1 = ((ramp.x + ramp.width) - cameraX) * scale;
+      const rx1 = (ramp.x + ramp.width - cameraX) * scale;
       if (rx1 > -60 && rx0 < width + 60) {
-        const y0 = screenGround(ramp.x);
-        const y1 = screenGround(ramp.x + ramp.width);
-        ctx.fillStyle = '#a86a33';
-        ctx.beginPath();
-        ctx.moveTo(rx0, y0);
-        ctx.lineTo(rx1, y1);
-        ctx.lineTo(rx1, y1 + 50);
-        ctx.lineTo(rx0, y0 + 50);
-        ctx.closePath();
-        ctx.fill();
+        const trace = () => {
+          ctx.beginPath();
+          for (let sx = Math.max(-20, rx0); sx <= Math.min(width + 20, rx1); sx += 4) {
+            const wx = cameraX + sx / scale;
+            const sy = screenGround(wx) - 2;
+            if (sx === Math.max(-20, rx0)) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+        };
+        // A wooden plank band that follows the curved ramp, never a floating
+        // wedge over the terrain.
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#5c3a22';
+        ctx.lineWidth = 13;
+        trace();
+        ctx.stroke();
+        ctx.strokeStyle = '#a86a33';
+        ctx.lineWidth = 9;
+        trace();
+        ctx.stroke();
         ctx.strokeStyle = 'rgba(70, 44, 24, 0.5)';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        for (let i = 0; i < 6; i += 1) {
-          const t = i / 6;
-          ctx.moveTo(rx0 + (rx1 - rx0) * t, y0 + (y1 - y0) * t + 8);
-          ctx.lineTo(rx0 + (rx1 - rx0) * t, y0 + (y1 - y0) * t + 44);
+        for (let wx = ramp.x; wx < ramp.x + ramp.width; wx += 12) {
+          const sx = (wx - cameraX) * scale;
+          if (sx < -10 || sx > width + 10) continue;
+          const sy = screenGround(wx);
+          ctx.moveTo(sx, sy - 6);
+          ctx.lineTo(sx, sy + 7);
         }
         ctx.stroke();
+        ctx.restore();
       }
     }
 
@@ -453,12 +474,10 @@
     }
     if (!wasAirborne && sim.airborne) {
       onCue('jump');
-      if (!finished) eyeMood = 'happy';
     }
     if (wasAirborne && !sim.airborne) {
       onCue('land');
       landingPulse = 1;
-      if (!finished) eyeMood = 'idle';
     }
     if (!reduced && !sim.airborne) {
       bobPhase += dt * (7 + sim.vx * 0.02);
@@ -471,7 +490,7 @@
       lastMud = now;
       onCue('mud');
     }
-    update();
+    update(dt);
     spawnDust(now);
     updateParticles(dt);
     draw();
@@ -479,7 +498,6 @@
     if (sim.finished && !announced) {
       announced = true;
       finished = true;
-      eyeMood = 'happy';
       clearPedals();
       onFinish?.();
     }
@@ -491,6 +509,7 @@
     lastInput = performance.now();
     drive = createDriveSim(course, profile, vehicle);
     sim = drive.state();
+    wheelAngles = [];
     update();
     draw();
     if (rootEl) rootEl.dataset.driveReady = 'true';
@@ -524,7 +543,9 @@
   <canvas bind:this={canvasEl} aria-hidden="true"></canvas>
 
   <div class="vehicle-layer" bind:this={vehicleEl}>
-    <img src={vehicle.side.art} alt="" draggable="false" data-side />
+    <div class="vehicle-body" bind:this={bodyEl}>
+      <img src={vehicle.side.art} alt="" draggable="false" data-side />
+    </div>
     {#each vehicle.side.wheels as wheel, index (index)}
       <span
         class="drive-wheel"
@@ -538,14 +559,6 @@
         <DriveWheel id={index} />
       </span>
     {/each}
-    <div
-      class="eye-wrap"
-      style:left="{vehicle.side.eye.left * 100}%"
-      style:top="{vehicle.side.eye.top * 100}%"
-      style:width="{vehicle.side.eye.width * 100}%"
-    >
-      <Eye mood={eyeMood} />
-    </div>
   </div>
 
   <div class="progress" aria-hidden="true">
@@ -635,23 +648,23 @@
     position: relative;
     z-index: 1;
   }
+  .vehicle-body {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 50%;
+    will-change: transform;
+  }
   .drive-wheel {
     position: absolute;
     z-index: 2;
     aspect-ratio: 1;
-    animation: drive-spin var(--wheel-spin, 0.6s) linear infinite;
+    transform-origin: 50% 50%;
     will-change: transform;
   }
   .drive-wheel :global(svg) {
     display: block;
     width: 100%;
     height: 100%;
-  }
-  @keyframes drive-spin { to { transform: rotate(360deg); } }
-  .eye-wrap {
-    position: absolute;
-    z-index: 3;
-    aspect-ratio: 1;
   }
   .progress {
     position: absolute;

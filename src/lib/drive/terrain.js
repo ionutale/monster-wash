@@ -4,14 +4,16 @@
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const smoothstep = (t) => t * t * (3 - 2 * t);
 
+// Raised sine: zero slope at both ends, so neighbouring zones meet in a
+// smooth crest instead of a corner.
 function arc(x, from, to, height) {
   if (x < from || x > to) return 0;
-  return height * Math.sin(Math.PI * ((x - from) / (to - from)));
+  const t = (x - from) / (to - from);
+  return height * Math.sin(Math.PI * t) ** 2;
 }
 
 function bump(x, center, halfWidth, height) {
-  if (x < center - halfWidth || x > center + halfWidth) return 0;
-  return height * Math.sin(Math.PI * ((x - (center - halfWidth)) / (2 * halfWidth)));
+  return arc(x, center - halfWidth, center + halfWidth, height);
 }
 
 export function heightAt(course, x) {
@@ -31,18 +33,22 @@ export function heightAt(course, x) {
   // Mud: a shallow dip.
   y += arc(px, 1300, 1900, -18);
 
-  // Jump: a long ramp, then a creek dip, then the far bank.
+  // Jump: a smooth ramp up, then one continuous curved descent instead of
+  // two straight segments meeting in a sharp V.
   if (px >= 1900 && px < 2000) {
     y += 35 * smoothstep((px - 1900) / 100);
-  } else if (px >= 2000 && px < 2100) {
-    y += 35 + (-45 * ((px - 2000) / 100));
-  } else if (px >= 2100 && px < 2120) {
-    y += -10 + (10 * ((px - 2100) / 20));
+  } else if (px >= 2000 && px < 2120) {
+    const t = (px - 2000) / 120;
+    const h00 = 2 * t ** 3 - 3 * t ** 2 + 1;
+    const h10 = t ** 3 - 2 * t ** 2 + t;
+    y += 35 * h00 - 54 * h10;
   }
 
-  // Bumpy field: whoops, zero at both ends.
+  // Bumpy field: whoops, faded in and out so the field starts and ends flat.
   if (px >= 2700 && px < 3100) {
-    y += 6 * Math.sin((2 * Math.PI * (px - 2700)) / 80);
+    const t = (px - 2700) / 400;
+    const fade = clamp(t / 0.12, 0, 1) * clamp((1 - t) / 0.12, 0, 1);
+    y += 6 * Math.sin((2 * Math.PI * (px - 2700)) / 80) * smoothstep(fade);
   }
 
   // The long climb, then a plateau to the flag.

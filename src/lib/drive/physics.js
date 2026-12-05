@@ -16,7 +16,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 function buildTerrain(world, course) {
   // Sample coarsely enough to keep the chain cheap, finely enough that the
   // rounded tyres never catch on a sampled corner.
-  const step = 10;
+  const step = 5;
   let run = [];
   let runSurface = null;
 
