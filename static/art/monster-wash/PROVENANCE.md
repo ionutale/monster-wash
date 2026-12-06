@@ -347,3 +347,32 @@ Magenta flood key, white-ring peel, lower-band magenta shadow cleanup, 2px
 alpha erode, magenta/red fringe cleanup, transparent-pixel threshold, fit to
 1200×800 with 20px margins. The side view was mirrored after fitting. The wash
 mask is the cutout alpha on a white RGB layer.
+
+## Lore vehicle — Splash the monster tanker (2026-12-06)
+
+A teal cisterna tanker on oversized monster-truck tyres.
+
+### Wash cutout
+
+- Seed: 1751
+- Output: `/art/monster-wash/splash.webp`, 1200×800
+- Mask: `/art/monster-wash/splash-mask.png`, 1200×800 white silhouette
+- Prompt:
+
+> Original children's book character: a friendly monster TANKER TRUCK named Splash, unmistakably a cisterna tanker truck, three-quarter side view facing left, full body, a long cylindrical polished steel tank with ribs, a top hatch and a rear valve, a short rounded cab in warm teal and cream, four oversized chunky monster-truck tires with deep knobby treads and high lifted suspension, chrome bumper and grille, big round headlights, a coiled hose and a small ladder on the tank, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+### Drive side view
+
+- Seed: 1753
+- Output: `/art/drive/splash-side.webp`, 1200×800
+- Wheel anchors: `x 0.233 / 0.795`, `y 0.69`, `size 0.26`
+- Prompt:
+
+> Original children's book character: a friendly monster TANKER TRUCK named Splash, unmistakably a cisterna tanker truck, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, a long cylindrical polished steel tank with ribs, a top hatch and a rear valve, a short rounded cab in warm teal and cream, two huge circular monster-truck wheels with deep knobby treads and high lifted suspension, chrome bumper and grille, big round headlights, a coiled hose and a small ladder on the tank, empty window pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+### Processing
+
+Magenta flood key, white-ring peel, lower-band shadow removal, 2px alpha
+erode, magenta/red fringe cleanup, transparent-pixel threshold, fit to
+1200×800 with 20px margins. The wash mask is the cutout alpha on a white RGB
+layer.

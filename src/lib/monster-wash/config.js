@@ -131,6 +131,14 @@ export const VEHICLES = Object.freeze([
     art: '/art/monster-wash/rumble.webp',
     mask: '/art/monster-wash/rumble-mask.png',
     side: side('rumble', [{ x: 0.227, y: 0.724, size: 0.25 }, { x: 0.796, y: 0.729, size: 0.25 }])
+  }),
+  Object.freeze({
+    id: 'splash',
+    name: 'Splash',
+    label: 'Splash the monster tanker truck',
+    art: '/art/monster-wash/splash.webp',
+    mask: '/art/monster-wash/splash-mask.png',
+    side: side('splash', [{ x: 0.233, y: 0.69, size: 0.26 }, { x: 0.795, y: 0.69, size: 0.26 }])
   })
 ]);
 
