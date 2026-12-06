@@ -98,7 +98,8 @@ test('the picker offers every vehicle and Spark is washable', async ({ page }) =
   await expect(page.locator('[data-vehicle="patch"]')).toBeVisible();
   await expect(page.locator('[data-vehicle="sarge"]')).toBeAttached();
   await expect(page.locator('[data-vehicle="rubble"]')).toBeAttached();
-  await expect(page.locator('[data-vehicle]')).toHaveCount(8);
+  await expect(page.locator('[data-vehicle="taxi"]')).toBeAttached();
+  await expect(page.locator('[data-vehicle]')).toHaveCount(9);
 
   await page.locator('[data-vehicle="spark"]').click();
   await expect(root(page)).toHaveAttribute('data-vehicle', 'spark');
@@ -117,15 +118,15 @@ test('the picker scrolls to the last vehicle at 320px', async ({ page }) => {
   const cards = page.locator('.cards');
   await expect(cards).toHaveCSS('overflow-y', 'auto');
 
-  const rubble = page.locator('[data-vehicle="rubble"]');
-  await rubble.scrollIntoViewIfNeeded();
-  await expect(rubble).toBeVisible();
-  await rubble.click();
+  const taxi = page.locator('[data-vehicle="taxi"]');
+  await taxi.scrollIntoViewIfNeeded();
+  await expect(taxi).toBeVisible();
+  await taxi.click();
 
-  await expect(root(page)).toHaveAttribute('data-vehicle', 'rubble');
+  await expect(root(page)).toHaveAttribute('data-vehicle', 'taxi');
   await expect(page.locator('[data-rub-surface]')).toHaveAttribute(
     'aria-label',
-    'Rubble the monster dump truck'
+    'Cabby the monster taxi'
   );
 });
 

@@ -5,7 +5,7 @@
 **Route:** `/` as a second mode
 
 > **Implementation note (2026-12-05):** the drive ships as **Cardboard
-> Rally**: a handmade cardboard diorama backdrop, side-view art for all eight
+> Rally**: a handmade cardboard diorama backdrop, side-view art for all nine
 > vehicles with separate spinning wheels, and manual GO/BRAKE with a
 > four-second auto-start. Jump/land/mud/finish cues ship; a continuous engine
 > hum was left for a later audio pass, and the existing mute governs every cue.
@@ -35,7 +35,7 @@ same audience as the wash: ages 2–5, portrait, no fail, no reading needed.
 
 ## Why
 
-The garage has eight painted vehicles. The wash gives each one a five-step
+The garage has nine painted vehicles. The wash gives each one a five-step
 routine; a drive gives the collection a second, faster kind of play and a
 reason to try every vehicle. It reuses the strongest asset — the cutouts —
 without new vehicle art.
@@ -43,7 +43,7 @@ without new vehicle art.
 ## Goals
 
 - One big level, roughly 1.5–2 minutes, with a clear start and a finish flag.
-- All eight vehicles playable, each meaningfully different.
+- All nine vehicles playable, each meaningfully different.
 - Street, rolling hills, mud, a ramp jump, ice, a bumpy field and a steep
   climb, with a no-fail path through every one.
 - Painted look consistent with the wash, reusing the cutouts.
@@ -151,6 +151,7 @@ Each vehicle gets 1–5 values. They are readable, not simulated:
 | Patch | 4 | 4 | 3 | 3 | quick and balanced |
 | Sarge | 2 | 3 | 3 | 5 | torquey, heavy |
 | Rubble | 2 | 2 | 4 | 5 | very heavy, strong brakes |
+| Cabby | 4 | 5 | 4 | 2 | quick, nimble city cab |
 
 Mapping to physics (tunable):
 

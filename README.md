@@ -1,6 +1,6 @@
 # Monster Wash
 
-A no-fail game for ages 2–5 with two ways to play. **Wash** eight painted monster vehicles — Grumble, Spark, Siren, Bumble, Scoop, Patch, Sarge and Rubble — with **Suds → Scrub → Rinse → Dry → Shine**, or pick the same vehicle and **drive** one big side-scrolling level through street, hills, mud, a ramp, ice, bumps and a climb.
+A no-fail game for ages 2–5 with two ways to play. **Wash** nine painted monster vehicles — Grumble, Spark, Siren, Bumble, Scoop, Patch, Sarge, Rubble and Cabby — with **Suds → Scrub → Rinse → Dry → Shine**, or pick the same vehicle and **drive** one big side-scrolling level through street, hills, mud, a ramp, ice, bumps and a climb.
 
 **Play:** https://monster-wash.vercel.app
 
@@ -21,12 +21,12 @@ The launch picker has **Wash** and **Drive** tabs over the same garage.
 
 **Wash** is the five-step hands-on car wash at Monster Motors.
 
-**Drive** is one big 4000-unit side-scrolling course inside a hand-built cardboard diorama: a street start, rolling hills, a mud bog, a ramp jump, an ice patch, a bumpy field and a steep climb to a finish arch. Each vehicle gets a true side view with its own spinning wheels, plus top speed, acceleration, brake and weight. **GO** accelerates, **BRAKE** stops; after four seconds with no input the truck auto-starts so a child can never dead-end. A 48px garage button returns to the picker at any time.
+**Drive** is one big 20,000-unit side-scrolling course (five 4000-unit sections) inside a hand-built cardboard diorama: a street start, rolling hills, a mud bog, a ramp jump, an ice patch, a bumpy field and a steep climb to a finish arch. Each vehicle gets a true side view with its own spinning wheels, plus top speed, acceleration, brake and weight. **GO** accelerates, **BRAKE** stops; after four seconds with no input the truck auto-starts so a child can never dead-end. A 48px garage button returns to the picker at any time.
 
 ## What makes it work
 
 - **No fail state.** One active tool, a ghost hand after a few idle seconds, an idle fallback that finishes a step after 8 seconds, and victory buttons to replay or pick the other truck.
-- **A small garage.** Eight vehicles on the launch picker, each with its own painted cutout, silhouette mask, eye anchor and name. Victory offers **next truck** as well as **wash again**.
+- **A small garage.** Nine vehicles on the launch picker, each with its own painted cutout, silhouette mask, eye anchor and name. Victory offers **next truck** as well as **wash again**.
 - **Every step is hands-on.** Soap, brush, hose, dryer and cloth follow the finger and change the truck under it: foam blooms, mud lifts, water flies, droplets vanish, sparkles follow the cloth.
 - **A driving adventure.** Side-view vehicles with spinning wheels, a cardboard world with paper trees, tape and string lights, and no dead ends: idle auto-start, ramp, mud cap and stall assist. Vehicles feel different through four readable stats.
 - **A real reveal.** Foam, water, dryer droplets, sparkles, a happy eye, confetti, and a short victory lap (skipped under reduced motion).
@@ -43,7 +43,7 @@ The launch picker has **Wash** and **Drive** tabs over the same garage.
 
 ## Art
 
-All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The backgrounds, all eight vehicle cutouts, silhouette masks, eye anchors and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup, Spark a classic pumper, Siren a four-door black-and-white cruiser, Bumble a long teal city bus, Scoop a pastel ice cream van with a roof cone, Patch a cream-and-red ambulance with a box body, Sarge an olive cargo truck under a canvas tarp, and Rubble a yellow construction dump truck. All windshields are empty; the eye is a separate SVG overlay. The drive uses new side-view cutouts for all eight vehicles, spinning wheel overlays and a handmade Cardboard Rally diorama behind the canvas.
+All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The backgrounds, all nine vehicle cutouts, silhouette masks, eye anchors and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup, Spark a classic pumper, Siren a four-door black-and-white cruiser, Bumble a long teal city bus, Scoop a pastel ice cream van with a roof cone, Patch a cream-and-red ambulance with a box body, Sarge an olive cargo truck under a canvas tarp, Rubble a yellow construction dump truck, and Cabby a golden-yellow checker taxi. All windshields are empty; the eye is a separate SVG overlay. The drive uses new side-view cutouts for all nine vehicles, spinning wheel overlays and a handmade Cardboard Rally diorama behind the canvas.
 
 ## Tests
 

@@ -292,3 +292,34 @@ Processed with the same flood-key, shadow cleanup, 2px alpha erode and fit to
 face right. Wheel centres and the eye anchor are recorded per vehicle in
 `src/lib/monster-wash/config.js`; the wheels are separate DOM overlays so they
 spin with speed.
+
+
+## Lore vehicle — Cabby the monster taxi (2026-12-06)
+
+A ninth garage vehicle. The wash uses a 3/4 cutout; the drive uses a mirrored
+side view so Cabby faces right.
+
+### Wash cutout
+
+- Seed: 1721
+- Source: 1216×832 PNG, flat magenta field
+- Output: `/art/monster-wash/taxi.webp`, 1200×800
+- Mask: `/art/monster-wash/taxi-mask.png`, 1200×800 white silhouette
+- Prompt:
+
+> Original children's book character: a friendly monster TAXI named Cabby, unmistakably a classic yellow city taxi cab, three-quarter side view facing left, full body, four oversized chunky wheels with dark treads, golden-yellow body with a black-and-white checker band along the side, a small blank amber roof light box with no lettering, a chrome fare meter on the dash, chrome bumpers and grille, big round headlights, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+### Drive side view
+
+- Seed: 1731, mirrored to face right
+- Output: `/art/drive/taxi-side.webp`, 1200×800
+- Wheel anchors: `x 0.226 / 0.777`, `y 0.749 / 0.754`, `size 0.21`
+- Prompt:
+
+> Original children's book character: a friendly monster TAXI named Cabby, unmistakably a classic yellow city taxi cab, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, two big circular wheels, golden-yellow body with a black-and-white checker band along the side, a small blank amber roof light box with no lettering, chrome bumpers and grille, big round headlights, empty window pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+### Processing
+
+Magenta flood key, white-ring peel, 2px alpha erode, magenta fleck
+cleanup, fit to 1200×800 with 20px margins. The side view was mirrored after
+fitting. The wash mask is the cutout alpha on a white RGB layer.
