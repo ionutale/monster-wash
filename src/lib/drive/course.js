@@ -17,12 +17,12 @@ const SEGMENTS = 5;
 const SEGMENT_SPANS = Object.freeze([
   span(0, 600, 'asphalt'),
   span(600, 1300, 'grass'),
-  span(1300, 1450, 'mud'),
-  span(1450, 1650, 'wood'),
-  span(1650, 1900, 'mud'),
-  span(1900, 2300, 'grass'),
-  span(2300, 2700, 'ice'),
-  span(2700, 3700, 'grass'),
+  span(1300, 1400, 'mud'),
+  span(1400, 2400, 'wood'),
+  span(2400, 2700, 'mud'),
+  span(2700, 2920, 'grass'),
+  span(2920, 3200, 'ice'),
+  span(3200, 3700, 'grass'),
   span(3700, 4000, 'asphalt')
 ]);
 
@@ -38,12 +38,12 @@ for (let lap = 0; lap < SEGMENTS; lap += 1) {
 }
 
 const bridges = Array.from({ length: SEGMENTS }, (_, lap) =>
-  Object.freeze({ x: 1450 + lap * SEGMENT_LENGTH, width: 200 })
+  Object.freeze({ x: 1400 + lap * SEGMENT_LENGTH, width: 1000 })
 );
 
 const ramps = Array.from({ length: SEGMENTS }, (_, lap) =>
   Object.freeze({
-    x: 1900 + lap * SEGMENT_LENGTH,
+    x: 2700 + lap * SEGMENT_LENGTH,
     width: 100,
     height: 35,
     angle: 22

@@ -73,7 +73,7 @@ describe('planck drive rig', () => {
 
   it('gives less grip on ice than on asphalt', () => {
     const asphalt = simFor('siren');
-    const ice = simFor('siren', MAIN_COURSE, 2500);
+    const ice = simFor('siren', MAIN_COURSE, 3000);
     run(asphalt, {}, 0.5);
     run(ice, {}, 0.5);
     const asphaltSpeed = run(asphalt, { go: true }, 1).vx;
@@ -82,7 +82,7 @@ describe('planck drive rig', () => {
   });
 
   it('launches off the ramp and lands back on the course', () => {
-    const sim = simFor('siren', MAIN_COURSE, 1850);
+    const sim = simFor('siren', MAIN_COURSE, 2650);
     let sawAir = false;
     for (let i = 0; i < 60 * 5; i += 1) {
       sim.step({ go: true }, DT);

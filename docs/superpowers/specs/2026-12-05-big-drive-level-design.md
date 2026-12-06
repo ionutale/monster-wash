@@ -99,11 +99,11 @@ only GO accelerates; releasing it coasts down to a stop.
 |---|---|---|---|---|---|
 | 1 | Street start | 0–600 | asphalt | learn GO and BRAKE; one speed bump | flat run-out |
 | 2 | Rolling hills | 600–1300 | grass | three slopes, each steeper; weight and acceleration matter | shallow crests |
-| 3 | Mud bog | 1300–1900 | mud | speed capped and drag; heavy vehicles push through, light ones skim | mud ends in a flat pull-out |
-| 4 | Ramp jump | 1900–2300 | wood ramp / grass | launch over a creek dip; speed sets distance | the dip is continuous terrain: short jumps land in it and climb out, long jumps reach the far bank |
-| 5 | Ice patch | 2300–2700 | ice | low grip; brake and weight show up | short and flat |
-| 6 | Bumpy field | 2700–3100 | grass | whoops bounce the suspension; lighter vehicles hop more | bumps shrink to a stop |
-| 7 | Steep climb | 3100–3700 | grass | the long hill; acceleration vs weight | stall assist after 1.5 s |
+| 3 | Mud bog + bridge | 1300–2700 | mud / wood | 100 units of mud, a 1000-unit wooden bridge, then 300 units of mud; heavy vehicles push through | the bridge is a clean crossing; mud remains on both banks |
+| 4 | Ramp jump | 2700–2920 | wood ramp / grass | launch over a creek dip; speed sets distance | the dip is continuous terrain: short jumps land in it and climb out, long jumps reach the far bank |
+| 5 | Ice patch | 2920–3200 | ice | low grip; brake and weight show up | short and flat |
+| 6 | Bumpy field | 3200–3400 | grass | whoops bounce the suspension; lighter vehicles hop more | bumps shrink to a stop |
+| 7 | Steep climb | 3400–3700 | grass | the short, steep hill; acceleration vs weight | stall assist after 1.5 s |
 | 8 | Finish | 3700–4000 | asphalt | checkered arch, confetti, auto-stop | run always ends here |
 
 The level is one continuous heightfield; zones are surface spans plus props
@@ -230,9 +230,10 @@ are reduced to a trickle, and the finish has no confetti. The truck remains, and
   not a road wheel, so it does not spin.
 - The brake pedal shows a stop hand and GO an accelerator pedal, both drawn
   as SVG icons in the game's cut-paper style.
-- Each 4000-unit section carries a wooden bridge over the middle of its mud
-  bog. The deck is a wood surface, so the truck crosses without sinking; the
-  mud before and after the bridge still drags, dirt and splashes.
+- Each 4000-unit section carries a 1000-unit wooden bridge through a wider
+  mud bog: 100 units of mud, a long clean bridge, then 300 units of mud. The
+  deck is a wood surface, so the truck crosses without sinking; the mud on
+  both banks still drags, dirt and splashes.
 - Mud is tactile: wheels sink 10% of their diameter, throw mud clods from the
   rear wheels, and the truck accumulates brown splats and a muddy tint that
   stay until the next run. A foreground mud strip hides the sunken tyre.

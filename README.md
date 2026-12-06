@@ -21,7 +21,7 @@ The launch picker has **Wash** and **Drive** tabs over the same garage.
 
 **Wash** is the five-step hands-on car wash at Monster Motors.
 
-**Drive** is one big 20,000-unit side-scrolling course (five 4000-unit sections) inside a hand-built cardboard diorama: a street start, rolling hills, a mud bog, a ramp jump, an ice patch, a bumpy field and a steep climb to a finish arch. Each vehicle gets a true side view with its own spinning wheels, plus top speed, acceleration, brake and weight. **GO** accelerates, **BRAKE** stops and holds; let go of GO and the truck coasts down to a stop. It never accelerates on its own. A 48px garage button returns to the picker at any time.
+**Drive** is one big 20,000-unit side-scrolling course (five 4000-unit sections) inside a hand-built cardboard diorama: a street start, rolling hills, a mud bog crossed by a 1000-unit wooden bridge, a ramp jump, an ice patch, a bumpy field and a steep climb to a finish arch. Each vehicle gets a true side view with its own spinning wheels, plus top speed, acceleration, brake and weight. **GO** accelerates, **BRAKE** stops and holds; let go of GO and the truck coasts down to a stop. It never accelerates on its own. A 48px garage button returns to the picker at any time.
 
 ## What makes it work
 

@@ -30,29 +30,29 @@ function segmentHeight(px) {
   y += arc(px, 1040, 1300, 45);
 
   // Mud: a shallow dip.
-  y += arc(px, 1300, 1900, -18);
+  y += arc(px, 1300, 2700, -18);
 
   // Jump: a smooth ramp up, then one continuous curved descent instead of
   // two straight segments meeting in a sharp V.
-  if (px >= 1900 && px < 2000) {
-    y += 35 * smoothstep((px - 1900) / 100);
-  } else if (px >= 2000 && px < 2120) {
-    const t = (px - 2000) / 120;
+  if (px >= 2700 && px < 2800) {
+    y += 35 * smoothstep((px - 2700) / 100);
+  } else if (px >= 2800 && px < 2920) {
+    const t = (px - 2800) / 120;
     const h00 = 2 * t ** 3 - 3 * t ** 2 + 1;
     const h10 = t ** 3 - 2 * t ** 2 + t;
     y += 35 * h00 - 54 * h10;
   }
 
   // Bumpy field: whoops, faded in and out so the field starts and ends flat.
-  if (px >= 2700 && px < 3100) {
-    const t = (px - 2700) / 400;
+  if (px >= 3200 && px < 3400) {
+    const t = (px - 3200) / 200;
     const fade = clamp(t / 0.12, 0, 1) * clamp((1 - t) / 0.12, 0, 1);
-    y += 6 * Math.sin((2 * Math.PI * (px - 2700)) / 80) * smoothstep(fade);
+    y += 6 * Math.sin((2 * Math.PI * (px - 3200)) / 80) * smoothstep(fade);
   }
 
   // The long climb, then a plateau to the flag.
-  if (px >= 3100) {
-    const t = clamp((px - 3100) / 600, 0, 1);
+  if (px >= 3400) {
+    const t = clamp((px - 3400) / 300, 0, 1);
     y += 120 * smoothstep(t);
   }
 
