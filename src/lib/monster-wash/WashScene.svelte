@@ -5,7 +5,6 @@
   import { brushPath, brushRadius, makeSplats } from './dirt.js';
   import { maskGridFromAlpha, isOnMask } from './mask.js';
   import { createParticleField } from './particles.js';
-  import Eye from './Eye.svelte';
   import GhostHand from './GhostHand.svelte';
   import ToolProp from './ToolProp.svelte';
 
@@ -40,7 +39,6 @@
   let shine = $state(false);
   let shower = $state(false);
   let shiver = $state(false);
-  let eyeMood = $state('idle');
 
   let maskImg = null;
   let maskGrid = null;
@@ -379,26 +377,22 @@
       lastFoamAt = 0;
       foamOpacity = 1;
       dirtFade = 1;
-      eyeMood = 'idle';
       return;
     }
 
     if (step.mode === 'scrub') {
       foamOpacity = 1;
       dirtFade = 1;
-      eyeMood = 'scrub';
       return;
     }
 
     if (step.mode === 'rinse') {
       foamOpacity = 1;
-      eyeMood = 'rinse';
       return;
     }
 
     if (step.mode === 'dry') {
       drawDroplets();
-      eyeMood = 'dry';
       shiver = true;
       later(() => { shiver = false; }, 700);
       return;
@@ -406,7 +400,6 @@
 
     lastSparkleAt = 0;
     clearDetail();
-    eyeMood = 'idle';
   }
 
   function completeStep(id) {
@@ -437,14 +430,12 @@
     if (id === 'dry') {
       clearDetail();
       shiver = false;
-      eyeMood = 'idle';
       return;
     }
 
     if (id === 'shine') {
       shine = true;
       clearDetail();
-      eyeMood = 'happy';
       field?.burst('sparkle', { x: 0.5, y: 0.4, count: 28 });
       later(() => field?.burst('sparkle', { x: 0.35, y: 0.32, count: 18 }), 180);
       later(() => field?.burst('sparkle', { x: 0.66, y: 0.34, count: 18 }), 360);
@@ -641,7 +632,6 @@
       shine = false;
       shower = false;
       shiver = false;
-      eyeMood = 'idle';
       toolX = 62;
       toolY = 62;
       toolTilt = 0;
@@ -733,9 +723,6 @@
     field?.stop();
   });
 
-  const eyeMoodForScene = $derived(
-    wash.phase === 'victory' ? 'happy' : eyeMood
-  );
 </script>
 
 <div
@@ -783,14 +770,6 @@
     <div class="gloss" style:opacity={glossOpacity} aria-hidden="true"></div>
     <div class="headlight one" class:on={shine} aria-hidden="true"></div>
     <div class="headlight two" class:on={shine} aria-hidden="true"></div>
-    <div
-      class="eye-wrap"
-      style:left="{vehicle.eye.left * 100}%"
-      style:top="{vehicle.eye.top * 100}%"
-      style:width="{vehicle.eye.width * 100}%"
-    >
-      <Eye mood={eyeMoodForScene} />
-      </div>
     </div>
   </div>
 
@@ -911,11 +890,6 @@
   .headlight.on { opacity: 1; }
   .headlight.one { left: 7%; top: 50%; }
   .headlight.two { left: 15%; top: 49%; }
-  .eye-wrap {
-    position: absolute;
-    aspect-ratio: 1;
-    pointer-events: none;
-  }
   .water-sheet {
     position: absolute;
     inset: 0;

@@ -26,10 +26,10 @@ The launch picker has **Wash** and **Drive** tabs over the same garage.
 ## What makes it work
 
 - **No fail state.** One active tool, a ghost hand after a few idle seconds, an idle fallback that finishes a step after 8 seconds, and victory buttons to replay or pick the other truck.
-- **A small garage.** Ten vehicles on the launch picker, each with its own painted cutout, silhouette mask, eye anchor and name. Victory offers **next truck** as well as **wash again**.
+- **A small garage.** Ten vehicles on the launch picker, each with its own painted cutout, silhouette mask and name. Victory offers **next truck** as well as **wash again**.
 - **Every step is hands-on.** Soap, brush, hose, dryer and cloth follow the finger and change the truck under it: foam blooms, mud lifts, water flies, droplets vanish, sparkles follow the cloth.
 - **A driving adventure.** Side-view vehicles with spinning wheels, a cardboard world with paper trees, tape and string lights, and ramp, mud cap, coast-to-stop and stall assist while GO is held. Vehicles feel different through four readable stats.
-- **A real reveal.** Foam, water, dryer droplets, sparkles, a happy eye, confetti, and a short victory lap (skipped under reduced motion).
+- **A real reveal.** Foam, water, dryer droplets, sparkles, confetti, and a short victory lap (skipped under reduced motion).
 - **Toddler sizing.** 64px targets, five columns on a phone, three plus two at 320px, and a portrait-first composition.
 - **Sound that respects the mute.** Every cue is synthesized; a speaker button sits in the top corner.
 - **Six locales.** English, Italian, Romanian, German, French and Chinese strings are included.
@@ -37,13 +37,13 @@ The launch picker has **Wash** and **Drive** tabs over the same garage.
 ## Stack
 
 - SvelteKit 3 + Svelte 5, static adapter, PWA via `@vite-pwa/sveltekit`
-- Canvas 2D for the wash effects, the cardboard drive world and the ground; a DOM layer carries the side-view vehicle, spinning wheels and eye
+- Canvas 2D for the wash effects, the cardboard drive world and the ground; a DOM layer carries the side-view vehicle and spinning wheels
 - Web Audio for all sound
 - Vitest for unit/behavioral tests, Playwright for browser tests
 
 ## Art
 
-All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The backgrounds, all ten vehicle cutouts, silhouette masks, eye anchors and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup, Spark a classic pumper, Siren a four-door black-and-white cruiser, Bumble a long teal city bus, Scoop a pastel ice cream van with a roof cone, Patch a cream-and-red ambulance with a box body, Sarge an olive cargo truck under a canvas tarp, Rubble a yellow construction dump truck, Cabby a golden-yellow checker taxi, and Rumble a yellow school bus on huge monster-truck tyres. All windshields are empty; the eye is a separate SVG overlay. The drive uses new side-view cutouts for all ten vehicles, spinning wheel overlays and a handmade Cardboard Rally diorama behind the canvas.
+All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The backgrounds, all ten vehicle cutouts, silhouette masks and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup, Spark a classic pumper, Siren a four-door black-and-white cruiser, Bumble a long teal city bus, Scoop a pastel ice cream van with a roof cone, Patch a cream-and-red ambulance with a box body, Sarge an olive cargo truck under a canvas tarp, Rubble a yellow construction dump truck, Cabby a golden-yellow checker taxi, and Rumble a yellow school bus on huge monster-truck tyres. In this repo, “monster” means oversized wheels — not a creature or a face. All windshields are empty; there are no eye overlays. The drive uses new side-view cutouts for all ten vehicles, spinning wheel overlays and a handmade Cardboard Rally diorama behind the canvas.
 
 ## Tests
 
@@ -66,15 +66,15 @@ vercel deploy --prod
 
 | Path | Responsibility |
 |---|---|
-| `src/lib/monster-wash/config.js` | Steps, timing, particle budgets, vehicle registry and eye anchors |
+| `src/lib/monster-wash/config.js` | Steps, timing, particle budgets, vehicle registry and wheel anchors |
 | `src/lib/monster-wash/washMachine.js` | Pure five-step state machine and work meter |
-| `src/lib/monster-wash/WashScene.svelte` | Painted stage, dirt/foam/detail canvases, rub engine, tool prop, eye |
+| `src/lib/monster-wash/WashScene.svelte` | Painted stage, dirt/foam/detail canvases, rub engine and tool prop |
 | `src/lib/monster-wash/VehiclePicker.svelte` | Launch picker, Wash/Drive tabs and one card per vehicle |
 | `src/lib/drive/stats.js` | Vehicle drive stats and derived handling values |
 | `src/lib/drive/course.js` | The big course, its surfaces and the compact test course |
 | `src/lib/drive/terrain.js` | Height, slope, surface and progress sampling |
 | `src/lib/drive/physics.js` | Pure cruise, pedals, surfaces, jump, finish and stall assist |
-| `src/lib/drive/DriveScene.svelte` | Cardboard canvas world, camera, side-view vehicle, spinning wheels, eye, pedals, garage |
+| `src/lib/drive/DriveScene.svelte` | Cardboard canvas world, camera, side-view vehicle, spinning wheels, pedals, garage |
 | `src/lib/monster-wash/mask.js` | Truck-silhouette alpha grid |
 | `src/lib/monster-wash/ToolProp.svelte` | Sponge, brush, hose, dryer and cloth props |
 | `src/lib/monster-wash/particles.js` | Canvas particle field |

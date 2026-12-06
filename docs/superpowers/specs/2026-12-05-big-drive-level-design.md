@@ -195,8 +195,7 @@ Mapping to physics (tunable):
 
 When `prefers-reduced-motion` is set: the camera snaps rather than lerps,
 the vehicle does not bob or squash (it still tilts to the slope), particles
-are reduced to a trickle, and the finish has no confetti. The truck and eye
-remain, and the controls behave identically.
+are reduced to a trickle, and the finish has no confetti. The truck remains, and the controls behave identically.
 
 ## Mode entry and flow
 
@@ -214,10 +213,10 @@ remain, and the controls behave identically.
 - Reuse the eight 1200×800 cutouts, flipped to face right, drawn on the
   canvas with a ground shadow. Their 3/4 view is deliberate: paper-cutout
   racers, not a side-view simulation.
-- **No eye in the drive.** The vehicle is a DOM layer over the canvas: a
-  wrapper holding the cutout image and transformed (slope tilt, bob, landing
-  squash) as one unit. The cars read as plain painted vehicles; the wash keeps
-  its animated eye.
+- **No eye overlays.** The vehicle is a DOM layer over the canvas: a wrapper
+  holding the cutout image and transformed (slope tilt, bob, landing squash)
+  as one unit. All vehicles read as plain painted vehicles with empty
+  windshields; there are no eyes in the wash or the drive.
 - One handmade **Cardboard Rally** diorama for the mode: corrugated road,
   construction-paper hills, paper trees, cotton clouds, string lights and a
   cut-paper moon, generated with the local FLUX studio. The near ground is
@@ -227,8 +226,7 @@ remain, and the controls behave identically.
   full-wheel overlay per road wheel that spins with the wheel body. The
   overlay includes tyre, tread and hub, is sized to cover the painted wheel,
   and leaves no dirt or static painted tyre showing. Sarge's spare is cargo,
-  not a road wheel, so it does not spin. The eye rides in the side window,
-  anchored per vehicle.
+  not a road wheel, so it does not spin.
 - The brake pedal shows a stop hand and GO an accelerator pedal, both drawn
   as SVG icons in the game's cut-paper style.
 - Each 4000-unit section carries a wooden bridge over the middle of its mud
@@ -260,7 +258,7 @@ src/lib/drive/
   starts the active mode.
 - `DriveScene` takes the vehicle, a course and callbacks (`onFinish`,
   `onExit`), and uses the registry art. The canvas draws the world; a
-  positioned wrapper draws the cutout and eye, transformed to match the
+  positioned wrapper draws the cutout, transformed to match the
   simulation.
 - The wash path is untouched; `WashScene` keeps its current props.
 - A `?drive=test` query selects a short test course for browser tests; the

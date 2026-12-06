@@ -24,7 +24,7 @@
 
 > Original children's book character: a friendly rusty monster truck named Grumble, three-quarter side view facing left, full body, six oversized chunky wheels with muddy treads, squat rust-gold and teal patchwork body, small antlers, jagged metal tooth grille, empty dark windshield pane with no eye and no face, stubby exhaust pipe, scratches and dents, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground shadow, no text, no logos, no people, centered with generous margin, cute not scary.
 
-The generator returned a four-wheel pickup rather than a six-wheel rig; the four-wheel version was approved at the art gate. The windshield is empty; the eye is a separate SVG overlay.
+The generator returned a four-wheel pickup rather than a six-wheel rig; the four-wheel version was approved at the art gate. The windshield is empty; there is no eye or face.
 
 ## Processing
 
@@ -68,12 +68,11 @@ magick bg-firestation-flux.png -resize '1080x1920^' -gravity center -extent 1080
 - Source: 1216×832 PNG, 3:2, flat magenta field
 - Output: `spark.webp`, 1200×800 transparent canvas, 166 KB
 - Mask: `spark-mask.png`, 1200×800 white silhouette with alpha, 40 KB
-- Eye anchor: left 0.335, top 0.17, width 0.14
 - Prompt:
 
 > Original children's book character: a friendly monster FIRE ENGINE, unmistakably a classic fire truck, three-quarter side view facing left, full body, long bright scarlet-red body, cream-white roof, a wide cream stripe along the side, chrome front bumper, tall chrome grille, big round headlights, a long silver extension ladder mounted along the whole roof, a red-and-chrome beacon light bar on the cab roof, a large brass fire bell, a coiled white fire hose with a big brass nozzle on the side, four oversized chunky dark tires with red hubs, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no logos, no people, centered with generous margin, cute not scary. Classic American pumper, boxy water tank body behind the cab, equipment compartments with chrome latches.
 
-This is Spark, the second washable vehicle. Grumble remains the four-wheel pickup; Spark is a distinctly longer, boxier pumper with a chrome ladder, beacons and hose reel so the fire-truck read survives at small sizes. The windshield is empty; the eye is the same separate SVG overlay, anchored to Spark's windshield.
+This is Spark, the second washable vehicle. Grumble remains the four-wheel pickup; Spark is a distinctly longer, boxier pumper with a chrome ladder, beacons and hose reel so the fire-truck read survives at small sizes. The windshield is empty; there is no eye or face.
 
 ```bash
 # Key the flat magenta, trim, erode 2px of fringe, drop key flecks, fit to 1200×800.
@@ -89,7 +88,6 @@ magick -size 1200x800 xc:white /tmp/mw-spark-alpha.png -alpha off -compose CopyO
 - Source: 1216×832 PNG, 3:2, flat magenta field
 - Output: `siren.webp`, 1200×800 transparent canvas, 103 KB
 - Mask: `siren-mask.png`, 1200×800 white silhouette with alpha, 29 KB
-- Eye anchor: left 0.385, top 0.32, width 0.13
 - Prompt:
 
 > Original children's book character: a friendly monster POLICE CAR, unmistakably a classic American police sedan, four-door saloon car, long enclosed passenger cabin with two side windows, a closed rear trunk with a flat lid, absolutely no pickup bed, no truck bed, no cargo bed, no open rear. Three-quarter side view facing left, full body, four oversized chunky wheels with dark treads, black body with a cream-white roof and cream-white front and rear doors, the classic black-and-white police sedan, a big glowing red-and-blue police light bar on the roof, chrome front bumper and tall chrome grille, big round headlights, a chrome spotlight beside the windshield, a star-shaped police badge on the front door with no lettering, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no logos, no people, centered with generous margin, cute not scary.
@@ -128,7 +126,6 @@ magick bg-proposal-motors-flux.png -resize '1080x1920^' -gravity center -extent 
 - Source: 1216×832 PNG, 3:2, flat magenta field
 - Output: `bumble.webp`, 1200×800 transparent canvas, 115 KB
 - Mask: `bumble-mask.png`, 1200×800 white silhouette with alpha, 31 KB
-- Eye anchor: left 0.20, top 0.28, width 0.14
 - Prompt:
 
 > Original children's book character: a friendly monster CITY BUS, unmistakably a city bus, long boxy passenger body, three-quarter side view facing left, full body, a row of big side windows, a folding front door and a rear door, a large empty windshield pane with no eye and no face, a blank destination sign above the windshield with no lettering, four oversized chunky wheels with dark treads, deep teal body with a cream roof and a warm coral beltline stripe, chrome front and rear bumpers, big round headlights, a small roof vent, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no logos, no people, centered with generous margin, cute not scary.
@@ -150,7 +147,6 @@ magick -size 1200x800 xc:white /tmp/mw-bumble-alpha.png -alpha off -compose Copy
 - Source: 1216×832 PNG, 3:2, flat magenta field
 - Output: `scoop.webp`, 1200×800 transparent canvas, 81 KB
 - Mask: `scoop-mask.png`, 1200×800 white silhouette with alpha, 29 KB
-- Eye anchor: left 0.29, top 0.34, width 0.12
 - Prompt:
 
 > Original children's book character: a friendly monster ICE CREAM TRUCK, unmistakably an ice cream van, three-quarter side view facing left, full body, boxy step-van body, a big open serving window on the side with a striped awning, a giant soft-serve ice cream cone mounted on the roof, a small menu board with no lettering, colorful bunting, four oversized chunky wheels with dark treads, chrome front bumper, big round headlights, cream body with pastel pink and mint panels and a pink-and-white striped awning, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no logos, no people, centered with generous margin, cute not scary.
@@ -173,7 +169,6 @@ magick -size 1200x800 xc:white /tmp/mw-scoop-alpha.png -alpha off -compose CopyO
 - Source: 1216×832 PNG, 3:2, flat magenta field
 - Output: `patch.webp`, 1200×800 transparent canvas, 100 KB
 - Mask: `patch-mask.png`, 1200×800 white silhouette with alpha, 31 KB
-- Eye anchor: left 0.31, top 0.26, width 0.14
 - Prompt:
 
 > Original children's book character: a friendly monster AMBULANCE, unmistakably an ambulance, three-quarter side view facing left, full body, boxy van with a tall rear patient compartment, cream-white body with a wide red stripe and red fenders, a red-and-white light bar, a big red medical cross symbol on the side and hood with no lettering, a red emergency light bar on the roof, a large empty dark windshield pane with no eye and no face, chrome front bumper and grille, big round headlights, four oversized chunky wheels with dark treads, side windows and rear doors, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
@@ -195,7 +190,6 @@ magick -size 1200x800 xc:white /tmp/mw-patch-alpha.png -alpha off -compose CopyO
 - Source: 1216×832 PNG, 3:2, flat magenta field
 - Output: `sarge.webp`, 1200×800 transparent canvas, 131 KB
 - Mask: `sarge-mask.png`, 1200×800 white silhouette with alpha, 36 KB
-- Eye anchor: left 0.27, top 0.21, width 0.14
 - Prompt:
 
 > Original children's book character: a friendly monster ARMY TRUCK, unmistakably a military cargo truck, three-quarter side view facing left, full body, angular cab with a flat windshield, a long cargo bed covered by a canvas tarp with rounded ribs and straps, a white five-point star insignia on the door with no lettering, a spare tire mounted on the side, jerry cans, a sturdy front bumper with tow hooks, six oversized chunky wheels with knobby treads, olive-drab green body with a cream canvas tarp and black fenders, a big empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
@@ -216,7 +210,6 @@ magick -size 1200x800 xc:white /tmp/mw-sarge-alpha.png -alpha off -compose CopyO
 - Source: 1216×832 PNG, 3:2, flat magenta field
 - Output: `rubble.webp`, 1200×800 transparent canvas, 133 KB
 - Mask: `rubble-mask.png`, 1200×800 white silhouette with alpha, 36 KB
-- Eye anchor: left 0.30, top 0.22, width 0.14
 - Prompt:
 
 > Original children's book character: a friendly monster DUMP TRUCK, unmistakably a big yellow construction work truck, three-quarter side view facing left, full body, tall angular cab, a large empty steel dump bed with a raised front shield, huge chunky tires with deep treads, a construction beacon on the roof, a chrome grille, a sturdy bumper with tow hooks, mud flaps, golden-yellow body with black-and-yellow hazard stripes on the rear bumper, a big empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
@@ -289,7 +282,7 @@ Shared prompt (each vehicle's description and wheel count filled in):
 
 Processed with the same flood-key, shadow cleanup, 2px alpha erode and fit to
 1200×800, bottom-aligned with a 20px margin. Siren and Patch were mirrored to
-face right. Wheel centres and the eye anchor are recorded per vehicle in
+face right. Wheel centres are recorded per vehicle in
 `src/lib/monster-wash/config.js`; the wheels are separate DOM overlays so they
 spin with speed.
 
@@ -335,7 +328,6 @@ cutout; the drive uses a mirrored side view so Rumble faces right.
 - Seed: 1740
 - Output: `/art/monster-wash/rumble.webp`, 1200×800
 - Mask: `/art/monster-wash/rumble-mask.png`, 1200×800 white silhouette
-- Eye anchor: `left 0.33`, `top 0.16`, `width 0.18`
 - Prompt:
 
 > Original children's book character: a friendly monster SCHOOL BUS named Rumble, unmistakably a classic yellow school bus, three-quarter side view facing left, full body, four oversized chunky monster-truck tires with deep knobby treads and high lifted suspension, golden-yellow body with black fenders and black stripes, a row of big side windows, a folding front door, a blank destination sign above the windshield with no lettering, roof marker lights, chrome front bumper and grille, big round headlights, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.

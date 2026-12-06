@@ -42,7 +42,7 @@ describe('monster wash config', () => {
     expect(particleBudget(4)).toEqual({ foam: 60, water: 80, sparkle: 50, mud: 24 });
   });
 
-  it('registers both vehicles with their own art, mask and eye anchor', () => {
+  it('registers every vehicle with its own art and mask', () => {
     expect(VEHICLES.map((v) => v.id)).toEqual([
       'grumble', 'spark', 'siren', 'bumble', 'scoop', 'patch', 'sarge', 'rubble', 'taxi', 'rumble'
     ]);
@@ -54,10 +54,6 @@ describe('monster wash config', () => {
       expect(vehicle.art).toMatch(/^\/art\/monster-wash\/.+\.webp$/);
       expect(vehicle.mask).toMatch(/^\/art\/monster-wash\/.+\.png$/);
       expect(vehicle.label).toContain(vehicle.name);
-      expect(vehicle.eye.left).toBeGreaterThan(0);
-      expect(vehicle.eye.top).toBeGreaterThan(0);
-      expect(vehicle.eye.width).toBeGreaterThan(0);
-      expect(vehicle.eye.left + vehicle.eye.width).toBeLessThan(1);
     }
 
     const arts = new Set(VEHICLES.map((v) => v.art));
@@ -73,17 +69,12 @@ describe('monster wash config', () => {
 });
 
 describe('drive side-view art', () => {
-  it('gives every vehicle side art, an eye and spinning-wheel anchors', () => {
+  it('gives every vehicle side art and spinning-wheel anchors', () => {
     const sideArts = new Set();
     for (const vehicle of VEHICLES) {
       expect(vehicle.side, vehicle.id).toBeTruthy();
       expect(vehicle.side.art, vehicle.id).toMatch(/^\/art\/drive\/.+-side\.webp$/);
       sideArts.add(vehicle.side.art);
-
-      for (const value of Object.values(vehicle.side.eye)) {
-        expect(value).toBeGreaterThan(0);
-        expect(value).toBeLessThan(1);
-      }
       expect(vehicle.side.wheels.length).toBeGreaterThanOrEqual(2);
       for (const wheel of vehicle.side.wheels) {
         expect(wheel.x).toBeGreaterThan(0);
