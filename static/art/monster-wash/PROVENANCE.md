@@ -323,3 +323,35 @@ side view so Cabby faces right.
 Magenta flood key, white-ring peel, 2px alpha erode, magenta fleck
 cleanup, fit to 1200×800 with 20px margins. The side view was mirrored after
 fitting. The wash mask is the cutout alpha on a white RGB layer.
+
+
+## Lore vehicle — Rumble the monster bus (2026-12-06)
+
+A yellow school bus lifted onto monster-truck tyres. The wash uses a 3/4
+cutout; the drive uses a mirrored side view so Rumble faces right.
+
+### Wash cutout
+
+- Seed: 1740
+- Output: `/art/monster-wash/rumble.webp`, 1200×800
+- Mask: `/art/monster-wash/rumble-mask.png`, 1200×800 white silhouette
+- Eye anchor: `left 0.33`, `top 0.16`, `width 0.18`
+- Prompt:
+
+> Original children's book character: a friendly monster SCHOOL BUS named Rumble, unmistakably a classic yellow school bus, three-quarter side view facing left, full body, four oversized chunky monster-truck tires with deep knobby treads and high lifted suspension, golden-yellow body with black fenders and black stripes, a row of big side windows, a folding front door, a blank destination sign above the windshield with no lettering, roof marker lights, chrome front bumper and grille, big round headlights, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+### Drive side view
+
+- Seed: 1742, mirrored to face right
+- Output: `/art/drive/rumble-side.webp`, 1200×800
+- Wheel anchors: `x 0.227 / 0.796`, `y 0.724 / 0.729`, `size 0.25`
+- Prompt:
+
+> Original children's book character: a friendly monster SCHOOL BUS named Rumble, unmistakably a classic yellow school bus, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, two huge circular monster-truck wheels with deep knobby treads, high lifted suspension, golden-yellow body with black fenders and black stripes, a row of big side windows, a folding front door, a blank destination sign with no lettering, roof marker lights, chrome front bumper and grille, big round headlights, empty window pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+### Processing
+
+Magenta flood key, white-ring peel, lower-band magenta shadow cleanup, 2px
+alpha erode, magenta/red fringe cleanup, transparent-pixel threshold, fit to
+1200×800 with 20px margins. The side view was mirrored after fitting. The wash
+mask is the cutout alpha on a white RGB layer.

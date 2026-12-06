@@ -23,7 +23,8 @@ export const DRIVE_STATS = Object.freeze({
   patch: Object.freeze({ topSpeed: 4, acceleration: 4, brake: 3, weight: 3 }),
   sarge: Object.freeze({ topSpeed: 2, acceleration: 3, brake: 3, weight: 5 }),
   rubble: Object.freeze({ topSpeed: 2, acceleration: 2, brake: 4, weight: 5 }),
-  taxi: Object.freeze({ topSpeed: 4, acceleration: 5, brake: 4, weight: 2 })
+  taxi: Object.freeze({ topSpeed: 4, acceleration: 5, brake: 4, weight: 2 }),
+  rumble: Object.freeze({ topSpeed: 3, acceleration: 2, brake: 3, weight: 5 })
 });
 
 export function driveProfile(id) {

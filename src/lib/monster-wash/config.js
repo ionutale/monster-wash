@@ -134,6 +134,15 @@ export const VEHICLES = Object.freeze([
     mask: '/art/monster-wash/taxi-mask.png',
     eye: Object.freeze({ left: 0.36, top: 0.20, width: 0.16 }),
     side: side('taxi', { left: 0.55, top: 0.30, width: 0.10 }, [{ x: 0.226, y: 0.749, size: 0.21 }, { x: 0.777, y: 0.754, size: 0.21 }])
+  }),
+  Object.freeze({
+    id: 'rumble',
+    name: 'Rumble',
+    label: 'Rumble the monster bus',
+    art: '/art/monster-wash/rumble.webp',
+    mask: '/art/monster-wash/rumble-mask.png',
+    eye: Object.freeze({ left: 0.33, top: 0.16, width: 0.18 }),
+    side: side('rumble', { left: 0.57, top: 0.28, width: 0.10 }, [{ x: 0.227, y: 0.724, size: 0.25 }, { x: 0.796, y: 0.729, size: 0.25 }])
   })
 ]);
 
