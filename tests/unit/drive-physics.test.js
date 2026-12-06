@@ -41,15 +41,18 @@ describe('planck drive rig', () => {
     }
   });
 
-  it('sits still until GO or the idle auto-start', () => {
+  it('sits still until GO is pressed', () => {
     const idle = run(simFor('patch'), {}, 4);
     expect(Math.abs(idle.x)).toBeLessThan(5);
     expect(Math.abs(idle.vx)).toBeLessThan(1);
+  });
 
-    const rolling = run(simFor('patch', TEST_COURSE), { auto: true }, 4);
-    expect(rolling.x).toBeGreaterThan(100);
-    expect(rolling.vx).toBeGreaterThan(40);
-    expect(rolling.vx).toBeLessThan(65);
+  it('coasts to a stop when GO is released', () => {
+    const sim = simFor('patch', TEST_COURSE);
+    const fast = run(sim, { go: true }, 2);
+    expect(fast.vx).toBeGreaterThan(60);
+    const stopped = run(sim, {}, 4);
+    expect(Math.abs(stopped.vx)).toBeLessThan(2);
   });
 
   it('accelerates on GO and stops on BRAKE', () => {
@@ -110,19 +113,19 @@ describe('planck drive rig', () => {
   });
 });
 
-describe('planck drive no-fail', () => {
-  it('finishes the test course hands-free for every vehicle', () => {
+describe('planck drive course', () => {
+  it('finishes the test course on GO for every vehicle', () => {
     for (const vehicle of VEHICLES) {
-      const { state, t } = driveToFinish(simFor(vehicle.id, TEST_COURSE), { auto: true }, 40);
+      const { state, t } = driveToFinish(simFor(vehicle.id, TEST_COURSE), { go: true }, 20);
       expect(state.finished, `${vehicle.id} stuck after ${t.toFixed(0)}s`).toBe(true);
     }
   });
 
-  it('finishes the main course hands-free for the heaviest and lightest', { timeout: 60000 }, () => {
+  it('finishes the main course on GO for the heaviest and lightest', { timeout: 60000 }, () => {
     for (const id of ['siren', 'rubble']) {
-      const { state, t } = driveToFinish(simFor(id), { auto: true }, 600);
+      const { state, t } = driveToFinish(simFor(id), { go: true }, 150);
       expect(state.finished, `${id} stuck after ${t.toFixed(0)}s`).toBe(true);
-      expect(t).toBeLessThan(600);
+      expect(t).toBeLessThan(150);
     }
   });
 

@@ -2,7 +2,6 @@
 // readable character sheet; the derived numbers are what physics uses.
 
 export const DRIVE_CONSTANTS = Object.freeze({
-  cruiseSpeed: 52,
   maxSpeedBase: 60,
   maxSpeedPerTop: 20,
   maxSpeedMultiplier: 2.5,

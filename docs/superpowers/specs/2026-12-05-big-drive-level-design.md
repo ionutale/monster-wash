@@ -7,7 +7,7 @@
 > **Implementation note (2026-12-05):** the drive ships as **Cardboard
 > Rally**: a handmade cardboard diorama backdrop, side-view art for all nine
 > vehicles with separate spinning wheels, and manual GO/BRAKE with a
-> four-second auto-start. Jump/land/mud/finish cues ship; a continuous engine
+> releasing GO coasts to a stop. Jump/land/mud/finish cues ship; a continuous engine
 > hum was left for a later audio pass, and the existing mute governs every cue.
 >
 > **Physics update (2026-12-05):** the drive now runs on **Planck.js**. The
@@ -93,7 +93,7 @@ One course of **20,000 world units**, read left to right: the 4000-unit
 route below repeated **five times** with a short descent between sections,
 then the final finish. The camera shows roughly 700 units at a time. The
 truck tops out at 250–400 units/s and GO puts a run at **65–105 seconds**;
-the hands-free speed scales with the level so its run stays about as long.
+only GO accelerates; releasing it coasts down to a stop.
 
 | # | Zone | Units | Surface | Challenge | No-fail |
 |---|---|---|---|---|---|
@@ -118,11 +118,9 @@ bank is always reachable and an overshoot lands on the upslope, not in a pit.
 
 - The truck starts at rest. **GO** (right, hold) accelerates; **BRAKE**
   (left, hold) decelerates and holds. Release both and the truck coasts.
-- After four seconds with no pedal input, **auto-start** engages and rolls
-  at about 52 units/s on the short test course, scaled by the course's
-  section count on the long course (about 260 units/s) so a child who never
-  touches the screen still reaches the flag in roughly the same time.
-  Brake outranks auto-start; holding BRAKE never auto-starts.
+- The truck only accelerates while **GO** is held. Releasing it applies light
+  engine braking and coast drag until the truck stops; it never accelerates on
+  its own. **BRAKE** stops faster and holds on a hill.
 - The assist never fights a held brake.
 - Keyboard for development: Right/D = go, Left/A = brake, R = restart.
 - No steering; the level drives itself left to right.
@@ -271,12 +269,12 @@ src/lib/drive/
 
 - Unit: every vehicle builds a chassis and one wheel body per registry wheel;
   derived constants are finite; acceleration, braking, ice grip, ramp launch
-  and landing; auto-start reaches the flag with no input for every vehicle on
-  the test course and for the extremes on the main course; a held brake holds
-  on downhills; the world step is deterministic.
+  and landing; every vehicle finishes the test course while GO is held; a
+  held brake holds on downhills; releasing GO coasts to a stop; the world
+  step is deterministic.
 - Browser: mode switch and title; pick a vehicle and launch Drive; GO moves,
-  BRAKE slows; the speedometer rises and falls with the truck; hands-free
-  cruise reaches the finish on the short test course;
+  BRAKE slows; the speedometer rises and falls with the truck; GO reaches the
+  finish on the short test course;
   garage exit returns to the picker; finish actions; wash still completes;
   offline PWA loads the mode; reduced motion path runs.
 - Performance: 60 fps target; cap device pixel ratio at 2; one canvas plus
@@ -292,9 +290,8 @@ and tests. Not a small change.
 - **One big level**, per the answer "big level with all sorts of
   challenges", not the short course or the endless runner.
 - **Canvas 2D**, for control, determinism and no new dependency.
-- **Manual throttle with a four-second auto-start**: GO accelerates, BRAKE
-  stops and holds, and no input after four seconds starts the truck rolling
-  so a 2-year-old can still finish.
+- **Manual throttle only**: GO accelerates, BRAKE stops and holds, and
+  releasing GO coasts to a stop. The truck never accelerates on its own.
 - **Side-view art for all eight vehicles**, with separate spinning wheels;
   the old 3/4 cutouts remain the wash art. A side-view art pass replaced the
   first paper-cutout plan because the 3/4 view read as 2.5D and the wheels

@@ -142,16 +142,12 @@ export function createDriveSim(course, profile, vehicle, startX = 0) {
       enabled = true;
       targetSpeed = surface === 'mud' ? Math.min(profile.maxSpeed, mudCap) : profile.maxSpeed;
       torque = goTorque;
-    } else if (input.auto) {
+    } else {
+      // No pedal: engine braking brings the truck gently to a stop. It never
+      // accelerates on its own.
       enabled = true;
-      // The hands-free run scales with the level so a 5x course still
-      // finishes in roughly the same time as the old one.
-      const autoCruise = Math.min(
-        profile.maxSpeed,
-        DRIVE_CONSTANTS.cruiseSpeed * (course.segments ?? 1)
-      );
-      targetSpeed = surface === 'mud' ? Math.min(autoCruise, mudCap) : autoCruise;
-      torque = goTorque * 0.6;
+      targetSpeed = 0;
+      torque = brakeTorque * 0.12;
     }
 
     for (const wheel of wheels) {
@@ -170,18 +166,28 @@ export function createDriveSim(course, profile, vehicle, startX = 0) {
     }
 
     // A held brake also damps the chassis so the suspension cannot rock the
-    // truck forwards and back while the wheels are locked.
+    // truck forwards and back while the wheels are locked. With no input, a
+    // lighter coast drag slows the truck down to a stop.
     if (input.brake || finished) {
       const velocity = chassis.getLinearVelocity();
       const force = clamp(-velocity.x * chassis.getMass() * 30, -12000, 12000);
       chassis.applyForceToCenter(new Vec2(force, 0), true);
+    } else if (!input.go && !airborne) {
+      const velocity = chassis.getLinearVelocity();
+      const force = clamp(-velocity.x * chassis.getMass() * 2.2, -5000, 5000);
+      chassis.applyForceToCenter(new Vec2(force, 0), true);
     }
 
     if (input.brake || finished) return;
+    if (!input.go) {
+      stuckMs = 0;
+      assistMs = 0;
+      return;
+    }
 
     // Friendly push when a climb stalls the truck.
     const slope = slopeAt(course, x);
-    if ((input.go || input.auto) && speed < 15 && slope > 0.03) {
+    if (input.go && speed < 15 && slope > 0.03) {
       stuckMs += dt;
     } else {
       stuckMs = 0;
@@ -223,9 +229,9 @@ export function createDriveSim(course, profile, vehicle, startX = 0) {
 
     // Hold absolutely still once the brake has done its work, so a parked
     // truck cannot creep down a hill.
-    if (input.brake || finished) {
+    if (input.brake || finished || (!input.go && !airborne)) {
       const velocity = chassis.getLinearVelocity();
-      if (Math.abs(velocity.x) < 0.1) {
+      if (Math.abs(velocity.x) < 0.08) {
         chassis.setLinearVelocity(new Vec2(0, velocity.y));
         for (const wheel of wheels) wheel.body.setAngularVelocity(0);
       }

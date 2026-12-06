@@ -35,8 +35,6 @@
   let sim = null;
   let go = false;
   let brake = false;
-  let auto = false;
-  let lastInput = 0;
   let raf = 0;
   let last = 0;
   let acc = 0;
@@ -94,8 +92,6 @@
 
   function setPedal(which, down) {
     if (finished) return;
-    lastInput = performance.now();
-    auto = false;
     if (which === 'go') go = down;
     if (which === 'brake') brake = down;
   }
@@ -106,10 +102,8 @@
   }
 
   function clearPedals() {
-    if (go || brake) lastInput = performance.now();
     go = false;
     brake = false;
-    auto = false;
   }
 
   function onKeyDown(event) {
@@ -209,7 +203,6 @@
       rootEl.dataset.driveSpeed = sim.vx.toFixed(1);
       rootEl.dataset.driveSpeedKmh = speedKmh.toFixed(1);
       rootEl.dataset.driveSurface = surfaceAt(course, sim.x);
-      rootEl.dataset.driveAuto = auto ? 'true' : 'false';
       rootEl.dataset.driveAirborne = sim.airborne ? 'true' : 'false';
       rootEl.dataset.driveProgress = progressAt(course, sim.x).toFixed(3);
       rootEl.dataset.driveDirt = mudDirt.toFixed(2);
@@ -637,12 +630,11 @@
     if (!last) last = now;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if (!go && !brake && !finished && now - lastInput >= 4000) auto = true;
     acc += dt;
     let guard = 0;
     const wasAirborne = sim.airborne;
     while (acc >= STEP && guard < 6) {
-      drive.step({ go, brake, auto }, STEP);
+      drive.step({ go, brake }, STEP);
       acc -= STEP;
       guard += 1;
     }
@@ -689,7 +681,6 @@
 
   onMount(() => {
     layout();
-    lastInput = performance.now();
     drive = createDriveSim(course, profile, vehicle);
     sim = drive.state();
     wheelAngles = [];
