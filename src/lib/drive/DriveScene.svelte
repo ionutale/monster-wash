@@ -8,6 +8,7 @@
   import { MAIN_COURSE } from './course.js';
   import { heightAt, surfaceAt, progressAt } from './terrain.js';
   import { createDriveSim } from './physics.js';
+  import { createEngineSound } from './engineSound.js';
 
   let { vehicle, course = MAIN_COURSE, reduced = false, onFinish, onExit, onCue = () => {} } = $props();
 
@@ -32,6 +33,7 @@
   let ctx = null;
   let mudCtx = null;
   let drive = null;
+  let engine = null;
   let sim = null;
   let go = false;
   let brake = false;
@@ -92,7 +94,10 @@
 
   function setPedal(which, down) {
     if (finished) return;
-    if (which === 'go') go = down;
+    if (which === 'go') {
+      go = down;
+      if (down) engine?.start();
+    }
     if (which === 'brake') brake = down;
   }
 
@@ -639,6 +644,7 @@
       guard += 1;
     }
     sim = drive.state();
+    engine?.update(Math.abs(sim.vx), go, surfaceAt(course, sim.x));
     if (!sim.finished && (sim.y < -300 || Math.abs(sim.pitch) > 1.45)) {
       // Last-resort no-fail: a solver blow-up restarts the run rather than
       // losing the truck off the world.
@@ -673,6 +679,7 @@
     if (sim.finished && !announced) {
       announced = true;
       finished = true;
+      engine?.stop();
       clearPedals();
       onFinish?.();
     }
@@ -682,6 +689,7 @@
   onMount(() => {
     layout();
     drive = createDriveSim(course, profile, vehicle);
+    engine = createEngineSound();
     sim = drive.state();
     wheelAngles = [];
     update();
@@ -709,6 +717,7 @@
 
   onDestroy(() => {
     cancelAnimationFrame(raf);
+    engine?.dispose();
   });
 </script>
 

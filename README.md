@@ -31,7 +31,7 @@ The launch picker has **Wash** and **Drive** tabs over the same garage.
 - **A driving adventure.** Side-view vehicles with spinning wheels, a cardboard world with paper trees, tape and string lights, and ramp, mud cap, coast-to-stop and stall assist while GO is held. Vehicles feel different through four readable stats.
 - **A real reveal.** Foam, water, dryer droplets, sparkles, confetti, and a short victory lap (skipped under reduced motion).
 - **Toddler sizing.** 64px targets, five columns on a phone, three plus two at 320px, and a portrait-first composition.
-- **Sound that respects the mute.** Every cue is synthesized; a speaker button sits in the top corner.
+- **Sound that respects the mute.** Every cue is synthesized, including a live engine hum that rises with speed and throttle; master, music and effects sliders sit in Settings, and a speaker button stays in the top corner.
 - **Six locales.** English, Italian, Romanian, German, French and Chinese strings are included.
 
 ## Stack

@@ -7,8 +7,9 @@
 > **Implementation note (2026-12-05):** the drive ships as **Cardboard
 > Rally**: a handmade cardboard diorama backdrop, side-view art for all eleven
 > vehicles with separate spinning wheels, and manual GO/BRAKE with a
-> releasing GO coasts to a stop. Jump/land/mud/finish cues ship; a continuous engine
-> hum was left for a later audio pass, and the existing mute governs every cue.
+> releasing GO coasts to a stop. Jump/land/mud/finish cues ship; the engine
+> hum is synthesized live from speed and throttle, and the existing master and
+> effects sliders govern every cue.
 >
 > **Physics update (2026-12-05):** the drive now runs on **Planck.js**. The
 > chassis and every wheel are rigid bodies; each wheel hangs from a
