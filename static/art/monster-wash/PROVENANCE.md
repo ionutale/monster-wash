@@ -405,3 +405,32 @@ Magenta flood key, white-ring peel, lower-band shadow removal, 2px alpha
 erode, magenta/red fringe cleanup, transparent-pixel threshold, fit to
 1200×800 with 20px margins. The side view was mirrored after fitting. The wash
 mask is the cutout alpha on a white RGB layer.
+
+## Lore vehicle — Swirl the monster cement mixer (2026-12-08)
+
+A cream-and-orange concrete mixer with a big spiral drum and monster wheels.
+
+### Wash cutout
+
+- Seed: 1771
+- Output: `/art/monster-wash/swirl.webp`, 1200×800
+- Mask: `/art/monster-wash/swirl-mask.png`, 1200×800 white silhouette
+- Prompt:
+
+> Original children's book character: a friendly monster CEMENT MIXER named Swirl, unmistakably a concrete mixer truck, three-quarter side view facing left, full body, a big cream-and-orange rotating mixer drum with spiral fins on the back, a short orange cab, chrome chassis and bumper, four oversized chunky monster-truck tires with deep knobby treads and high lifted suspension, big round headlights, a small ladder and chute, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+### Drive side view
+
+- Seed: 1772
+- Output: `/art/drive/swirl-side.webp`, 1200×800
+- Wheel anchors: `x 0.225 / 0.768`, `y 0.75`, `size 0.28`
+- Prompt:
+
+> Original children's book character: a friendly monster CEMENT MIXER named Swirl, unmistakably a concrete mixer truck, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, a big cream-and-orange rotating mixer drum with spiral fins on the back, a short orange cab, chrome chassis and bumper, two huge circular monster-truck wheels with deep knobby treads and high lifted suspension, big round headlights, a small ladder and chute, empty window pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+### Processing
+
+Magenta flood key, white-ring peel, lower-band shadow removal, 2px alpha
+erode, magenta/red fringe cleanup, transparent-pixel threshold, fit to
+1200×800 with 20px margins. The wash mask is the cutout alpha on a white RGB
+layer.

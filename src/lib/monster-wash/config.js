@@ -147,6 +147,14 @@ export const VEHICLES = Object.freeze([
     art: '/art/monster-wash/munch.webp',
     mask: '/art/monster-wash/munch-mask.png',
     side: side('munch', [{ x: 0.264, y: 0.732, size: 0.27 }, { x: 0.748, y: 0.72, size: 0.27 }])
+  }),
+  Object.freeze({
+    id: 'swirl',
+    name: 'Swirl',
+    label: 'Swirl the monster cement mixer',
+    art: '/art/monster-wash/swirl.webp',
+    mask: '/art/monster-wash/swirl-mask.png',
+    side: side('swirl', [{ x: 0.225, y: 0.75, size: 0.28 }, { x: 0.768, y: 0.75, size: 0.28 }])
   })
 ]);
 
