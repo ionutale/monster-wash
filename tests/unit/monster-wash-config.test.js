@@ -4,6 +4,7 @@ import {
   rubDistance, idleTimeout, particleBudget,
   VEHICLES, vehicleById
 } from '../../src/lib/monster-wash/config.js';
+import { validateAction } from '../../src/lib/drive/actions.js';
 
 describe('monster wash config', () => {
   it('runs the five wash steps in order, each hands-on', () => {
@@ -88,5 +89,23 @@ describe('drive side-view art', () => {
       expect(vehicle.side.groundOffset).toBeLessThan(1);
     }
     expect(sideArts.size).toBe(VEHICLES.length);
+  });
+});
+
+describe('signature actions', () => {
+  it('validates every configured signature action', () => {
+    for (const vehicle of VEHICLES) {
+      if (!vehicle.action) continue;
+      expect(validateAction(vehicle.action), vehicle.id).toEqual([]);
+    }
+  });
+
+  it('gives Lift a fork action', () => {
+    const lift = vehicleById('lift');
+    expect(lift.action.kind).toBe('raise');
+    expect(lift.action.label).toBe('Raise the forks');
+    expect(lift.action.sound).toBe('actionLift');
+    expect(lift.action.part).toMatch(/lift-part\.webp$/);
+    expect(lift.action.socket).toMatch(/lift-socket\.webp$/);
   });
 });

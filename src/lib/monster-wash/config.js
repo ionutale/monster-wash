@@ -206,7 +206,21 @@ export const VEHICLES = Object.freeze([
     label: 'Lift the monster forklift',
     art: '/art/monster-wash/lift.webp',
     mask: '/art/monster-wash/lift-mask.png',
-    side: side('lift', [{ x: 0.213, y: 0.778, size: 0.258 }, { x: 0.684, y: 0.779, size: 0.258 }])
+    side: side('lift', [{ x: 0.213, y: 0.778, size: 0.258 }, { x: 0.684, y: 0.779, size: 0.258 }]),
+    action: Object.freeze({
+      id: 'forks',
+      kind: 'raise',
+      label: 'Raise the forks',
+      part: '/art/drive/actions/lift-part.webp',
+      socket: '/art/drive/actions/lift-socket.webp',
+      icon: '/art/drive/actions/lift-icon.webp',
+      pivot: { x: 0.81, y: 0.56 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: -0.18, angle: 0 },
+      duration: 700,
+      sound: 'actionLift',
+      effect: null
+    })
   }),
   Object.freeze({
     id: 'gulp',
