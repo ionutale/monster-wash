@@ -214,7 +214,7 @@ export const VEHICLES = Object.freeze([
       part: '/art/drive/actions/lift-part.webp',
       socket: '/art/drive/actions/lift-socket.webp',
       icon: '/art/drive/actions/lift-icon.webp',
-      pivot: { x: 0.81, y: 0.56 },
+      pivot: { x: 0.828, y: 0.74 },
       rest: { dx: 0, dy: 0, angle: 0 },
       active: { dx: 0, dy: -0.18, angle: 0 },
       duration: 700,

@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Build the action cutout, socket and icon from a drive side view.
+
+Usage: python3 scripts/rig_action.py <vehicle-id> [<vehicle-id> ...]
+
+The original side art is copied to scripts/rig_source/ on first use. The part
+footprint is erased from the base side art so a moved part never leaves a
+painted ghost behind it. The socket fills the hole for body-mounted parts;
+open-air parts get a transparent socket.
+"""
+
+from __future__ import annotations
+
+import shutil
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+ART = ROOT / "static" / "art" / "drive"
+OUT = ART / "actions"
+SOURCE = ROOT / "scripts" / "rig_source"
+OUT.mkdir(parents=True, exist_ok=True)
+SOURCE.mkdir(parents=True, exist_ok=True)
+
+# Normalized 0..1 art coordinates. Trace the moving pixels only; the wheel
+# discs are subtracted automatically so no tyre travels with the part.
+RIGS = {
+    "lift": {
+        # The blue fender sits between the upper and lower fork bars; keep it
+        # out of the cutout by tracing the three yellow pieces separately.
+        "polygons": [
+            [(0.772, 0.652), (0.848, 0.652), (0.848, 0.682), (0.772, 0.682)],
+            [(0.808, 0.678), (0.848, 0.678), (0.848, 0.828), (0.808, 0.828)],
+            [(0.760, 0.770), (0.825, 0.770), (0.825, 0.840), (0.760, 0.840)],
+            [(0.845, 0.782), (0.978, 0.782), (0.978, 0.808), (0.845, 0.808)],
+            [(0.845, 0.805), (0.988, 0.805), (0.988, 0.828), (0.845, 0.828)],
+        ],
+        # Key the cutout to the yellow paint so the blue tyre/fender behind
+        # the lower mount stays put. No wheel-disc subtraction is needed.
+        "subtract_wheels": False,
+        "part_key": {
+            "r_min": 60, "g_min": 40, "b_max": 160,
+            "r_minus_b": 10, "g_minus_b": 5,
+        },
+        # The forks hang over open air, so there is no body behind them.
+        "socket_polygons": None,
+        "pivot": (0.828, 0.740),
+        "active": {"dx": 0.0, "dy": -0.18, "angle": 0.0},
+        "icon_box": (0.772, 0.652, 0.988, 0.828),
+        "wheels": [(0.213, 0.778, 0.258), (0.684, 0.779, 0.258)],
+        "socket_top": "#3a4652",
+        "socket_bottom": "#1b222a",
+        "socket_edge": "#5f7180",
+    }
+}
+
+
+def polygon_mask(size, polygons):
+    mask = Image.new("L", size, 0)
+    draw = ImageDraw.Draw(mask)
+    for points in polygons:
+        draw.polygon([(x * size[0], y * size[1]) for x, y in points], fill=255)
+    return mask
+
+
+def subtract_wheels(mask, wheels, size):
+    draw = ImageDraw.Draw(mask)
+    for x, y, wheel_size in wheels:
+        radius = wheel_size * size[0] / 2
+        cx, cy = x * size[0], y * size[1]
+        draw.ellipse([cx - radius, cy - radius, cx + radius, cy + radius], fill=0)
+    return mask
+
+
+def hex_rgb(value):
+    value = value.lstrip("#")
+    return tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def key_mask(image, key):
+    pixels = np.array(image)
+    r, g, b, a = (pixels[:, :, i] for i in range(4))
+    keep = (
+        (r >= key["r_min"]) &
+        (g >= key["g_min"]) &
+        (b <= key["b_max"]) &
+        ((r.astype(int) - b.astype(int)) >= key.get("r_minus_b", -255)) &
+        ((g.astype(int) - b.astype(int)) >= key.get("g_minus_b", -255)) &
+        (a > 40)
+    )
+    return Image.fromarray((keep * 255).astype("uint8"))
+
+
+def vertical_gradient(size, top, bottom):
+    image = Image.new("RGBA", size)
+    draw = ImageDraw.Draw(image)
+    top_rgb, bottom_rgb = hex_rgb(top), hex_rgb(bottom)
+    for y in range(size[1]):
+        t = y / max(1, size[1] - 1)
+        color = tuple(round(top_rgb[i] + (bottom_rgb[i] - top_rgb[i]) * t) for i in range(3))
+        draw.line([(0, y), (size[0], y)], fill=(*color, 255))
+    return image
+
+
+def source_for(vehicle_id):
+    source_path = SOURCE / f"{vehicle_id}-side.webp"
+    if not source_path.exists():
+        shutil.copyfile(ART / f"{vehicle_id}-side.webp", source_path)
+    return Image.open(source_path).convert("RGBA")
+
+
+def rig(vehicle_id):
+    entry = RIGS[vehicle_id]
+    base = source_for(vehicle_id)
+    size = base.size
+    part_mask = polygon_mask(size, entry["polygons"])
+    if entry.get("subtract_wheels", True):
+        part_mask = subtract_wheels(part_mask, entry["wheels"], size)
+    if entry.get("part_key"):
+        part_mask = ImageChops.multiply(part_mask, key_mask(base, entry["part_key"]))
+    feather = part_mask.filter(ImageFilter.GaussianBlur(1.2))
+
+    part = base.copy()
+    part.putalpha(ImageChops.multiply(base.getchannel("A"), feather))
+    part.save(OUT / f"{vehicle_id}-part.webp", quality=92, method=6)
+
+    # Erase the footprint from the base so a moved part leaves nothing behind.
+    erase_mask = part_mask.filter(ImageFilter.MaxFilter(3)).point(lambda v: 255 - v)
+    patched = base.copy()
+    patched.putalpha(ImageChops.multiply(base.getchannel("A"), erase_mask))
+    patched.save(ART / f"{vehicle_id}-side.webp", quality=90, method=6)
+
+    socket_polygons = entry.get("socket_polygons")
+    socket = Image.new("RGBA", size, (0, 0, 0, 0))
+    if socket_polygons:
+        socket_mask = subtract_wheels(polygon_mask(size, socket_polygons), entry["wheels"], size)
+        socket_mask = socket_mask.filter(ImageFilter.MaxFilter(5))
+        gradient = vertical_gradient(size, entry["socket_top"], entry["socket_bottom"])
+        edge = ImageDraw.Draw(gradient)
+        for points in socket_polygons:
+            scaled = [(x * size[0], y * size[1]) for x, y in points]
+            edge.line(scaled + [scaled[0]], fill=(*hex_rgb(entry["socket_edge"]), 255), width=3)
+        socket.paste(gradient, (0, 0), socket_mask)
+    socket.save(OUT / f"{vehicle_id}-socket.webp", quality=90, method=6)
+
+    box = entry["icon_box"]
+    crop = part.crop((
+        round(box[0] * size[0]), round(box[1] * size[1]),
+        round(box[2] * size[0]), round(box[3] * size[1]),
+    ))
+    bbox = crop.getbbox()
+    if bbox:
+        crop = crop.crop(bbox)
+    crop.thumbnail((108, 108), Image.LANCZOS)
+    icon = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    icon.alpha_composite(crop, ((128 - crop.width) // 2, (128 - crop.height) // 2))
+    icon.save(OUT / f"{vehicle_id}-icon.webp", quality=92, method=6)
+
+    print(
+        f"{vehicle_id}: part/socket/icon written; pivot={entry['pivot']} "
+        f"active={entry['active']}"
+    )
+
+
+if __name__ == "__main__":
+    ids = sys.argv[1:] or list(RIGS)
+    for vehicle_id in ids:
+        rig(vehicle_id)

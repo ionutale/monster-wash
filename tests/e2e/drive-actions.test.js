@@ -66,3 +66,19 @@ test('the action does not pause or boost the drive', async ({ page }) => {
   await page.locator('[data-pedal="go"]').dispatchEvent('pointerup');
   expect(after).toBeGreaterThan(before + 1);
 });
+
+test('Lift loads a part and socket and moves them', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await startDrive(page, 'lift');
+  const part = page.locator('[data-action-part]');
+  const socket = page.locator('[data-action-socket]');
+  await expect(part).toHaveCount(1);
+  await expect(socket).toHaveCount(1);
+  await expect(part).toHaveJSProperty('complete', true);
+  await expect(socket).toHaveJSProperty('complete', true);
+  expect(await part.evaluate((img) => img.naturalWidth)).toBe(1200);
+  expect(await socket.evaluate((img) => img.naturalWidth)).toBe(1200);
+  const rest = await part.evaluate((el) => el.style.transform);
+  await page.locator('[data-vehicle-action]').click();
+  await expect.poll(async () => part.evaluate((el) => el.style.transform)).not.toBe(rest);
+});

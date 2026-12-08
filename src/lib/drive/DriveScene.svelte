@@ -9,6 +9,7 @@
   import { heightAt, surfaceAt, progressAt } from './terrain.js';
   import { createDriveSim } from './physics.js';
   import { createEngineSound } from './engineSound.js';
+  import { isSpin, poseAt } from './actions.js';
 
   let { vehicle, course = MAIN_COURSE, reduced = false, onFinish, onExit, onCue = () => {} } = $props();
 
@@ -24,6 +25,7 @@
   let vehicleEl = $state(null);
   let bodyEl = $state(null);
   let bodyImgEl = $state(null);
+  let partEl = $state(null);
   let mudCanvasEl = $state(null);
   let progressEl = $state(null);
   let backdropEl = $state(null);
@@ -63,6 +65,8 @@
   let actionActive = $state(false);
   let actionHint = $state(false);
   let actionHintTimer = 0;
+  let actionProgress = 0;
+  let actionAngle = 0;
 
   const ACTION_HINT_KEY = 'mw:action-hint';
 
@@ -104,10 +108,29 @@
     onCue(`action:${vehicle.action.sound}`);
   }
 
+  function updateAction(dt) {
+    if (!vehicle.action) return;
+    if (isSpin(vehicle.action)) {
+      if (actionActive) actionAngle += 540 * dt;
+    } else {
+      const step = (dt * 1000) / vehicle.action.duration;
+      actionProgress = clamp(actionProgress + (actionActive ? step : -step), 0, 1);
+    }
+    if (!partEl) return;
+    const pose = poseAt(vehicle.action, actionProgress);
+    const angle = isSpin(vehicle.action) ? actionAngle : pose.angle;
+    partEl.style.transformOrigin =
+      `${vehicle.action.pivot.x * 100}% ${vehicle.action.pivot.y * 100}%`;
+    partEl.style.transform =
+      `translate(${pose.dx * artWidth}px, ${pose.dy * artWidth}px) rotate(${angle}deg)`;
+  }
+
   $effect(() => {
     vehicle.id;
     actionActive = false;
     actionHint = false;
+    actionProgress = 0;
+    actionAngle = 0;
     if (actionHintTimer) clearTimeout(actionHintTimer);
     startActionHint();
     return () => {
@@ -724,6 +747,7 @@
       onCue('mud');
     }
     update(dt);
+    updateAction(dt);
     spawnDust(now);
     updateParticles(dt);
     draw();
@@ -797,6 +821,23 @@
         <DriveWheel id={index} />
       </span>
     {/each}
+    {#if vehicle.action?.part}
+      <img
+        class="action-socket"
+        src={vehicle.action.socket}
+        alt=""
+        aria-hidden="true"
+        data-action-socket
+      />
+      <img
+        class="action-part"
+        bind:this={partEl}
+        src={vehicle.action.part}
+        alt=""
+        aria-hidden="true"
+        data-action-part
+      />
+    {/if}
   </div>
 
   <canvas class="mud-layer" bind:this={mudCanvasEl} aria-hidden="true"></canvas>
@@ -951,6 +992,20 @@
     display: block;
     width: 100%;
     height: 100%;
+  }
+  .vehicle-layer .action-socket,
+  .vehicle-layer .action-part {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .vehicle-layer .action-socket { z-index: 1; }
+  .vehicle-layer .action-part {
+    z-index: 3;
+    will-change: transform;
   }
   .progress {
     position: absolute;
