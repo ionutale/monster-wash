@@ -132,7 +132,7 @@ test('reduced motion still finishes the drive on GO', async ({ page }) => {
   await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
   await page.locator('[data-pedal="go"]').dispatchEvent('pointerdown');
   await expect(page.locator('[data-action="drive-again"]')).toBeVisible({ timeout: 30000 });
-  await expect(page.locator('.drive-scene canvas')).toHaveCount(2);
+  await expect(page.locator('.drive-scene canvas')).toHaveCount(3);
 });
 
 test('GO accelerates and releasing it coasts to a stop', async ({ page }) => {
