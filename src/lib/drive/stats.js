@@ -33,7 +33,8 @@ export const DRIVE_STATS = Object.freeze({
   flurry: Object.freeze({ topSpeed: 3, acceleration: 3, brake: 5, weight: 5 }),
   doze: Object.freeze({ topSpeed: 2, acceleration: 3, brake: 5, weight: 5 }),
   roam: Object.freeze({ topSpeed: 2, acceleration: 3, brake: 4, weight: 4 }),
-  lift: Object.freeze({ topSpeed: 2, acceleration: 3, brake: 5, weight: 3 })
+  lift: Object.freeze({ topSpeed: 2, acceleration: 3, brake: 5, weight: 3 }),
+  gulp: Object.freeze({ topSpeed: 2, acceleration: 2, brake: 5, weight: 5 })
 });
 
 export function driveProfile(id) {

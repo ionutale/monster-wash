@@ -207,6 +207,18 @@ export const VEHICLES = Object.freeze([
     art: '/art/monster-wash/lift.webp',
     mask: '/art/monster-wash/lift-mask.png',
     side: side('lift', [{ x: 0.213, y: 0.778, size: 0.258 }, { x: 0.684, y: 0.779, size: 0.258 }])
+  }),
+  Object.freeze({
+    id: 'gulp',
+    name: 'Gulp',
+    label: 'Gulp the monster leaf vacuum',
+    art: '/art/monster-wash/gulp.webp',
+    mask: '/art/monster-wash/gulp-mask.png',
+    side: side(
+      'gulp',
+      [{ x: 0.255, y: 0.708, size: 0.25 }, { x: 0.745, y: 0.708, size: 0.25 }],
+      0.895
+    )
   })
 ]);
 

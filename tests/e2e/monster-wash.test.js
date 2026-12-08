@@ -109,7 +109,8 @@ test('the picker offers every vehicle and Spark is washable', async ({ page }) =
   await expect(page.locator('[data-vehicle="doze"]')).toBeAttached();
   await expect(page.locator('[data-vehicle="roam"]')).toBeAttached();
   await expect(page.locator('[data-vehicle="lift"]')).toBeAttached();
-  await expect(page.locator('[data-vehicle]')).toHaveCount(19);
+  await expect(page.locator('[data-vehicle="gulp"]')).toBeAttached();
+  await expect(page.locator('[data-vehicle]')).toHaveCount(20);
 
   await page.locator('[data-vehicle="spark"]').click();
   await expect(root(page)).toHaveAttribute('data-vehicle', 'spark');
@@ -128,15 +129,15 @@ test('the picker scrolls to the last vehicle at 320px', async ({ page }) => {
   const cards = page.locator('.cards');
   await expect(cards).toHaveCSS('overflow-y', 'auto');
 
-  const lift = page.locator('[data-vehicle="lift"]');
-  await lift.scrollIntoViewIfNeeded();
-  await expect(lift).toBeVisible();
-  await lift.click();
+  const gulp = page.locator('[data-vehicle="gulp"]');
+  await gulp.scrollIntoViewIfNeeded();
+  await expect(gulp).toBeVisible();
+  await gulp.click();
 
-  await expect(root(page)).toHaveAttribute('data-vehicle', 'lift');
+  await expect(root(page)).toHaveAttribute('data-vehicle', 'gulp');
   await expect(page.locator('[data-rub-surface]')).toHaveAttribute(
     'aria-label',
-    'Lift the monster forklift'
+    'Gulp the monster leaf vacuum'
   );
 });
 

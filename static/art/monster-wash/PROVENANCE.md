@@ -611,3 +611,35 @@ Magenta flood key, white-ring peel, dark glass window fill, lower-band
 shadow removal, 2px alpha erode, fringe cleanup, fit to 1200×800 with 20px
 margins, mirrored to face right. The wash mask is the cutout alpha on a white
 RGB layer.
+
+## Lore vehicle — Gulp the monster leaf vacuum (2026-12-08)
+
+A mint-green municipal leaf vacuum with a cream cab and a thick charcoal
+trunk hose arching over the tank.
+
+### Wash cutout
+
+- Seed: 1835
+- Output: `/art/monster-wash/gulp.webp`, 1200×800
+- Mask: `/art/monster-wash/gulp-mask.png`, 1200×800 white silhouette
+- Prompt:
+
+> Original children's book character: a friendly monster LEAF VACUUM TRUCK named Gulp, unmistakably a municipal leaf vacuum truck, three-quarter side view facing left, full body, mint-green round tank body, a cream cab, a thick charcoal ribbed hose on a rear boom curling down like an elephant trunk, round headlights, four oversized chunky monster-truck tires with deep knobby treads and high lifted suspension, opaque dark charcoal windshield glass with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+### Drive side view
+
+- Seed: 1837
+- Output: `/art/drive/gulp-side.webp`, 1200×800
+- Wheel anchors: `x 0.255 / 0.745`, `y 0.708`, `size 0.25`
+- Ground offset: `0.895`
+- Prompt:
+
+> Original children's book character: a friendly monster LEAF VACUUM TRUCK named Gulp, unmistakably a municipal leaf vacuum truck, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, mint-green round tank body, a cream cab, a thick charcoal ribbed hose on a rear boom curling down like an elephant trunk, round headlights, two huge circular monster-truck wheels with deep knobby treads and high lifted suspension, opaque dark charcoal windshield glass with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+### Processing
+
+Magenta flood key, white-ring peel, dark glass window fill, lower-band
+shadow removal, 2px alpha erode, fringe cleanup, fit to 1200×800 with 20px
+margins. The side art already faces right, so it was not mirrored. Its ground
+line sits at 0.895, so the chassis uses a matching `groundOffset`. The wash
+mask is the cutout alpha on a white RGB layer.
