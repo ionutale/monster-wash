@@ -199,6 +199,14 @@ export const VEHICLES = Object.freeze([
     art: '/art/monster-wash/roam.webp',
     mask: '/art/monster-wash/roam-mask.png',
     side: side('roam', [{ x: 0.25, y: 0.822, size: 0.204 }, { x: 0.746, y: 0.823, size: 0.196 }])
+  }),
+  Object.freeze({
+    id: 'lift',
+    name: 'Lift',
+    label: 'Lift the monster forklift',
+    art: '/art/monster-wash/lift.webp',
+    mask: '/art/monster-wash/lift-mask.png',
+    side: side('lift', [{ x: 0.213, y: 0.778, size: 0.258 }, { x: 0.684, y: 0.779, size: 0.258 }])
   })
 ]);
 
