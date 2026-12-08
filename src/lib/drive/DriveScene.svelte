@@ -60,8 +60,60 @@
   let lastMudClod = 0;
   let mudSink = 0;
   let mudDirt = $state(0);
+  let actionActive = $state(false);
+  let actionHint = $state(false);
+  let actionHintTimer = 0;
+
+  const ACTION_HINT_KEY = 'mw:action-hint';
 
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+  function readSeenActions() {
+    try {
+      const raw = localStorage.getItem(ACTION_HINT_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(list) ? list : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function markActionSeen(id) {
+    try {
+      const seen = readSeenActions();
+      seen.add(id);
+      localStorage.setItem(ACTION_HINT_KEY, JSON.stringify([...seen]));
+    } catch {
+      // Storage can be unavailable in private mode; the hint still shows once.
+    }
+  }
+
+  function startActionHint() {
+    if (!vehicle.action || reduced) return;
+    if (readSeenActions().has(vehicle.id)) return;
+    actionHint = true;
+    markActionSeen(vehicle.id);
+    actionHintTimer = window.setTimeout(() => {
+      actionHint = false;
+    }, 2500);
+  }
+
+  function toggleAction() {
+    if (finished || !vehicle.action) return;
+    actionActive = !actionActive;
+    onCue(`action:${vehicle.action.sound}`);
+  }
+
+  $effect(() => {
+    vehicle.id;
+    actionActive = false;
+    actionHint = false;
+    if (actionHintTimer) clearTimeout(actionHintTimer);
+    startActionHint();
+    return () => {
+      if (actionHintTimer) clearTimeout(actionHintTimer);
+    };
+  });
 
   function layout() {
     if (!rootEl || !canvasEl) return;
@@ -679,6 +731,8 @@
     if (sim.finished && !announced) {
       announced = true;
       finished = true;
+      actionActive = false;
+      actionHint = false;
       engine?.stop();
       clearPedals();
       onFinish?.();
@@ -795,6 +849,23 @@
         <span class="pedal-label">{$_('mwGo')}</span>
       </button>
     </div>
+  {/if}
+
+  {#if !finished && vehicle.action}
+    <button
+      type="button"
+      class="vehicle-action"
+      class:hint={actionHint && !reduced}
+      data-vehicle-action
+      data-vehicle-action-active={actionActive ? 'true' : 'false'}
+      data-vehicle-action-hint={actionHint ? 'true' : 'false'}
+      aria-label={vehicle.action.label}
+      onclick={toggleAction}
+      onpointerup={(e) => e.stopPropagation()}
+      onpointercancel={(e) => e.stopPropagation()}
+    >
+      <img src={vehicle.action.icon} alt="" draggable="false" />
+    </button>
   {/if}
 </div>
 
@@ -970,6 +1041,53 @@
   }
   .pedal-icon { display: grid; place-items: center; font-size: 26px; line-height: 1; }
   .pedal-label { font-size: 14px; font-weight: 700; }
+  .vehicle-action {
+    position: absolute;
+    right: 14px;
+    bottom: calc(112px + var(--safe-bottom));
+    z-index: 9;
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    padding: 0;
+    border: 3px solid rgba(255, 224, 130, 0.75);
+    border-radius: 50%;
+    background: rgba(24, 14, 38, 0.94);
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45), 0 8px 18px rgba(0, 0, 0, 0.4);
+    touch-action: none;
+  }
+  .vehicle-action img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .vehicle-action:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  }
+  .vehicle-action::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border: 3px solid rgba(255, 224, 130, 0);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .vehicle-action.hint::after {
+    animation: action-ring 1.1s ease-out infinite;
+  }
+  @keyframes action-ring {
+    0% { transform: scale(0.9); border-color: rgba(255, 224, 130, 0.65); }
+    100% { transform: scale(1.35); border-color: rgba(255, 224, 130, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vehicle-action.hint::after {
+      animation: none;
+      border-color: rgba(255, 224, 130, 0.5);
+    }
+  }
   @media (max-height: 640px) {
     .pedal { width: 72px; height: 72px; }
     .vehicle-layer { transform-origin: 50% 50%; }

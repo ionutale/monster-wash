@@ -1,0 +1,68 @@
+import { test, expect } from '@playwright/test';
+
+async function startDrive(page, id) {
+  await page.goto('/?drive=test');
+  await page.waitForFunction(() => document.querySelector('[data-hydrated]'));
+  await page.locator('[data-mode="drive"]').click();
+  await page.locator(`[data-vehicle="${id}"]`).click();
+  await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
+}
+
+test('Lift has a toggleable fork button', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await startDrive(page, 'lift');
+  const button = page.locator('[data-vehicle-action]');
+  await expect(button).toBeVisible();
+  await expect(button).toHaveAttribute('aria-label', 'Raise the forks');
+  await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
+  await button.click();
+  await expect(button).toHaveAttribute('data-vehicle-action-active', 'true');
+  await button.click();
+  await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
+});
+
+test('a vehicle without an action has no button', async ({ page }) => {
+  await startDrive(page, 'grumble');
+  await expect(page.locator('[data-vehicle-action]')).toHaveCount(0);
+});
+
+test('the button clears the speedometer at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await startDrive(page, 'lift');
+  const button = await page.locator('[data-vehicle-action]').boundingBox();
+  const speedo = await page.locator('[data-speedometer]').boundingBox();
+  expect(button.x).toBeGreaterThanOrEqual(0);
+  expect(button.x + button.width).toBeLessThanOrEqual(320);
+  const overlaps = !(button.x + button.width < speedo.x ||
+    speedo.x + speedo.width < button.x ||
+    button.y + button.height < speedo.y ||
+    speedo.y + speedo.height < button.y);
+  expect(overlaps).toBe(false);
+});
+
+test('the hint pulses once per vehicle', async ({ page }) => {
+  await page.goto('/?drive=test');
+  await page.evaluate(() => localStorage.removeItem('mw:action-hint'));
+  await startDrive(page, 'lift');
+  const button = page.locator('[data-vehicle-action]');
+  await expect(button).toHaveAttribute('data-vehicle-action-hint', 'true');
+  await expect(button).toHaveAttribute('data-vehicle-action-hint', 'false', { timeout: 4000 });
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('[data-hydrated]'));
+  await page.locator('[data-mode="drive"]').click();
+  await page.locator('[data-vehicle="lift"]').click();
+  await page.waitForFunction(() => document.querySelector('[data-drive-ready="true"]'));
+  await expect(page.locator('[data-vehicle-action]')).toHaveAttribute('data-vehicle-action-hint', 'false');
+});
+
+test('the action does not pause or boost the drive', async ({ page }) => {
+  await startDrive(page, 'lift');
+  await page.locator('[data-pedal="go"]').dispatchEvent('pointerdown');
+  await page.waitForTimeout(500);
+  const before = Number(await page.locator('[data-drive]').getAttribute('data-drive-speed'));
+  await page.locator('[data-vehicle-action]').click();
+  await page.waitForTimeout(700);
+  const after = Number(await page.locator('[data-drive]').getAttribute('data-drive-speed'));
+  await page.locator('[data-pedal="go"]').dispatchEvent('pointerup');
+  expect(after).toBeGreaterThan(before + 1);
+});
