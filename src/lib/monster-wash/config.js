@@ -155,6 +155,14 @@ export const VEHICLES = Object.freeze([
     art: '/art/monster-wash/swirl.webp',
     mask: '/art/monster-wash/swirl-mask.png',
     side: side('swirl', [{ x: 0.225, y: 0.75, size: 0.28 }, { x: 0.768, y: 0.75, size: 0.28 }])
+  }),
+  Object.freeze({
+    id: 'hook',
+    name: 'Hook',
+    label: 'Hook the monster tow truck',
+    art: '/art/monster-wash/hook.webp',
+    mask: '/art/monster-wash/hook-mask.png',
+    side: side('hook', [{ x: 0.255, y: 0.75, size: 0.27 }, { x: 0.766, y: 0.75, size: 0.27 }])
   })
 ]);
 

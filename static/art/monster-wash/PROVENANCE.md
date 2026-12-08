@@ -434,3 +434,32 @@ Magenta flood key, white-ring peel, lower-band shadow removal, 2px alpha
 erode, magenta/red fringe cleanup, transparent-pixel threshold, fit to
 1200×800 with 20px margins. The wash mask is the cutout alpha on a white RGB
 layer.
+
+## Lore vehicle — Hook the monster tow truck (2026-12-08)
+
+A red wrecker with a cream flatbed, chrome crane and monster wheels.
+
+### Wash cutout
+
+- Seed: 1780
+- Output: `/art/monster-wash/hook.webp`, 1200×800
+- Mask: `/art/monster-wash/hook-mask.png`, 1200×800 white silhouette
+- Prompt:
+
+> Original children's book character: a friendly monster TOW TRUCK named Hook, unmistakably a wrecker tow truck, three-quarter side view facing left, full body, bright red cab and cream flatbed, a chrome crane boom with a winch cable and a big hook at the rear, four oversized chunky monster-truck tires with deep knobby treads and high lifted suspension, chrome bumper and grille, big round headlights, a warning light bar on the roof, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+### Drive side view
+
+- Seed: 1782
+- Output: `/art/drive/hook-side.webp`, 1200×800
+- Wheel anchors: `x 0.255 / 0.766`, `y 0.75`, `size 0.27`
+- Prompt:
+
+> Original children's book character: a friendly monster TOW TRUCK named Hook, unmistakably a wrecker tow truck, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, bright red cab and cream flatbed, a chrome crane boom with a winch cable and a big hook at the rear, two huge circular monster-truck wheels with deep knobby treads and high lifted suspension, chrome bumper and grille, big round headlights, a warning light bar on the roof, empty window pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+### Processing
+
+Magenta flood key, white-ring peel, lower-band shadow removal, 2px alpha
+erode, magenta/red fringe cleanup, transparent-pixel threshold, fit to
+1200×800 with 20px margins. The wash mask is the cutout alpha on a white RGB
+layer.
