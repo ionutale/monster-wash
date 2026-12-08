@@ -44,10 +44,10 @@ describe('monster wash config', () => {
 
   it('registers every vehicle with its own art and mask', () => {
     expect(VEHICLES.map((v) => v.id)).toEqual([
-      'grumble', 'spark', 'siren', 'bumble', 'scoop', 'patch', 'sarge', 'rubble', 'taxi', 'rumble', 'splash'
+      'grumble', 'spark', 'siren', 'bumble', 'scoop', 'patch', 'sarge', 'rubble', 'taxi', 'rumble', 'splash', 'munch'
     ]);
     expect(VEHICLES.map((v) => v.name)).toEqual([
-      'Grumble', 'Spark', 'Siren', 'Bumble', 'Scoop', 'Patch', 'Sarge', 'Rubble', 'Cabby', 'Rumble', 'Splash'
+      'Grumble', 'Spark', 'Siren', 'Bumble', 'Scoop', 'Patch', 'Sarge', 'Rubble', 'Cabby', 'Rumble', 'Splash', 'Munch'
     ]);
 
     for (const vehicle of VEHICLES) {

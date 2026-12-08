@@ -376,3 +376,32 @@ Magenta flood key, white-ring peel, lower-band shadow removal, 2px alpha
 erode, magenta/red fringe cleanup, transparent-pixel threshold, fit to
 1200×800 with 20px margins. The wash mask is the cutout alpha on a white RGB
 layer.
+
+## Lore vehicle — Munch the monster garbage truck (2026-12-08)
+
+A deep-teal rear-loader with a cream compactor and oversized wheels.
+
+### Wash cutout
+
+- Seed: 1760
+- Output: `/art/monster-wash/munch.webp`, 1200×800
+- Mask: `/art/monster-wash/munch-mask.png`, 1200×800 white silhouette
+- Prompt:
+
+> Original children's book character: a friendly monster GARBAGE TRUCK named Munch, unmistakably a rear-loader rubbish truck, three-quarter side view facing left, full body, deep teal-green cab and body, cream compactor and hopper at the rear, a big loading bin, four oversized chunky monster-truck tires with deep knobby treads and high lifted suspension, chrome bumper and grille, big round headlights, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+### Drive side view
+
+- Seed: 1763, mirrored to face right
+- Output: `/art/drive/munch-side.webp`, 1200×800
+- Wheel anchors: `x 0.264 / 0.748`, `y 0.732 / 0.72`, `size 0.27`
+- Prompt:
+
+> Original children's book character: a friendly monster GARBAGE TRUCK named Munch, unmistakably a rear-loader rubbish truck, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, deep teal-green cab and body, cream compactor and hopper at the rear, a big loading bin, two huge circular monster-truck wheels with deep knobby treads and high lifted suspension, chrome bumper and grille, big round headlights, empty window pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+### Processing
+
+Magenta flood key, white-ring peel, lower-band shadow removal, 2px alpha
+erode, magenta/red fringe cleanup, transparent-pixel threshold, fit to
+1200×800 with 20px margins. The side view was mirrored after fitting. The wash
+mask is the cutout alpha on a white RGB layer.
