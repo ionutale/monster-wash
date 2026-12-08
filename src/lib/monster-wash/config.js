@@ -219,6 +219,18 @@ export const VEHICLES = Object.freeze([
       [{ x: 0.255, y: 0.708, size: 0.25 }, { x: 0.745, y: 0.708, size: 0.25 }],
       0.895
     )
+  }),
+  Object.freeze({
+    id: 'rev',
+    name: 'Rev',
+    label: 'Rev the monster race car',
+    art: '/art/monster-wash/rev.webp',
+    mask: '/art/monster-wash/rev-mask.png',
+    side: side(
+      'rev',
+      [{ x: 0.232, y: 0.614, size: 0.238 }, { x: 0.792, y: 0.624, size: 0.24 }],
+      0.808
+    )
   })
 ]);
 

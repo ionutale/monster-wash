@@ -643,3 +643,35 @@ shadow removal, 2px alpha erode, fringe cleanup, fit to 1200×800 with 20px
 margins. The side art already faces right, so it was not mirrored. Its ground
 line sits at 0.895, so the chassis uses a matching `groundOffset`. The wash
 mask is the cutout alpha on a white RGB layer.
+
+## Lore vehicle — Rev the monster race car (2026-12-08)
+
+A low cobalt fastback race coupe with double cream stripes, an orange star
+roundel and a big orange rear wing.
+
+### Wash cutout
+
+- Seed: 1840
+- Output: `/art/monster-wash/rev.webp`, 1200×800
+- Mask: `/art/monster-wash/rev-mask.png`, 1200×800 white silhouette
+- Prompt:
+
+> Original children's book character: a friendly monster STOCK CAR named Rev, unmistakably a low-slung stock car racing coupe, three-quarter side view facing left, full body, cobalt blue fastback coupe body with double cream racing stripes, a cream circle with an orange star on the door, a tall orange rear spoiler, a long hood, a closed fastback rear deck with no cargo bed, the roof sits low between four oversized chunky monster-truck tires with deep knobby treads and high lifted suspension, cut fenders, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+### Drive side view
+
+- Seed: 1842, mirrored to face right
+- Output: `/art/drive/rev-side.webp`, 1200×800
+- Wheel anchors: `x 0.232 / 0.792`, `y 0.614 / 0.624`, `size 0.238 / 0.24`
+- Ground offset: `0.808`
+- Prompt:
+
+> Original children's book character: a friendly monster STOCK CAR named Rev, unmistakably a low-slung stock car racing coupe, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, cobalt blue fastback coupe body with double cream racing stripes, a tall orange rear spoiler, a long hood, a closed fastback rear deck with no cargo bed, the roof sits low between two huge circular monster-truck wheels with deep knobby treads and high lifted suspension, cut fenders, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+### Processing
+
+Magenta flood key, white-ring peel, dark glass window fill, lower-band
+shadow removal, 2px alpha erode, fringe cleanup, fit to 1200×800 with 20px
+margins, mirrored to face right. The side art's ground line sits at 0.808, so
+the chassis uses a matching `groundOffset`. The wash mask is the cutout alpha
+on a white RGB layer.

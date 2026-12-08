@@ -121,8 +121,8 @@ describe('planck drive course', () => {
     }
   });
 
-  it('finishes the main course on GO for the heaviest and lightest', { timeout: 60000 }, () => {
-    for (const id of ['siren', 'rubble']) {
+  it('finishes the main course on GO for the heaviest, lightest and lowest', { timeout: 60000 }, () => {
+    for (const id of ['siren', 'rubble', 'rev']) {
       const { state, t } = driveToFinish(simFor(id), { go: true }, 150);
       expect(state.finished, `${id} stuck after ${t.toFixed(0)}s`).toBe(true);
       expect(t).toBeLessThan(150);

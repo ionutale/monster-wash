@@ -5,7 +5,7 @@
 **Route:** `/` as a second mode
 
 > **Implementation note (2026-12-05):** the drive ships as **Cardboard
-> Rally**: a handmade cardboard diorama backdrop, side-view art for all twenty
+> Rally**: a handmade cardboard diorama backdrop, side-view art for all twenty-one
 > vehicles with separate spinning wheels, and manual GO/BRAKE with a
 > releasing GO coasts to a stop. Jump/land/mud/finish cues ship; the engine
 > hum is synthesized live from speed and throttle, and the existing master and
@@ -36,7 +36,7 @@ same audience as the wash: ages 2–5, portrait, no fail, no reading needed.
 
 ## Why
 
-The garage has twenty painted vehicles. The wash gives each one a five-step
+The garage has twenty-one painted vehicles. The wash gives each one a five-step
 routine; a drive gives the collection a second, faster kind of play and a
 reason to try every vehicle. It reuses the strongest asset — the cutouts —
 without new vehicle art.
@@ -44,7 +44,7 @@ without new vehicle art.
 ## Goals
 
 - One big level, roughly 1.5–2 minutes, with a clear start and a finish flag.
-- All twenty vehicles playable, each meaningfully different.
+- All twenty-one vehicles playable, each meaningfully different.
 - Street, rolling hills, mud, a ramp jump, ice, a bumpy field and a steep
   climb, with a no-fail path through every one.
 - Painted look consistent with the wash, reusing the cutouts.
@@ -162,6 +162,7 @@ Each vehicle gets 1–5 values. They are readable, not simulated:
 | Roam | 2 | 3 | 4 | 4 | high-top camper van with a pop-top on monster tyres |
 | Lift | 2 | 3 | 5 | 3 | sky-blue forklift with a tall mast and forks on monster tyres |
 | Gulp | 2 | 2 | 5 | 5 | mint leaf vacuum with a trunk hose on monster tyres |
+| Rev | 5 | 5 | 3 | 2 | low cobalt race coupe with a big wing on monster tyres |
 
 Mapping to physics (tunable):
 

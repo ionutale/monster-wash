@@ -11,6 +11,9 @@ import { heightAt, slopeAt, surfaceAt } from './terrain.js';
 const M = 0.02;
 const ART_W = 340;
 const ART_H = ART_W * (800 / 1200);
+// A long, low body can catch its belly on a hill crest even when both wheels
+// are on the ground. Keep a minimum collision clearance without moving the art.
+const MIN_BELLY_CLEARANCE = 0.7;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 function buildTerrain(world, course) {
@@ -74,8 +77,9 @@ export function createDriveSim(course, profile, vehicle, startX = 0) {
     linearDamping: 0.02,
     angularDamping: 0.35
   });
+  const bellyLift = Math.max(0, MIN_BELLY_CLEARANCE - (restHeight - 1.0));
   chassis.createFixture({
-    shape: new Box(2.7, 1.0),
+    shape: new Box(2.7, 1.0, new Vec2(0, bellyLift), 0),
     density: 26 + profile.weight * 4,
     friction: 0.25
   });
