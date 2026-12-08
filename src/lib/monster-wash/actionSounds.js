@@ -34,5 +34,37 @@ export const ACTION_SOUNDS = Object.freeze({
   actionRumble: ({ tone, after }) => {
     tone({ freq: 740, dur: 0.1, type: 'triangle', vol: 0.02, slide: 80 });
     after(140, () => tone({ freq: 980, dur: 0.12, type: 'sine', vol: 0.018 }));
+  },
+  actionGrumble: ({ tone, noise, after }) => {
+    tone({ freq: 62, dur: 0.55, type: 'sawtooth', vol: 0.022, slide: 20 });
+    after(180, () => noise({ dur: 0.22, vol: 0.03, cutoff: 520 }));
+  },
+  actionSpark: ({ tone, noise, after }) => {
+    tone({ freq: 210, dur: 0.5, type: 'sawtooth', vol: 0.015, slide: 90 });
+    after(260, () => noise({ dur: 0.55, vol: 0.03, cutoff: 2200 }));
+  },
+  actionSarge: ({ tone, noise, after }) => {
+    noise({ dur: 0.3, vol: 0.03, cutoff: 480 });
+    after(220, () => tone({ freq: 440, dur: 0.12, type: 'square', vol: 0.018 }));
+    after(360, () => tone({ freq: 330, dur: 0.16, type: 'square', vol: 0.016 }));
+  },
+  actionCabby: ({ tone, after }) => {
+    tone({ freq: 1046, dur: 0.1, type: 'triangle', vol: 0.02 });
+    after(140, () => tone({ freq: 1318, dur: 0.14, type: 'triangle', vol: 0.018 }));
+    after(320, () => tone({ freq: 392, dur: 0.16, type: 'square', vol: 0.014 }));
+  },
+  actionSplash: ({ tone, noise, after }) => {
+    noise({ dur: 0.8, vol: 0.035, cutoff: 1800 });
+    tone({ freq: 180, dur: 0.3, type: 'sine', vol: 0.012, slide: -40 });
+    after(420, () => noise({ dur: 0.3, vol: 0.02, cutoff: 2600 }));
+  },
+  actionClover: ({ tone, noise, after }) => {
+    tone({ freq: 78, dur: 0.5, type: 'sawtooth', vol: 0.02, slide: 35 });
+    after(240, () => noise({ dur: 0.24, vol: 0.024, cutoff: 700 }));
+  },
+  actionRev: ({ tone, noise, after }) => {
+    tone({ freq: 320, dur: 0.28, type: 'sawtooth', vol: 0.016, slide: 180 });
+    after(180, () => noise({ dur: 0.4, vol: 0.03, cutoff: 1500 }));
+    after(380, () => tone({ freq: 160, dur: 0.18, type: 'triangle', vol: 0.018, slide: -60 }));
   }
 });

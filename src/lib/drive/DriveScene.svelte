@@ -67,6 +67,13 @@
   let actionHintTimer = 0;
   let actionProgress = 0;
   let actionAngle = 0;
+  let actionBounce = 0;
+  let actionFxAcc = 0;
+  let vehicleScreenX = 0;
+  let vehicleTop = 0;
+  let fxCanvasEl = $state(null);
+  let fxCtx = null;
+  let fxParticles = [];
 
   const ACTION_HINT_KEY = 'mw:action-hint';
 
@@ -105,16 +112,42 @@
   function toggleAction() {
     if (finished || !vehicle.action) return;
     actionActive = !actionActive;
+    if (actionActive && vehicle.action.effect && vehicle.action.effect.kind !== 'lights') {
+      spawnFx(
+        vehicle.action.effect.kind,
+        vehicle.action.effect.anchor,
+        vehicle.action.effect.amount ?? 14,
+        vehicle.action.effect.dir ?? 1
+      );
+    }
     onCue(`action:${vehicle.action.sound}`);
   }
 
   function updateAction(dt) {
     if (!vehicle.action) return;
-    if (isSpin(vehicle.action)) {
+    if (reduced) {
+      if (!isSpin(vehicle.action)) actionProgress = actionActive ? 1 : 0;
+      actionAngle = 0;
+    } else if (isSpin(vehicle.action)) {
       if (actionActive) actionAngle += 540 * dt;
     } else {
       const step = (dt * 1000) / vehicle.action.duration;
       actionProgress = clamp(actionProgress + (actionActive ? step : -step), 0, 1);
+    }
+    actionBounce = !reduced && vehicle.action.kind === 'bounce' && actionActive
+      ? Math.sin(actionProgress * Math.PI * 4) * 6 * (1 - actionProgress)
+      : 0;
+    if (actionActive && vehicle.action.effect?.continuous) {
+      actionFxAcc += dt;
+      if (actionFxAcc >= 0.08) {
+        spawnFx(
+          vehicle.action.effect.kind,
+          vehicle.action.effect.anchor,
+          vehicle.action.effect.amount ?? 6,
+          vehicle.action.effect.dir ?? 1
+        );
+        actionFxAcc = 0;
+      }
     }
     if (!partEl) return;
     const pose = poseAt(vehicle.action, actionProgress);
@@ -123,6 +156,60 @@
       `${vehicle.action.pivot.x * 100}% ${vehicle.action.pivot.y * 100}%`;
     partEl.style.transform =
       `translate(${pose.dx * artWidth}px, ${pose.dy * artWidth}px) rotate(${angle}deg)`;
+  }
+
+  function spawnFx(kind, anchor, count = 14, dir = 1) {
+    if (reduced || !fxCtx || !anchor) return;
+    const palettes = {
+      dust: ['#c9a06a', '#a97a4a', '#e0c08a'],
+      smoke: ['#9aa0a6', '#c4c8cc', '#6e747a'],
+      water: ['#9fe3ff', '#d7f6ff', '#6cc8e8'],
+      flame: ['#ffd166', '#ff8c42', '#ff5d3a']
+    };
+    const colors = palettes[kind] ?? palettes.dust;
+    const cx = vehicleScreenX + (anchor.x - 0.5) * artWidth;
+    const cy = vehicleTop + anchor.y * artHeight;
+    for (let i = 0; i < count; i += 1) {
+      const color = colors[(Math.random() * colors.length) | 0];
+      const life = 0.35 + Math.random() * 0.7;
+      const speed = kind === 'water' ? 90 + Math.random() * 120 : 20 + Math.random() * 50;
+      fxParticles.push({
+        x: cx + (Math.random() - 0.5) * artWidth * 0.04,
+        y: cy + (Math.random() - 0.5) * artHeight * 0.04,
+        vx: kind === 'water' ? dir * speed : (Math.random() - 0.5) * speed,
+        vy: kind === 'smoke' ? -20 - Math.random() * 40 : -10 - Math.random() * 40,
+        g: kind === 'water' ? 260 : kind === 'smoke' || kind === 'flame' ? -20 : 80,
+        r: 2 + Math.random() * (kind === 'smoke' ? 5 : 3),
+        color,
+        life,
+        maxLife: life
+      });
+    }
+    if (fxParticles.length > 90) fxParticles.splice(0, fxParticles.length - 90);
+  }
+
+  function updateFx(dt) {
+    for (const p of fxParticles) {
+      p.life -= dt;
+      p.vy += p.g * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+    fxParticles = fxParticles.filter((p) => p.life > 0);
+  }
+
+  function drawFx() {
+    if (!fxCtx) return;
+    fxCtx.clearRect(0, 0, width, height);
+    for (const p of fxParticles) {
+      const alpha = Math.max(0, p.life / p.maxLife);
+      fxCtx.globalAlpha = alpha;
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.r * alpha + 0.5, 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+    fxCtx.globalAlpha = 1;
   }
 
   $effect(() => {
@@ -157,6 +244,14 @@
       mudCanvasEl.style.height = `${height}px`;
       mudCtx = mudCanvasEl.getContext('2d');
       mudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    if (fxCanvasEl) {
+      fxCanvasEl.width = Math.round(width * dpr);
+      fxCanvasEl.height = Math.round(height * dpr);
+      fxCanvasEl.style.width = `${width}px`;
+      fxCanvasEl.style.height = `${height}px`;
+      fxCtx = fxCanvasEl.getContext('2d');
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     scale = width / VIEW_UNITS;
     vehicleScreenY = Math.round(height * 0.62);
@@ -233,6 +328,8 @@
       mudDirt = Math.min(1, mudDirt + dt * 1.1);
     }
     const top = chassisScreenY - artHeight / 2 - artLift * scale + mudSink * scale;
+    vehicleScreenX = screenX;
+    vehicleTop = top;
 
     if (vehicleEl) {
       vehicleEl.style.width = `${artWidth}px`;
@@ -243,7 +340,7 @@
     if (bodyEl) {
       const squashX = 1 + 0.07 * landingPulse;
       const squashY = 1 - 0.09 * landingPulse;
-      bodyEl.style.transform = `translateY(${bob}px) scale(${squashX}, ${squashY})`;
+      bodyEl.style.transform = `translateY(${bob + actionBounce}px) scale(${squashX}, ${squashY})`;
     }
     if (bodyImgEl) {
       bodyImgEl.style.filter = mudDirt > 0.01
@@ -750,7 +847,9 @@
     updateAction(dt);
     spawnDust(now);
     updateParticles(dt);
+    updateFx(dt);
     draw();
+    drawFx();
 
     if (sim.finished && !announced) {
       announced = true;
@@ -803,7 +902,7 @@
   <img class="backdrop" bind:this={backdropEl} src="/art/drive/cardboard.webp" alt="" draggable="false" />
   <canvas bind:this={canvasEl} aria-hidden="true"></canvas>
 
-  <div class="vehicle-layer" bind:this={vehicleEl}>
+  <div class="vehicle-layer" bind:this={vehicleEl} data-action-effect={vehicle.action?.effect?.kind}>
     <div class="vehicle-body" bind:this={bodyEl}>
       <img bind:this={bodyImgEl} src={vehicle.side.art} alt="" draggable="false" data-side />
       <div class="mud-stains" style:opacity={mudDirt} aria-hidden="true"></div>
@@ -821,6 +920,17 @@
         <DriveWheel id={index} />
       </span>
     {/each}
+    {#if vehicle.action?.effect?.kind === 'lights'}
+      {#each vehicle.action.effect.anchors as anchor}
+        <span
+          class="action-glow"
+          class:on={actionActive}
+          data-action-glow
+          style:left="{anchor.x * 100}%"
+          style:top="{anchor.y * 100}%"
+        ></span>
+      {/each}
+    {/if}
     {#if vehicle.action?.part}
       <img
         class="action-socket"
@@ -841,6 +951,7 @@
   </div>
 
   <canvas class="mud-layer" bind:this={mudCanvasEl} aria-hidden="true"></canvas>
+  <canvas class="fx-layer" bind:this={fxCanvasEl} aria-hidden="true"></canvas>
 
   <div class="progress" aria-hidden="true">
     <div class="progress-fill" bind:this={progressEl}></div>
@@ -965,6 +1076,13 @@
     display: block;
     pointer-events: none;
   }
+  .fx-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: block;
+    pointer-events: none;
+  }
   .mud-stains {
     position: absolute;
     inset: 0;
@@ -1003,6 +1121,21 @@
     pointer-events: none;
   }
   .vehicle-layer .action-socket { z-index: 1; }
+  .vehicle-layer .action-glow {
+    position: absolute;
+    width: 18%;
+    height: 18%;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255, 66, 48, 0.9), rgba(255, 66, 48, 0) 70%);
+    filter: blur(2px);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 4;
+    mix-blend-mode: screen;
+  }
+  .vehicle-layer .action-glow.on { opacity: 1; }
   .vehicle-layer .action-part {
     z-index: 3;
     will-change: transform;

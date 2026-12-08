@@ -107,7 +107,7 @@ RIGS = {
     "hook": {
         "polygons": [[(0.050, 0.020), (0.820, 0.020), (0.820, 0.280), (0.050, 0.280)],
                       [(0.050, 0.220), (0.130, 0.220), (0.130, 0.520), (0.050, 0.520)]],
-        "socket_polygons": [[(0.080, 0.220), (0.220, 0.220), (0.220, 0.450), (0.080, 0.450)]],
+        "socket_polygons": [[(0.080, 0.220), (0.200, 0.220), (0.200, 0.280), (0.080, 0.280)]],
         "part_key": {"b_min": 70, "r_max": 200, "g_min": 60},
         "pivot": (0.120, 0.250),
         "active": {"dx": 0.0, "dy": 0.0, "angle": -20.0},
@@ -129,6 +129,33 @@ RIGS = {
         "socket_bottom": "#232c34",
         "socket_edge": "#7a8b96",
     },
+    "spark": {
+        "polygons": [[(0.040, 0.000), (0.600, 0.000), (0.600, 0.100), (0.040, 0.100)]],
+        "socket_polygons": [[(0.040, 0.000), (0.600, 0.000), (0.600, 0.100), (0.040, 0.100)]],
+        "pivot": (0.060, 0.100),
+        "active": {"dx": 0.0, "dy": 0.0, "angle": -15.0},
+        "icon_box": (0.020, 0.000, 0.500, 0.110),
+        "wheels": [(0.280, 0.790, 0.230), (0.743, 0.791, 0.230)],
+        "socket_top": "#46545f",
+        "socket_bottom": "#232c34",
+        "socket_edge": "#7a8b96",
+    },
+    "rev": {
+        "polygons": [[(0.010, 0.080), (0.150, 0.080), (0.150, 0.240), (0.010, 0.240)]],
+        "socket_polygons": [[(0.010, 0.080), (0.150, 0.080), (0.150, 0.240), (0.010, 0.240)]],
+        "pivot": (0.130, 0.180),
+        "active": {"dx": 0.0, "dy": 0.0, "angle": -15.0},
+        "icon_box": (0.000, 0.060, 0.170, 0.260),
+        "wheels": [(0.232, 0.614, 0.238), (0.792, 0.624, 0.240)],
+        "socket_top": "#46545f",
+        "socket_bottom": "#232c34",
+        "socket_edge": "#7a8b96",
+    },
+    "grumble": {"icon_only": (0.180, 0.660, 0.440, 0.920)},
+    "sarge": {"icon_only": (0.200, 0.100, 0.400, 0.300)},
+    "taxi": {"icon_only": (0.420, 0.000, 0.600, 0.160)},
+    "splash": {"icon_only": (0.000, 0.030, 0.140, 0.300)},
+    "clover": {"icon_only": (0.600, 0.000, 0.700, 0.300)},
 }
 
 
@@ -219,8 +246,26 @@ def build_stop_sign(vehicle_id, entry):
     print(f"{vehicle_id}: new stop-sign layer written; pivot={entry['pivot']} active={entry['active']}")
 
 
+def build_icon_only(vehicle_id, entry):
+    image = Image.open(ART / f"{vehicle_id}-side.webp").convert("RGBA")
+    box = entry["icon_only"]
+    crop = image.crop((round(box[0] * image.width), round(box[1] * image.height),
+                       round(box[2] * image.width), round(box[3] * image.height)))
+    bbox = crop.getbbox()
+    if bbox:
+        crop = crop.crop(bbox)
+    crop.thumbnail((108, 108), Image.LANCZOS)
+    icon = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    icon.alpha_composite(crop, ((128 - crop.width) // 2, (128 - crop.height) // 2))
+    icon.save(OUT / f"{vehicle_id}-icon.webp", quality=92, method=6)
+    print(f"{vehicle_id}: icon-only action icon written")
+
+
 def rig(vehicle_id):
     entry = RIGS[vehicle_id]
+    if entry.get("icon_only"):
+        build_icon_only(vehicle_id, entry)
+        return
     if entry.get("new_art") == "stop_sign":
         build_stop_sign(vehicle_id, entry)
         return
@@ -248,6 +293,11 @@ def rig(vehicle_id):
     if socket_polygons:
         socket_mask = subtract_wheels(polygon_mask(size, socket_polygons), entry["wheels"], size)
         socket_mask = socket_mask.filter(ImageFilter.MaxFilter(5))
+        # The cavity must sit inside the part's opaque pixels, or it would be
+        # visible at rest as a grey rectangle under a thin beam.
+        part_alpha = part.getchannel("A").point(lambda v: 255 if v > 120 else 0)
+        part_alpha = part_alpha.filter(ImageFilter.MinFilter(3))
+        socket_mask = ImageChops.multiply(socket_mask, part_alpha)
         gradient = vertical_gradient(size, entry["socket_top"], entry["socket_bottom"])
         edge = ImageDraw.Draw(gradient)
         for points in socket_polygons:

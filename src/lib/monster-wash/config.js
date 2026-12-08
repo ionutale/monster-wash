@@ -58,7 +58,21 @@ export const VEHICLES = Object.freeze([
     label: 'Grumble the monster truck',
     art: '/art/monster-wash/truck.webp',
     mask: '/art/monster-wash/truck-mask.png',
-    side: side('grumble', [{ x: 0.259, y: 0.785, size: 0.245 }, { x: 0.726, y: 0.786, size: 0.245 }])
+    side: side('grumble', [{ x: 0.259, y: 0.785, size: 0.245 }, { x: 0.726, y: 0.786, size: 0.245 }]),
+    action: Object.freeze({
+      id: 'bounce',
+      kind: 'bounce',
+      label: 'Bounce the truck',
+      part: null,
+      socket: null,
+      icon: '/art/drive/actions/grumble-icon.webp',
+      pivot: { x: 0.5, y: 0.5 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: 0, angle: 0 },
+      duration: 600,
+      sound: 'actionGrumble',
+      effect: { kind: 'dust', anchor: { x: 0.3, y: 0.8 }, amount: 14 }
+    })
   }),
   Object.freeze({
     id: 'spark',
@@ -66,7 +80,21 @@ export const VEHICLES = Object.freeze([
     label: 'Spark the monster fire engine',
     art: '/art/monster-wash/spark.webp',
     mask: '/art/monster-wash/spark-mask.png',
-    side: side('spark', [{ x: 0.28, y: 0.79, size: 0.23 }, { x: 0.743, y: 0.791, size: 0.23 }])
+    side: side('spark', [{ x: 0.28, y: 0.79, size: 0.23 }, { x: 0.743, y: 0.791, size: 0.23 }]),
+    action: Object.freeze({
+      id: 'ladder',
+      kind: 'raise',
+      label: 'Raise the ladder',
+      part: '/art/drive/actions/spark-part.webp',
+      socket: '/art/drive/actions/spark-socket.webp',
+      icon: '/art/drive/actions/spark-icon.webp',
+      pivot: { x: 0.06, y: 0.1 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: 0, angle: -15 },
+      duration: 800,
+      sound: 'actionSpark',
+      effect: { kind: 'water', anchor: { x: 0.55, y: 0.12 }, amount: 8, continuous: true, dir: 1 }
+    })
   }),
   Object.freeze({
     id: 'siren',
@@ -106,7 +134,21 @@ export const VEHICLES = Object.freeze([
     label: 'Sarge the monster army truck',
     art: '/art/monster-wash/sarge.webp',
     mask: '/art/monster-wash/sarge-mask.png',
-    side: side('sarge', [{ x: 0.227, y: 0.813, size: 0.21 }, { x: 0.753, y: 0.813, size: 0.21 }])
+    side: side('sarge', [{ x: 0.227, y: 0.813, size: 0.21 }, { x: 0.753, y: 0.813, size: 0.21 }]),
+    action: Object.freeze({
+      id: 'puff',
+      kind: 'puff',
+      label: 'Puff the stack',
+      part: null,
+      socket: null,
+      icon: '/art/drive/actions/sarge-icon.webp',
+      pivot: { x: 0.5, y: 0.5 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: 0, angle: 0 },
+      duration: 700,
+      sound: 'actionSarge',
+      effect: { kind: 'smoke', anchor: { x: 0.82, y: 0.3 }, amount: 14 }
+    })
   }),
   Object.freeze({
     id: 'rubble',
@@ -136,7 +178,21 @@ export const VEHICLES = Object.freeze([
     label: 'Cabby the monster taxi',
     art: '/art/monster-wash/taxi.webp',
     mask: '/art/monster-wash/taxi-mask.png',
-    side: side('taxi', [{ x: 0.226, y: 0.749, size: 0.21 }, { x: 0.777, y: 0.754, size: 0.21 }])
+    side: side('taxi', [{ x: 0.226, y: 0.749, size: 0.21 }, { x: 0.777, y: 0.754, size: 0.21 }]),
+    action: Object.freeze({
+      id: 'roof-sign',
+      kind: 'lights',
+      label: 'Light the roof sign',
+      part: null,
+      socket: null,
+      icon: '/art/drive/actions/taxi-icon.webp',
+      pivot: { x: 0.5, y: 0.5 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: 0, angle: 0 },
+      duration: 500,
+      sound: 'actionCabby',
+      effect: { kind: 'lights', anchors: [{ x: 0.5, y: 0.08 }] }
+    })
   }),
   Object.freeze({
     id: 'rumble',
@@ -166,7 +222,21 @@ export const VEHICLES = Object.freeze([
     label: 'Splash the monster tanker truck',
     art: '/art/monster-wash/splash.webp',
     mask: '/art/monster-wash/splash-mask.png',
-    side: side('splash', [{ x: 0.233, y: 0.69, size: 0.26 }, { x: 0.795, y: 0.69, size: 0.26 }])
+    side: side('splash', [{ x: 0.233, y: 0.69, size: 0.26 }, { x: 0.795, y: 0.69, size: 0.26 }]),
+    action: Object.freeze({
+      id: 'spray',
+      kind: 'spray',
+      label: 'Spray the water',
+      part: null,
+      socket: null,
+      icon: '/art/drive/actions/splash-icon.webp',
+      pivot: { x: 0.5, y: 0.5 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: 0, angle: 0 },
+      duration: 800,
+      sound: 'actionSplash',
+      effect: { kind: 'water', anchor: { x: 0.05, y: 0.35 }, amount: 8, continuous: true, dir: -1 }
+    })
   }),
   Object.freeze({
     id: 'munch',
@@ -240,7 +310,21 @@ export const VEHICLES = Object.freeze([
     label: 'Clover the monster farm tractor',
     art: '/art/monster-wash/clover.webp',
     mask: '/art/monster-wash/clover-mask.png',
-    side: side('clover', [{ x: 0.242, y: 0.75, size: 0.28 }, { x: 0.749, y: 0.75, size: 0.28 }])
+    side: side('clover', [{ x: 0.242, y: 0.75, size: 0.28 }, { x: 0.749, y: 0.75, size: 0.28 }]),
+    action: Object.freeze({
+      id: 'puff',
+      kind: 'puff',
+      label: 'Puff the exhaust',
+      part: null,
+      socket: null,
+      icon: '/art/drive/actions/clover-icon.webp',
+      pivot: { x: 0.5, y: 0.5 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: 0, angle: 0 },
+      duration: 700,
+      sound: 'actionClover',
+      effect: { kind: 'smoke', anchor: { x: 0.66, y: 0.12 }, amount: 14 }
+    })
   }),
   Object.freeze({
     id: 'flurry',
@@ -328,7 +412,21 @@ export const VEHICLES = Object.freeze([
       'rev',
       [{ x: 0.232, y: 0.614, size: 0.238 }, { x: 0.792, y: 0.624, size: 0.24 }],
       0.808
-    )
+    ),
+    action: Object.freeze({
+      id: 'wing',
+      kind: 'tilt',
+      label: 'Tilt the wing',
+      part: '/art/drive/actions/rev-part.webp',
+      socket: '/art/drive/actions/rev-socket.webp',
+      icon: '/art/drive/actions/rev-icon.webp',
+      pivot: { x: 0.13, y: 0.18 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: 0, angle: -15 },
+      duration: 600,
+      sound: 'actionRev',
+      effect: { kind: 'flame', anchor: { x: 0.08, y: 0.5 }, amount: 8, continuous: true, dir: -1 }
+    })
   })
 ]);
 
