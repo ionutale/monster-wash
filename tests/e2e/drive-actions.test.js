@@ -82,3 +82,20 @@ test('Lift loads a part and socket and moves them', async ({ page }) => {
   await page.locator('[data-vehicle-action]').click();
   await expect.poll(async () => part.evaluate((el) => el.style.transform)).not.toBe(rest);
 });
+
+const MORE_BATCH_ONE = ['munch', 'rubble', 'swirl', 'flurry', 'hook', 'rumble'];
+for (const id of MORE_BATCH_ONE) {
+  test(`${id} action toggles and loads its assets`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await startDrive(page, id);
+    const button = page.locator('[data-vehicle-action]');
+    await expect(button).toBeVisible();
+    await button.click();
+    await expect(button).toHaveAttribute('data-vehicle-action-active', 'true');
+    await expect(page.locator('[data-action-part]')).toHaveCount(1);
+    await expect(page.locator('[data-action-socket]')).toHaveCount(1);
+    await expect(page.locator('[data-action-part]')).toHaveJSProperty('complete', true);
+    await button.click();
+    await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
+  });
+}

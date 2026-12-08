@@ -11,6 +11,7 @@ open-air parts get a transparent socket.
 
 from __future__ import annotations
 
+import math
 import shutil
 import sys
 from pathlib import Path
@@ -51,10 +52,83 @@ RIGS = {
         "active": {"dx": 0.0, "dy": -0.18, "angle": 0.0},
         "icon_box": (0.772, 0.652, 0.988, 0.828),
         "wheels": [(0.213, 0.778, 0.258), (0.684, 0.779, 0.258)],
-        "socket_top": "#3a4652",
-        "socket_bottom": "#1b222a",
-        "socket_edge": "#5f7180",
-    }
+        "socket_top": "#46545f",
+        "socket_bottom": "#232c34",
+        "socket_edge": "#7a8b96",
+    },
+    "munch": {
+        "polygons": [[(0.020, 0.080), (0.590, 0.080), (0.590, 0.560), (0.020, 0.560)]],
+        "socket_polygons": [[(0.200, 0.420), (0.590, 0.420), (0.590, 0.560), (0.200, 0.560)]],
+        "pivot": (0.580, 0.550),
+        "active": {"dx": 0.0, "dy": 0.0, "angle": 30.0},
+        "icon_box": (0.020, 0.080, 0.590, 0.560),
+        "wheels": [(0.250, 0.800, 0.300), (0.750, 0.800, 0.300)],
+        "socket_top": "#46545f",
+        "socket_bottom": "#232c34",
+        "socket_edge": "#7a8b96",
+    },
+    "rubble": {
+        "polygons": [[(0.020, 0.120), (0.600, 0.120), (0.600, 0.560), (0.020, 0.560)]],
+        "socket_polygons": [[(0.050, 0.400), (0.600, 0.400), (0.600, 0.560), (0.050, 0.560)]],
+        "pivot": (0.050, 0.530),
+        "active": {"dx": 0.0, "dy": 0.0, "angle": -30.0},
+        "icon_box": (0.020, 0.120, 0.600, 0.560),
+        "wheels": [(0.250, 0.800, 0.300), (0.750, 0.800, 0.300)],
+        "socket_top": "#46545f",
+        "socket_bottom": "#232c34",
+        "socket_edge": "#7a8b96",
+    },
+    "swirl": {
+        "polygons": [[(0.10, 0.12), (0.50, 0.06), (0.64, 0.20), (0.64, 0.45),
+                       (0.52, 0.62), (0.25, 0.66), (0.08, 0.50), (0.06, 0.28)]],
+        "socket_polygons": [[(0.10, 0.12), (0.50, 0.06), (0.64, 0.20), (0.64, 0.45),
+                              (0.52, 0.62), (0.25, 0.66), (0.08, 0.50), (0.06, 0.28)]],
+        "part_key": {"r_min": 120, "g_min": 70},
+        "pivot": (0.350, 0.360),
+        "active": {"dx": 0.0, "dy": 0.0, "angle": 360.0},
+        "icon_box": (0.06, 0.06, 0.64, 0.66),
+        "wheels": [(0.250, 0.800, 0.300), (0.750, 0.800, 0.300)],
+        "socket_top": "#46545f",
+        "socket_bottom": "#232c34",
+        "socket_edge": "#7a8b96",
+    },
+    "flurry": {
+        "polygons": [[(0.730, 0.480), (0.990, 0.480), (0.990, 0.750), (0.730, 0.750)]],
+        "socket_polygons": [[(0.730, 0.520), (0.820, 0.520), (0.820, 0.700), (0.730, 0.700)]],
+        "part_key": {"r_min": 120, "g_min": 80, "b_max": 100, "r_minus_b": 40, "g_minus_b": 20},
+        "pivot": (0.780, 0.550),
+        "active": {"dx": 0.0, "dy": 0.0, "angle": -15.0},
+        "icon_box": (0.730, 0.480, 0.990, 0.750),
+        "wheels": [(0.233, 0.750, 0.270), (0.677, 0.750, 0.270)],
+        "socket_top": "#46545f",
+        "socket_bottom": "#232c34",
+        "socket_edge": "#7a8b96",
+    },
+    "hook": {
+        "polygons": [[(0.050, 0.020), (0.820, 0.020), (0.820, 0.280), (0.050, 0.280)],
+                      [(0.050, 0.220), (0.130, 0.220), (0.130, 0.520), (0.050, 0.520)]],
+        "socket_polygons": [[(0.080, 0.220), (0.220, 0.220), (0.220, 0.450), (0.080, 0.450)]],
+        "part_key": {"b_min": 70, "r_max": 200, "g_min": 60},
+        "pivot": (0.120, 0.250),
+        "active": {"dx": 0.0, "dy": 0.0, "angle": -20.0},
+        "icon_box": (0.020, 0.200, 0.260, 0.520),
+        "wheels": [(0.255, 0.750, 0.270), (0.766, 0.750, 0.270)],
+        "socket_top": "#46545f",
+        "socket_bottom": "#232c34",
+        "socket_edge": "#7a8b96",
+    },
+    "rumble": {
+        "new_art": "stop_sign",
+        "polygons": [],
+        "socket_polygons": None,
+        "pivot": (0.120, 0.420),
+        "active": {"dx": 0.0, "dy": 0.0, "angle": -90.0},
+        "icon_box": (0.010, 0.280, 0.140, 0.440),
+        "wheels": [],
+        "socket_top": "#46545f",
+        "socket_bottom": "#232c34",
+        "socket_edge": "#7a8b96",
+    },
 }
 
 
@@ -84,9 +158,11 @@ def key_mask(image, key):
     pixels = np.array(image)
     r, g, b, a = (pixels[:, :, i] for i in range(4))
     keep = (
-        (r >= key["r_min"]) &
-        (g >= key["g_min"]) &
-        (b <= key["b_max"]) &
+        (r >= key.get("r_min", 0)) &
+        (r <= key.get("r_max", 255)) &
+        (g >= key.get("g_min", 0)) &
+        (b <= key.get("b_max", 255)) &
+        (b >= key.get("b_min", 0)) &
         ((r.astype(int) - b.astype(int)) >= key.get("r_minus_b", -255)) &
         ((g.astype(int) - b.astype(int)) >= key.get("g_minus_b", -255)) &
         (a > 40)
@@ -112,8 +188,42 @@ def source_for(vehicle_id):
     return Image.open(source_path).convert("RGBA")
 
 
+def build_stop_sign(vehicle_id, entry):
+    size = (1200, 800)
+    part = Image.new("RGBA", size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(part)
+    pivot = (entry["pivot"][0] * size[0], entry["pivot"][1] * size[1])
+    centre = (72, 272)
+    draw.line([pivot, centre], fill=(88, 94, 102, 255), width=7)
+    radius = 62
+    points = []
+    for i in range(8):
+        angle = (math.pi / 4) * i + math.pi / 8
+        points.append((centre[0] + radius * math.cos(angle), centre[1] + radius * math.sin(angle)))
+    draw.polygon(points, fill=(214, 58, 47, 255), outline=(247, 242, 224, 255))
+    draw.line(points + [points[0]], fill=(247, 242, 224, 255), width=5)
+    draw.ellipse([pivot[0] - 8, pivot[1] - 8, pivot[0] + 8, pivot[1] + 8], fill=(240, 190, 70, 255))
+    part.save(OUT / f"{vehicle_id}-part.webp", quality=92, method=6)
+    socket = Image.new("RGBA", size, (0, 0, 0, 0))
+    socket.save(OUT / f"{vehicle_id}-socket.webp", quality=90, method=6)
+    box = entry["icon_box"]
+    crop = part.crop((round(box[0] * size[0]), round(box[1] * size[1]),
+                      round(box[2] * size[0]), round(box[3] * size[1])))
+    bbox = crop.getbbox()
+    if bbox:
+        crop = crop.crop(bbox)
+    crop.thumbnail((108, 108), Image.LANCZOS)
+    icon = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    icon.alpha_composite(crop, ((128 - crop.width) // 2, (128 - crop.height) // 2))
+    icon.save(OUT / f"{vehicle_id}-icon.webp", quality=92, method=6)
+    print(f"{vehicle_id}: new stop-sign layer written; pivot={entry['pivot']} active={entry['active']}")
+
+
 def rig(vehicle_id):
     entry = RIGS[vehicle_id]
+    if entry.get("new_art") == "stop_sign":
+        build_stop_sign(vehicle_id, entry)
+        return
     base = source_for(vehicle_id)
     size = base.size
     part_mask = polygon_mask(size, entry["polygons"])
