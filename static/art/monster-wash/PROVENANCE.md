@@ -492,3 +492,31 @@ Magenta flood key, white-ring peel, dark glass window fill, lower-band
 shadow removal, 2px alpha erode, fringe cleanup, fit to 1200×800 with 20px
 margins, mirrored to face right. The wash mask is the cutout alpha on a white
 RGB layer.
+
+## Lore vehicle — Flurry the monster snow plow (2026-12-08)
+
+An orange snow plow with a yellow blade and cream salt spreader.
+
+### Wash cutout
+
+- Seed: 1800
+- Output: `/art/monster-wash/flurry.webp`, 1200×800
+- Mask: `/art/monster-wash/flurry-mask.png`, 1200×800 white silhouette
+- Prompt:
+
+> Original children's book character: a friendly monster SNOW PLOW named Flurry, unmistakably a snow plow truck, three-quarter side view facing left, full body, warm orange cab and cream body, a big curved yellow snow plow blade on the front, a roof beacon, four oversized chunky monster-truck tires with deep knobby treads and high lifted suspension, chrome bumper and grille, big round headlights, a salt spreader at the rear, empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+### Drive side view
+
+- Seed: 1802, mirrored to face right
+- Output: `/art/drive/flurry-side.webp`, 1200×800
+- Wheel anchors: `x 0.233 / 0.677`, `y 0.75`, `size 0.27`
+- Prompt:
+
+> Original children's book character: a friendly monster SNOW PLOW named Flurry, unmistakably a snow plow truck, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, warm orange cab and cream body, a big curved yellow snow plow blade on the front, a roof beacon, two huge circular monster-truck wheels with deep knobby treads and high lifted suspension, chrome bumper and grille, big round headlights, a salt spreader at the rear, empty window pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+### Processing
+
+Magenta flood key, white-ring peel, lower-band shadow removal, 2px alpha
+erode, fringe cleanup, fit to 1200×800 with 20px margins, mirrored to face
+right. The wash mask is the cutout alpha on a white RGB layer.

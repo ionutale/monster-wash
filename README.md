@@ -1,6 +1,6 @@
 # Monster Wash
 
-A no-fail game for ages 2–5 with two ways to play. **Wash** fifteen painted monster vehicles — Grumble, Spark, Siren, Bumble, Scoop, Patch, Sarge, Rubble, Cabby, Rumble, Splash, Munch, Swirl, Hook and Clover — with **Suds → Scrub → Rinse → Dry → Shine**, or pick the same vehicle and **drive** one big side-scrolling level through street, hills, mud, a ramp, ice, bumps and a climb.
+A no-fail game for ages 2–5 with two ways to play. **Wash** sixteen painted monster vehicles — Grumble, Spark, Siren, Bumble, Scoop, Patch, Sarge, Rubble, Cabby, Rumble, Splash, Munch, Swirl, Hook, Clover and Flurry — with **Suds → Scrub → Rinse → Dry → Shine**, or pick the same vehicle and **drive** one big side-scrolling level through street, hills, mud, a ramp, ice, bumps and a climb.
 
 **Play:** https://monster-wash.vercel.app
 
@@ -26,7 +26,7 @@ The launch picker has **Wash** and **Drive** tabs over the same garage.
 ## What makes it work
 
 - **No fail state.** One active tool, a ghost hand after a few idle seconds, an idle fallback that finishes a step after 8 seconds, and victory buttons to replay or pick the other truck.
-- **A small garage.** Fifteen vehicles on the launch picker, each with its own painted cutout, silhouette mask and name. Victory offers **next truck** as well as **wash again**.
+- **A small garage.** Sixteen vehicles on the launch picker, each with its own painted cutout, silhouette mask and name. Victory offers **next truck** as well as **wash again**.
 - **Every step is hands-on.** Soap, brush, hose, dryer and cloth follow the finger and change the truck under it: foam blooms, mud lifts, water flies, droplets vanish, sparkles follow the cloth.
 - **A driving adventure.** Side-view vehicles with spinning wheels, a cardboard world with paper trees, tape and string lights, and ramp, mud cap, coast-to-stop and stall assist while GO is held. Vehicles feel different through four readable stats.
 - **A real reveal.** Foam, water, dryer droplets, sparkles, confetti, and a short victory lap (skipped under reduced motion).
@@ -43,7 +43,7 @@ The launch picker has **Wash** and **Drive** tabs over the same garage.
 
 ## Art
 
-All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The backgrounds, all fifteen vehicle cutouts, silhouette masks and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup, Spark a classic pumper, Siren a four-door black-and-white cruiser, Bumble a long teal city bus, Scoop a pastel ice cream van with a roof cone, Patch a cream-and-red ambulance with a box body, Sarge an olive cargo truck under a canvas tarp, Rubble a yellow construction dump truck, Cabby a golden-yellow checker taxi, Rumble a yellow school bus on huge monster-truck tyres, and Splash a teal-and-steel cisterna tanker on monster wheels, and Munch a teal-and-cream rear-loader garbage truck, and Swirl a cream-and-orange cement mixer, and Hook a red-and-cream tow truck with a crane, and Clover a green-and-yellow farm tractor. In this repo, “monster” means oversized wheels — not a creature or a face. All windshields are empty; there are no eye overlays. The drive uses new side-view cutouts for all fifteen vehicles, spinning wheel overlays and a handmade Cardboard Rally diorama behind the canvas.
+All art is original and was generated locally with **FLUX.2-klein 4B (8-bit MLX)**. The backgrounds, all sixteen vehicle cutouts, silhouette masks and generation prompts are recorded in [`static/art/monster-wash/PROVENANCE.md`](static/art/monster-wash/PROVENANCE.md). Grumble is a four-wheel pickup, Spark a classic pumper, Siren a four-door black-and-white cruiser, Bumble a long teal city bus, Scoop a pastel ice cream van with a roof cone, Patch a cream-and-red ambulance with a box body, Sarge an olive cargo truck under a canvas tarp, Rubble a yellow construction dump truck, Cabby a golden-yellow checker taxi, Rumble a yellow school bus on huge monster-truck tyres, and Splash a teal-and-steel cisterna tanker on monster wheels, and Munch a teal-and-cream rear-loader garbage truck, and Swirl a cream-and-orange cement mixer, and Hook a red-and-cream tow truck with a crane, and Clover a green-and-yellow farm tractor, and Flurry an orange snow plow with a yellow blade. In this repo, “monster” means oversized wheels — not a creature or a face. All windshields are empty; there are no eye overlays. The drive uses new side-view cutouts for all sixteen vehicles, spinning wheel overlays and a handmade Cardboard Rally diorama behind the canvas.
 
 ## Tests
 
