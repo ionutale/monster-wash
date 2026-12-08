@@ -188,6 +188,7 @@
     if (cue === 'jump') sound.jump();
     else if (cue === 'land') sound.land();
     else if (cue === 'mud') sound.mud();
+    else if (cue.startsWith('action:')) sound.action(cue.slice(7));
   }
 
   function washThisTruck() {

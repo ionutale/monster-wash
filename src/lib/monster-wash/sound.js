@@ -5,6 +5,7 @@
 import { get } from 'svelte/store';
 import { createGameSound } from '#lib/sounds/gameSound.js';
 import { settings } from '#lib/stores/settings.js';
+import { ACTION_SOUNDS } from './actionSounds.js';
 
 export function createWashSound() {
   let lastRub = 0;
@@ -81,7 +82,8 @@ export function createWashSound() {
       },
       mud: ({ noise }) => {
         noise({ dur: 0.11, vol: 0.018, cutoff: 500 });
-      }
+      },
+      ...ACTION_SOUNDS
     },
     { volume: () => get(settings).sfxVolume }
   );
@@ -120,6 +122,9 @@ export function createWashSound() {
     },
     mud() {
       sound.play('mud');
+    },
+    action(key) {
+      sound.play(key);
     },
     stop() {
       sound.stop();
