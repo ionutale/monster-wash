@@ -520,3 +520,34 @@ An orange snow plow with a yellow blade and cream salt spreader.
 Magenta flood key, white-ring peel, lower-band shadow removal, 2px alpha
 erode, fringe cleanup, fit to 1200×800 with 20px margins, mirrored to face
 right. The wash mask is the cutout alpha on a white RGB layer.
+## Lore vehicle — Doze the monster bulldozer (2026-12-08)
+
+A marigold wheeled bulldozer with a steel-blue blade, cream canopy and rear
+ripper.
+
+### Wash cutout
+
+- Seed: 1811
+- Output: `/art/monster-wash/doze.webp`, 1200×800
+- Mask: `/art/monster-wash/doze-mask.png`, 1200×800 white silhouette
+- Prompt:
+
+> Original children's book character: a friendly monster BULLDOZER named Doze, unmistakably a wheeled bulldozer, three-quarter side view facing left, full body, marigold yellow body, a wide curved steel-blue bulldozer blade at the front with a straight top edge, a cream canopy roof over an open cab, a black exhaust stack, a rear ripper tooth, four oversized chunky monster-truck tires with deep knobby treads and high lifted suspension, opaque dark charcoal windshield glass with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+### Drive side view
+
+- Seed: 1816, mirrored to face right
+- Output: `/art/drive/doze-side.webp`, 1200×800
+- Wheel anchors: `x 0.316 / 0.69`, `y 0.681 / 0.694`, `size 0.228 / 0.222`
+- Ground offset: `0.86`
+- Prompt:
+
+> Original children's book character: a friendly monster BULLDOZER named Doze, unmistakably a wheeled bulldozer, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, marigold yellow body, a wide curved steel-blue bulldozer blade at the front with a straight top edge, a cream canopy roof over an open cab, a black exhaust stack, a rear ripper tooth, two huge circular monster-truck wheels with deep knobby treads and high lifted suspension, opaque dark charcoal windshield glass with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+### Processing
+
+Magenta flood key, white-ring peel, dark glass window fill, lower-band
+shadow removal, 2px alpha erode, fringe cleanup, fit to 1200×800 with 20px
+margins, mirrored to face right. The side art's ground line sits at 0.86, so
+the chassis uses a matching `groundOffset`. The wash mask is the cutout alpha
+on a white RGB layer.

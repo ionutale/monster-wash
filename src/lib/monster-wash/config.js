@@ -179,6 +179,18 @@ export const VEHICLES = Object.freeze([
     art: '/art/monster-wash/flurry.webp',
     mask: '/art/monster-wash/flurry-mask.png',
     side: side('flurry', [{ x: 0.233, y: 0.75, size: 0.27 }, { x: 0.677, y: 0.75, size: 0.27 }])
+  }),
+  Object.freeze({
+    id: 'doze',
+    name: 'Doze',
+    label: 'Doze the monster bulldozer',
+    art: '/art/monster-wash/doze.webp',
+    mask: '/art/monster-wash/doze-mask.png',
+    side: side(
+      'doze',
+      [{ x: 0.316, y: 0.681, size: 0.228 }, { x: 0.69, y: 0.694, size: 0.222 }],
+      0.86
+    )
   })
 ]);
 
