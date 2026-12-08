@@ -463,3 +463,32 @@ Magenta flood key, white-ring peel, lower-band shadow removal, 2px alpha
 erode, magenta/red fringe cleanup, transparent-pixel threshold, fit to
 1200×800 with 20px margins. The wash mask is the cutout alpha on a white RGB
 layer.
+
+## Lore vehicle — Clover the monster farm tractor (2026-12-08)
+
+A green-and-yellow farm tractor on oversized wheels.
+
+### Wash cutout
+
+- Seed: 1790
+- Output: `/art/monster-wash/clover.webp`, 1200×800
+- Mask: `/art/monster-wash/clover-mask.png`, 1200×800 white silhouette
+- Prompt:
+
+> Original children's book character: a friendly monster FARM TRACTOR named Clover, unmistakably a classic farm tractor, three-quarter side view facing left, full body, grassy green body with warm yellow panels and a cream roof, a tall exhaust pipe, a chunky front grille and round headlights, four oversized chunky monster-truck tires with deep knobby treads and high lifted suspension, a small enclosed cab with an empty dark windshield pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+### Drive side view
+
+- Seed: 1792, mirrored to face right; the window pane was filled with dark glass
+- Output: `/art/drive/clover-side.webp`, 1200×800
+- Wheel anchors: `x 0.242 / 0.749`, `y 0.75`, `size 0.28`
+- Prompt:
+
+> Original children's book character: a friendly monster FARM TRACTOR named Clover, unmistakably a classic farm tractor, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, grassy green body with warm yellow panels and a cream roof, a tall exhaust pipe, a chunky front grille and round headlights, two huge circular monster-truck wheels with deep knobby treads and high lifted suspension, a small enclosed cab with an empty window pane with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+### Processing
+
+Magenta flood key, white-ring peel, dark glass window fill, lower-band
+shadow removal, 2px alpha erode, fringe cleanup, fit to 1200×800 with 20px
+margins, mirrored to face right. The wash mask is the cutout alpha on a white
+RGB layer.

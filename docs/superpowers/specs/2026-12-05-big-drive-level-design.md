@@ -5,7 +5,7 @@
 **Route:** `/` as a second mode
 
 > **Implementation note (2026-12-05):** the drive ships as **Cardboard
-> Rally**: a handmade cardboard diorama backdrop, side-view art for all fourteen
+> Rally**: a handmade cardboard diorama backdrop, side-view art for all fifteen
 > vehicles with separate spinning wheels, and manual GO/BRAKE with a
 > releasing GO coasts to a stop. Jump/land/mud/finish cues ship; the engine
 > hum is synthesized live from speed and throttle, and the existing master and
@@ -36,7 +36,7 @@ same audience as the wash: ages 2–5, portrait, no fail, no reading needed.
 
 ## Why
 
-The garage has fourteen painted vehicles. The wash gives each one a five-step
+The garage has fifteen painted vehicles. The wash gives each one a five-step
 routine; a drive gives the collection a second, faster kind of play and a
 reason to try every vehicle. It reuses the strongest asset — the cutouts —
 without new vehicle art.
@@ -44,7 +44,7 @@ without new vehicle art.
 ## Goals
 
 - One big level, roughly 1.5–2 minutes, with a clear start and a finish flag.
-- All fourteen vehicles playable, each meaningfully different.
+- All fifteen vehicles playable, each meaningfully different.
 - Street, rolling hills, mud, a ramp jump, ice, a bumpy field and a steep
   climb, with a no-fail path through every one.
 - Painted look consistent with the wash, reusing the cutouts.
@@ -156,6 +156,7 @@ Each vehicle gets 1–5 values. They are readable, not simulated:
 | Munch | 2 | 3 | 3 | 5 | heavy rear-loader on monster tyres |
 | Swirl | 2 | 2 | 4 | 5 | slow, stable cement mixer on monster tyres |
 | Hook | 3 | 4 | 4 | 4 | quick wrecker with a crane on monster tyres |
+| Clover | 4 | 4 | 3 | 2 | light, bouncy farm tractor on monster tyres |
 
 Mapping to physics (tunable):
 

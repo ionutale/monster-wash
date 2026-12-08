@@ -28,7 +28,8 @@ export const DRIVE_STATS = Object.freeze({
   splash: Object.freeze({ topSpeed: 3, acceleration: 3, brake: 4, weight: 4 }),
   munch: Object.freeze({ topSpeed: 2, acceleration: 3, brake: 3, weight: 5 }),
   swirl: Object.freeze({ topSpeed: 2, acceleration: 2, brake: 4, weight: 5 }),
-  hook: Object.freeze({ topSpeed: 3, acceleration: 4, brake: 4, weight: 4 })
+  hook: Object.freeze({ topSpeed: 3, acceleration: 4, brake: 4, weight: 4 }),
+  clover: Object.freeze({ topSpeed: 4, acceleration: 4, brake: 3, weight: 2 })
 });
 
 export function driveProfile(id) {

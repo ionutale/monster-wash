@@ -163,6 +163,14 @@ export const VEHICLES = Object.freeze([
     art: '/art/monster-wash/hook.webp',
     mask: '/art/monster-wash/hook-mask.png',
     side: side('hook', [{ x: 0.255, y: 0.75, size: 0.27 }, { x: 0.766, y: 0.75, size: 0.27 }])
+  }),
+  Object.freeze({
+    id: 'clover',
+    name: 'Clover',
+    label: 'Clover the monster farm tractor',
+    art: '/art/monster-wash/clover.webp',
+    mask: '/art/monster-wash/clover-mask.png',
+    side: side('clover', [{ x: 0.242, y: 0.75, size: 0.28 }, { x: 0.749, y: 0.75, size: 0.28 }])
   })
 ]);
 
