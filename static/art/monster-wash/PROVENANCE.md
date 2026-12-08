@@ -551,3 +551,33 @@ shadow removal, 2px alpha erode, fringe cleanup, fit to 1200×800 with 20px
 margins, mirrored to face right. The side art's ground line sits at 0.86, so
 the chassis uses a matching `groundOffset`. The wash mask is the cutout alpha
 on a white RGB layer.
+
+## Lore vehicle — Roam the monster camper van (2026-12-08)
+
+A sage-and-cream high-top camper van with an orange beltline stripe, roof
+vent and monster tyres.
+
+### Wash cutout
+
+- Seed: 1820
+- Output: `/art/monster-wash/roam.webp`, 1200×800
+- Mask: `/art/monster-wash/roam-mask.png`, 1200×800 white silhouette
+- Prompt:
+
+> Original children's book character: a friendly monster CAMPER VAN named Roam, unmistakably a retro camper van, three-quarter side view facing left, full body, sage green lower body and cream upper body with an orange beltline stripe, a raised cream pop-top roof, a spare wheel on the rear door, a small roof vent, four oversized chunky monster-truck tires with deep knobby treads and high lifted suspension, opaque dark charcoal windshield glass with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. No ground, no floor, no cast shadow, the vehicle floats in empty space. Isolated on a perfectly flat solid magenta background (#FF00FF), no white outline, no border, no text, no letters, no words, no logos, no people, centered with generous margin, cute not scary.
+
+### Drive side view
+
+- Seed: 1822, mirrored to face right
+- Output: `/art/drive/roam-side.webp`, 1200×800
+- Wheel anchors: `x 0.25 / 0.746`, `y 0.822 / 0.823`, `size 0.204 / 0.196`
+- Prompt:
+
+> Original children's book character: a friendly monster CAMPER VAN named Roam, unmistakably a retro camper van, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, sage green lower body and cream upper body with an orange beltline stripe, a raised cream pop-top roof, a spare wheel on the rear door, a small roof vent, two huge circular monster-truck wheels with deep knobby treads and high lifted suspension, opaque dark charcoal windshield glass with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
+
+### Processing
+
+Magenta flood key, white-ring peel, dark glass window fill, lower-band
+shadow removal, 2px alpha erode, fringe cleanup, fit to 1200×800 with 20px
+margins, mirrored to face right. The wash mask is the cutout alpha on a white
+RGB layer.

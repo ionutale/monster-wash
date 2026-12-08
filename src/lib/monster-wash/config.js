@@ -191,6 +191,14 @@ export const VEHICLES = Object.freeze([
       [{ x: 0.316, y: 0.681, size: 0.228 }, { x: 0.69, y: 0.694, size: 0.222 }],
       0.86
     )
+  }),
+  Object.freeze({
+    id: 'roam',
+    name: 'Roam',
+    label: 'Roam the monster camper van',
+    art: '/art/monster-wash/roam.webp',
+    mask: '/art/monster-wash/roam-mask.png',
+    side: side('roam', [{ x: 0.25, y: 0.822, size: 0.204 }, { x: 0.746, y: 0.823, size: 0.196 }])
   })
 ]);
 
