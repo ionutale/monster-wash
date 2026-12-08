@@ -23,6 +23,8 @@ The launch picker has **Wash** and **Drive** tabs over the same garage.
 
 **Drive** is one big 20,000-unit side-scrolling course (five 4000-unit sections) inside a hand-built cardboard diorama: a street start, rolling hills, a mud bog crossed by a 1000-unit wooden bridge, a ramp jump, an ice patch, a bumpy field and a steep climb to a finish arch. Each vehicle gets a true side view with its own spinning wheels, plus top speed, acceleration, brake and weight. **GO** accelerates, **BRAKE** stops and holds; let go of GO and the truck coasts down to a stop. It never accelerates on its own. A 48px garage button returns to the picker at any time.
 
+**Signature actions.** Seven vehicles have a context button above GO: Lift raises its forks, Munch tips its bin, Rubble tips its bed, Swirl spins its drum, Flurry lifts its plow, Hook raises its boom and Rumble swings out its stop sign. Tap once to act, tap again to return; each has its own procedural cue. Actions are cosmetic and no-fail: no speed, grip, course or finish changes. More vehicles follow in batches 2 and 3.
+
 ## What makes it work
 
 - **No fail state.** One active tool, a ghost hand after a few idle seconds, an idle fallback that finishes a step after 8 seconds, and victory buttons to replay or pick the other truck.
@@ -74,10 +76,13 @@ vercel deploy --prod
 | `src/lib/drive/course.js` | The big course, its surfaces and the compact test course |
 | `src/lib/drive/terrain.js` | Height, slope, surface and progress sampling |
 | `src/lib/drive/physics.js` | Pure cruise, pedals, surfaces, jump, finish and stall assist |
+| `src/lib/drive/actions.js` | Signature action kinds, validation and pose interpolation |
 | `src/lib/drive/DriveScene.svelte` | Cardboard canvas world, camera, side-view vehicle, spinning wheels, pedals, garage |
 | `src/lib/monster-wash/mask.js` | Truck-silhouette alpha grid |
 | `src/lib/monster-wash/ToolProp.svelte` | Sponge, brush, hose, dryer and cloth props |
 | `src/lib/monster-wash/particles.js` | Canvas particle field |
 | `src/lib/monster-wash/sound.js` | Synth wash, rub and drive cues |
+| `src/lib/monster-wash/actionSounds.js` | Per-vehicle signature action cues |
+| `scripts/rig_action.py` | Cuts action parts, sockets and icons from the side art |
 | `src/routes/+page.svelte` | Route, mode and vehicle choice, work, idle, visibility, victories |
 | `tests/` | Unit, behavioral and Playwright coverage |

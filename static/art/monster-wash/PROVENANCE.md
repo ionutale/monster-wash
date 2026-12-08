@@ -675,3 +675,602 @@ shadow removal, 2px alpha erode, fringe cleanup, fit to 1200×800 with 20px
 margins, mirrored to face right. The side art's ground line sits at 0.808, so
 the chassis uses a matching `groundOffset`. The wash mask is the cutout alpha
 on a white RGB layer.
+
+
+## Drive action rigs — batch 1 (2026-12-08)
+
+The drive side art has each moving footprint erased; the originals live in
+`scripts/rig_source/<id>-side.webp`. The part, socket and icon live in
+`static/art/drive/actions/`. The rig tool is `scripts/rig_action.py`; the JSON
+below is the exact `RIGS` source for batch 1 (polygons, pivots, active poses,
+socket palettes and icon crops). Body-mounted parts get a graphite socket;
+Lift's forks hang over open air and use a transparent socket. Rumble's stop
+sign is new art drawn by the tool because the bus side view never had one.
+
+```json
+{
+  "lift": {
+    "polygons": [
+      [
+        [
+          0.772,
+          0.652
+        ],
+        [
+          0.848,
+          0.652
+        ],
+        [
+          0.848,
+          0.682
+        ],
+        [
+          0.772,
+          0.682
+        ]
+      ],
+      [
+        [
+          0.808,
+          0.678
+        ],
+        [
+          0.848,
+          0.678
+        ],
+        [
+          0.848,
+          0.828
+        ],
+        [
+          0.808,
+          0.828
+        ]
+      ],
+      [
+        [
+          0.76,
+          0.77
+        ],
+        [
+          0.825,
+          0.77
+        ],
+        [
+          0.825,
+          0.84
+        ],
+        [
+          0.76,
+          0.84
+        ]
+      ],
+      [
+        [
+          0.845,
+          0.782
+        ],
+        [
+          0.978,
+          0.782
+        ],
+        [
+          0.978,
+          0.808
+        ],
+        [
+          0.845,
+          0.808
+        ]
+      ],
+      [
+        [
+          0.845,
+          0.805
+        ],
+        [
+          0.988,
+          0.805
+        ],
+        [
+          0.988,
+          0.828
+        ],
+        [
+          0.845,
+          0.828
+        ]
+      ]
+    ],
+    "subtract_wheels": false,
+    "part_key": {
+      "r_min": 60,
+      "g_min": 40,
+      "b_max": 160,
+      "r_minus_b": 10,
+      "g_minus_b": 5
+    },
+    "socket_polygons": null,
+    "pivot": [
+      0.828,
+      0.74
+    ],
+    "active": {
+      "dx": 0.0,
+      "dy": -0.18,
+      "angle": 0.0
+    },
+    "icon_box": [
+      0.772,
+      0.652,
+      0.988,
+      0.828
+    ],
+    "wheels": [
+      [
+        0.213,
+        0.778,
+        0.258
+      ],
+      [
+        0.684,
+        0.779,
+        0.258
+      ]
+    ],
+    "socket_top": "#46545f",
+    "socket_bottom": "#232c34",
+    "socket_edge": "#7a8b96"
+  },
+  "munch": {
+    "polygons": [
+      [
+        [
+          0.02,
+          0.08
+        ],
+        [
+          0.59,
+          0.08
+        ],
+        [
+          0.59,
+          0.56
+        ],
+        [
+          0.02,
+          0.56
+        ]
+      ]
+    ],
+    "socket_polygons": [
+      [
+        [
+          0.2,
+          0.42
+        ],
+        [
+          0.59,
+          0.42
+        ],
+        [
+          0.59,
+          0.56
+        ],
+        [
+          0.2,
+          0.56
+        ]
+      ]
+    ],
+    "pivot": [
+      0.58,
+      0.55
+    ],
+    "active": {
+      "dx": 0.0,
+      "dy": 0.0,
+      "angle": 30.0
+    },
+    "icon_box": [
+      0.02,
+      0.08,
+      0.59,
+      0.56
+    ],
+    "wheels": [
+      [
+        0.25,
+        0.8,
+        0.3
+      ],
+      [
+        0.75,
+        0.8,
+        0.3
+      ]
+    ],
+    "socket_top": "#46545f",
+    "socket_bottom": "#232c34",
+    "socket_edge": "#7a8b96"
+  },
+  "rubble": {
+    "polygons": [
+      [
+        [
+          0.02,
+          0.12
+        ],
+        [
+          0.6,
+          0.12
+        ],
+        [
+          0.6,
+          0.56
+        ],
+        [
+          0.02,
+          0.56
+        ]
+      ]
+    ],
+    "socket_polygons": [
+      [
+        [
+          0.05,
+          0.4
+        ],
+        [
+          0.6,
+          0.4
+        ],
+        [
+          0.6,
+          0.56
+        ],
+        [
+          0.05,
+          0.56
+        ]
+      ]
+    ],
+    "pivot": [
+      0.05,
+      0.53
+    ],
+    "active": {
+      "dx": 0.0,
+      "dy": 0.0,
+      "angle": -30.0
+    },
+    "icon_box": [
+      0.02,
+      0.12,
+      0.6,
+      0.56
+    ],
+    "wheels": [
+      [
+        0.25,
+        0.8,
+        0.3
+      ],
+      [
+        0.75,
+        0.8,
+        0.3
+      ]
+    ],
+    "socket_top": "#46545f",
+    "socket_bottom": "#232c34",
+    "socket_edge": "#7a8b96"
+  },
+  "swirl": {
+    "polygons": [
+      [
+        [
+          0.1,
+          0.12
+        ],
+        [
+          0.5,
+          0.06
+        ],
+        [
+          0.64,
+          0.2
+        ],
+        [
+          0.64,
+          0.45
+        ],
+        [
+          0.52,
+          0.62
+        ],
+        [
+          0.25,
+          0.66
+        ],
+        [
+          0.08,
+          0.5
+        ],
+        [
+          0.06,
+          0.28
+        ]
+      ]
+    ],
+    "socket_polygons": [
+      [
+        [
+          0.1,
+          0.12
+        ],
+        [
+          0.5,
+          0.06
+        ],
+        [
+          0.64,
+          0.2
+        ],
+        [
+          0.64,
+          0.45
+        ],
+        [
+          0.52,
+          0.62
+        ],
+        [
+          0.25,
+          0.66
+        ],
+        [
+          0.08,
+          0.5
+        ],
+        [
+          0.06,
+          0.28
+        ]
+      ]
+    ],
+    "part_key": {
+      "r_min": 120,
+      "g_min": 70
+    },
+    "pivot": [
+      0.35,
+      0.36
+    ],
+    "active": {
+      "dx": 0.0,
+      "dy": 0.0,
+      "angle": 360.0
+    },
+    "icon_box": [
+      0.06,
+      0.06,
+      0.64,
+      0.66
+    ],
+    "wheels": [
+      [
+        0.25,
+        0.8,
+        0.3
+      ],
+      [
+        0.75,
+        0.8,
+        0.3
+      ]
+    ],
+    "socket_top": "#46545f",
+    "socket_bottom": "#232c34",
+    "socket_edge": "#7a8b96"
+  },
+  "flurry": {
+    "polygons": [
+      [
+        [
+          0.73,
+          0.48
+        ],
+        [
+          0.99,
+          0.48
+        ],
+        [
+          0.99,
+          0.75
+        ],
+        [
+          0.73,
+          0.75
+        ]
+      ]
+    ],
+    "socket_polygons": [
+      [
+        [
+          0.73,
+          0.52
+        ],
+        [
+          0.82,
+          0.52
+        ],
+        [
+          0.82,
+          0.7
+        ],
+        [
+          0.73,
+          0.7
+        ]
+      ]
+    ],
+    "part_key": {
+      "r_min": 120,
+      "g_min": 80,
+      "b_max": 100,
+      "r_minus_b": 40,
+      "g_minus_b": 20
+    },
+    "pivot": [
+      0.78,
+      0.55
+    ],
+    "active": {
+      "dx": 0.0,
+      "dy": 0.0,
+      "angle": -15.0
+    },
+    "icon_box": [
+      0.73,
+      0.48,
+      0.99,
+      0.75
+    ],
+    "wheels": [
+      [
+        0.233,
+        0.75,
+        0.27
+      ],
+      [
+        0.677,
+        0.75,
+        0.27
+      ]
+    ],
+    "socket_top": "#46545f",
+    "socket_bottom": "#232c34",
+    "socket_edge": "#7a8b96"
+  },
+  "hook": {
+    "polygons": [
+      [
+        [
+          0.05,
+          0.02
+        ],
+        [
+          0.82,
+          0.02
+        ],
+        [
+          0.82,
+          0.28
+        ],
+        [
+          0.05,
+          0.28
+        ]
+      ],
+      [
+        [
+          0.05,
+          0.22
+        ],
+        [
+          0.13,
+          0.22
+        ],
+        [
+          0.13,
+          0.52
+        ],
+        [
+          0.05,
+          0.52
+        ]
+      ]
+    ],
+    "socket_polygons": [
+      [
+        [
+          0.08,
+          0.22
+        ],
+        [
+          0.22,
+          0.22
+        ],
+        [
+          0.22,
+          0.45
+        ],
+        [
+          0.08,
+          0.45
+        ]
+      ]
+    ],
+    "part_key": {
+      "b_min": 70,
+      "r_max": 200,
+      "g_min": 60
+    },
+    "pivot": [
+      0.12,
+      0.25
+    ],
+    "active": {
+      "dx": 0.0,
+      "dy": 0.0,
+      "angle": -20.0
+    },
+    "icon_box": [
+      0.02,
+      0.2,
+      0.26,
+      0.52
+    ],
+    "wheels": [
+      [
+        0.255,
+        0.75,
+        0.27
+      ],
+      [
+        0.766,
+        0.75,
+        0.27
+      ]
+    ],
+    "socket_top": "#46545f",
+    "socket_bottom": "#232c34",
+    "socket_edge": "#7a8b96"
+  },
+  "rumble": {
+    "new_art": "stop_sign",
+    "polygons": [],
+    "socket_polygons": null,
+    "pivot": [
+      0.12,
+      0.42
+    ],
+    "active": {
+      "dx": 0.0,
+      "dy": 0.0,
+      "angle": -90.0
+    },
+    "icon_box": [
+      0.01,
+      0.28,
+      0.14,
+      0.44
+    ],
+    "wheels": [],
+    "socket_top": "#46545f",
+    "socket_bottom": "#232c34",
+    "socket_edge": "#7a8b96"
+  }
+}
+```

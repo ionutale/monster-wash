@@ -1,7 +1,7 @@
 # Monster Drive — a signature action for every vehicle
 
 **Date:** 2026-12-08
-**Status:** Proposed — awaiting approval
+**Status:** Batch 1 implemented (2026-12-08); batches 2–3 pending
 **Route:** `/` in Drive mode
 
 ## Intent
@@ -110,17 +110,23 @@ it makes the drive feel like playing with the toy, not only steering it.
 Every articulated action uses two new 1200×800 transparent layers aligned 1:1
 with the existing side art:
 
-1. **Part** — the moving pixels cut from the side art, with a 2 px feathered
-   alpha and a soft 1–2 px shadow.
+1. **Part** — the moving pixels cut from the side art, with a feathered alpha
+   and a soft 1–2 px shadow.
 2. **Socket** — a painted dark cavity with a simple frame or ram line. It sits
-   above the base art and below the part, and covers the part's rest-pose
-   pixels. No inpainting is needed.
+   above the base art and below the part. Body-mounted parts (beds, bins,
+   drums, blades with a mount, booms) get a cavity; parts that hang over open
+   air (Lift's forks) get a transparent socket.
+
+The part footprint is **erased from the base side art** so a moved part never
+leaves a painted ghost behind it. The original side art is kept in
+`scripts/rig_source/<id>-side.webp`; the runtime side art is the patched base.
+No inpainting is needed.
 
 Stack inside `.vehicle-layer`:
 
 ```
-base side art
-  socket layer
+patched base side art (part footprint erased)
+  socket layer (body cavity, or transparent for open-air parts)
     part layer
       effects (particles / glow)
 ```
@@ -133,7 +139,9 @@ rotation from rest. Spin actions rotate continuously around the pivot.
 The socket is what makes the “dark socket + simple frame” choice work: when
 the part lifts, the socket is revealed instead of the rest-pose painting. The
 socket palette is graphite and deep teal, with one lighter frame line, so it
-reads as machinery rather than a hole.
+reads as machinery rather than a hole. The rig tool traces the part with one
+or more polygons and can key it to the vehicle's paint (Lift's yellow, Flurry's
+yellow blade, Hook's blue boom) so no tyre or fender pixels travel with it.
 
 Icons are 128×128 crops of the moving part (or a recognisable detail), so the
 button is literal. Effect-only vehicles get a simple painted glyph later.
@@ -231,7 +239,8 @@ Each batch ships with art, icons, sounds, config, tests, docs and a deploy.
   right icon, and is hidden for vehicles whose action is not built.
 - Tap toggles the part/effect; a second tap returns it; rapid taps do not
   flicker.
-- The socket covers the rest-pose part: no ghost and no visible hole.
+- The part footprint is erased from the base: no ghost and no visible hole.
+  Body sockets fill the cavity; open-air parts use a transparent socket.
 - The action does not change speed, position, grip or the finish beyond
   normal simulation noise.
 - Each action has its own cue, respecting the SFX slider and mute.
@@ -243,7 +252,8 @@ Each batch ships with art, icons, sounds, config, tests, docs and a deploy.
 
 ## Risks
 
-- Cutout edges and ghosting; the socket must cover the whole rest footprint.
+- Cutout edges and ghosting; the base erase must cover the whole footprint,
+  and body sockets must fit their cavity.
 - Pivot calibration per vehicle; the first seven need the most care.
 - Icon legibility at 68 px.
 - Unique cues overlapping the engine; ducking and low mix.

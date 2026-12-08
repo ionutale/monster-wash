@@ -19,16 +19,18 @@ The real alternatives were:
 ## Decision
 
 Use **cutout rigs for every articulated action**, with a **socket layer**.
-The part is cut from the existing side art; the socket is a new transparent
-layer painted with a dark cavity and a simple frame. The socket sits above the
-base art and below the part, so it covers the part's rest-pose pixels when the
-part moves. No inpainting is required.
+The part is cut from the existing side art and its footprint is erased from the
+base side art. The socket is a new transparent layer painted with a dark
+cavity and a simple frame; it fills body-mounted holes and is transparent for
+parts that hang over open air. The socket sits above the patched base and below
+the part. No inpainting is required.
 
 ## Consequences
 
 - Two new 1200×800 assets per rigged vehicle (part, socket) plus one icon.
 - Each part needs a pivot and an active pose calibrated by eye.
-- The socket must cover the whole rest footprint; a gap would show a ghost.
+- The base erase must cover the whole footprint; a missed edge would show a
+  ghost. Body sockets must fit their cavity.
 - Hinges look real, the underbody keeps its painted language, and the base art
   is never regenerated.
 - More art and calibration than pose swaps; less than repainting a chassis.
