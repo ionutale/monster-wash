@@ -137,6 +137,9 @@
     actionBounce = !reduced && vehicle.action.kind === 'bounce' && actionActive
       ? Math.sin(actionProgress * Math.PI * 4) * 6 * (1 - actionProgress)
       : 0;
+    if (vehicle.action.body === 'kneel' && actionActive) {
+      actionBounce = reduced ? 0 : actionProgress * 3;
+    }
     if (actionActive && vehicle.action.effect?.continuous) {
       actionFxAcc += dt;
       if (actionFxAcc >= 0.08) {
@@ -164,7 +167,9 @@
       dust: ['#c9a06a', '#a97a4a', '#e0c08a'],
       smoke: ['#9aa0a6', '#c4c8cc', '#6e747a'],
       water: ['#9fe3ff', '#d7f6ff', '#6cc8e8'],
-      flame: ['#ffd166', '#ff8c42', '#ff5d3a']
+      flame: ['#ffd166', '#ff8c42', '#ff5d3a'],
+      sparkle: ['#fff6d6', '#ffe082', '#ffffff'],
+      leaf: ['#7fa650', '#c9a13b', '#5f7d3a']
     };
     const colors = palettes[kind] ?? palettes.dust;
     const cx = vehicleScreenX + (anchor.x - 0.5) * artWidth;
@@ -172,13 +177,29 @@
     for (let i = 0; i < count; i += 1) {
       const color = colors[(Math.random() * colors.length) | 0];
       const life = 0.35 + Math.random() * 0.7;
+      if (kind === 'leaf') {
+        const theta = Math.random() * Math.PI * 2;
+        const dist = artWidth * (0.06 + Math.random() * 0.1);
+        fxParticles.push({
+          x: cx + Math.cos(theta) * dist,
+          y: cy + Math.sin(theta) * dist,
+          vx: -Math.cos(theta) * dist * 2.2,
+          vy: -Math.sin(theta) * dist * 2.2,
+          g: 0,
+          r: 2 + Math.random() * 3,
+          color,
+          life,
+          maxLife: life
+        });
+        continue;
+      }
       const speed = kind === 'water' ? 90 + Math.random() * 120 : 20 + Math.random() * 50;
       fxParticles.push({
         x: cx + (Math.random() - 0.5) * artWidth * 0.04,
         y: cy + (Math.random() - 0.5) * artHeight * 0.04,
         vx: kind === 'water' ? dir * speed : (Math.random() - 0.5) * speed,
         vy: kind === 'smoke' ? -20 - Math.random() * 40 : -10 - Math.random() * 40,
-        g: kind === 'water' ? 260 : kind === 'smoke' || kind === 'flame' ? -20 : 80,
+        g: kind === 'water' ? 260 : kind === 'smoke' || kind === 'flame' || kind === 'sparkle' ? -20 : 80,
         r: 2 + Math.random() * (kind === 'smoke' ? 5 : 3),
         color,
         life,
@@ -920,11 +941,12 @@
         <DriveWheel id={index} />
       </span>
     {/each}
-    {#if vehicle.action?.effect?.kind === 'lights'}
+    {#if vehicle.action?.effect?.kind === 'lights' || vehicle.action?.effect?.kind === 'interior'}
       {#each vehicle.action.effect.anchors as anchor}
         <span
           class="action-glow"
           class:on={actionActive}
+          class:interior={vehicle.action.effect.kind === 'interior'}
           data-action-glow
           style:left="{anchor.x * 100}%"
           style:top="{anchor.y * 100}%"
@@ -1136,6 +1158,9 @@
     mix-blend-mode: screen;
   }
   .vehicle-layer .action-glow.on { opacity: 1; }
+  .vehicle-layer .action-glow.interior {
+    background: radial-gradient(circle, rgba(255, 214, 120, 0.95), rgba(255, 214, 120, 0) 70%);
+  }
   .vehicle-layer .action-part {
     z-index: 3;
     will-change: transform;

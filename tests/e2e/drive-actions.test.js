@@ -21,11 +21,6 @@ test('Lift has a toggleable fork button', async ({ page }) => {
   await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
 });
 
-test('a vehicle without an action has no button', async ({ page }) => {
-  await startDrive(page, 'siren');
-  await expect(page.locator('[data-vehicle-action]')).toHaveCount(0);
-});
-
 test('the button clears the speedometer at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await startDrive(page, 'lift');
@@ -121,6 +116,33 @@ for (const id of BATCH_TWO) {
       await expect(page.locator('[data-action-effect]')).toHaveAttribute('data-action-effect', action.effect.kind);
     }
     if (action.effect.kind === 'lights') {
+      await expect(page.locator('[data-action-glow]')).toHaveCount(action.effect.anchors.length);
+      await expect(page.locator('[data-action-glow]').first()).toHaveClass(/on/);
+    }
+    await button.click();
+    await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
+  });
+}
+
+const BATCH_THREE = ['siren', 'bumble', 'scoop', 'patch', 'doze', 'roam', 'gulp'];
+for (const id of BATCH_THREE) {
+  test(`${id} signature action toggles`, async ({ page }) => {
+    const action = vehicleById(id).action;
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await startDrive(page, id);
+    const button = page.locator('[data-vehicle-action]');
+    await expect(button).toBeVisible();
+    await expect(button).toHaveAttribute('aria-label', action.label);
+    await button.click();
+    await expect(button).toHaveAttribute('data-vehicle-action-active', 'true');
+    if (action.part) {
+      await expect(page.locator('[data-action-part]')).toHaveCount(1);
+      await expect(page.locator('[data-action-socket]')).toHaveCount(1);
+      await expect(page.locator('[data-action-part]')).toHaveJSProperty('complete', true);
+    } else {
+      await expect(page.locator('[data-action-effect]')).toHaveAttribute('data-action-effect', action.effect.kind);
+    }
+    if (action.effect.kind === 'lights' || action.effect.kind === 'interior') {
       await expect(page.locator('[data-action-glow]')).toHaveCount(action.effect.anchors.length);
       await expect(page.locator('[data-action-glow]').first()).toHaveClass(/on/);
     }

@@ -102,7 +102,21 @@ export const VEHICLES = Object.freeze([
     label: 'Siren the monster police car',
     art: '/art/monster-wash/siren.webp',
     mask: '/art/monster-wash/siren-mask.png',
-    side: side('siren', [{ x: 0.218, y: 0.834, size: 0.22 }, { x: 0.789, y: 0.835, size: 0.22 }])
+    side: side('siren', [{ x: 0.218, y: 0.834, size: 0.22 }, { x: 0.789, y: 0.835, size: 0.22 }]),
+    action: Object.freeze({
+      id: 'light-bar',
+      kind: 'lights',
+      label: 'Flash the light bar',
+      part: null,
+      socket: null,
+      icon: '/art/drive/actions/siren-icon.webp',
+      pivot: { x: 0.5, y: 0.5 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: 0, angle: 0 },
+      duration: 500,
+      sound: 'actionSiren',
+      effect: { kind: 'lights', anchors: [{ x: 0.47, y: 0.2 }] }
+    })
   }),
   Object.freeze({
     id: 'bumble',
@@ -110,7 +124,22 @@ export const VEHICLES = Object.freeze([
     label: 'Bumble the monster city bus',
     art: '/art/monster-wash/bumble.webp',
     mask: '/art/monster-wash/bumble-mask.png',
-    side: side('bumble', [{ x: 0.212, y: 0.86, size: 0.185 }, { x: 0.765, y: 0.861, size: 0.185 }])
+    side: side('bumble', [{ x: 0.212, y: 0.86, size: 0.185 }, { x: 0.765, y: 0.861, size: 0.185 }]),
+    action: Object.freeze({
+      id: 'door',
+      kind: 'open',
+      label: 'Open the door',
+      part: '/art/drive/actions/bumble-part.webp',
+      socket: '/art/drive/actions/bumble-socket.webp',
+      icon: '/art/drive/actions/bumble-icon.webp',
+      pivot: { x: 0.62, y: 0.3 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: -0.05, dy: 0, angle: 0 },
+      duration: 700,
+      sound: 'actionBumble',
+      effect: { kind: 'interior', anchors: [{ x: 0.69, y: 0.38 }] },
+      body: 'kneel'
+    })
   }),
   Object.freeze({
     id: 'scoop',
@@ -118,7 +147,21 @@ export const VEHICLES = Object.freeze([
     label: 'Scoop the monster ice cream truck',
     art: '/art/monster-wash/scoop.webp',
     mask: '/art/monster-wash/scoop-mask.png',
-    side: side('scoop', [{ x: 0.304, y: 0.83, size: 0.185 }, { x: 0.725, y: 0.83, size: 0.185 }])
+    side: side('scoop', [{ x: 0.304, y: 0.83, size: 0.185 }, { x: 0.725, y: 0.83, size: 0.185 }]),
+    action: Object.freeze({
+      id: 'awning',
+      kind: 'open',
+      label: 'Open the serving window',
+      part: '/art/drive/actions/scoop-part.webp',
+      socket: '/art/drive/actions/scoop-socket.webp',
+      icon: '/art/drive/actions/scoop-icon.webp',
+      pivot: { x: 0.3, y: 0.2 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: 0, angle: -55 },
+      duration: 600,
+      sound: 'actionScoop',
+      effect: { kind: 'sparkle', anchor: { x: 0.45, y: 0.35 }, amount: 14 }
+    })
   }),
   Object.freeze({
     id: 'patch',
@@ -126,7 +169,21 @@ export const VEHICLES = Object.freeze([
     label: 'Patch the monster ambulance',
     art: '/art/monster-wash/patch.webp',
     mask: '/art/monster-wash/patch-mask.png',
-    side: side('patch', [{ x: 0.232, y: 0.832, size: 0.205 }, { x: 0.777, y: 0.83, size: 0.205 }])
+    side: side('patch', [{ x: 0.232, y: 0.832, size: 0.205 }, { x: 0.777, y: 0.83, size: 0.205 }]),
+    action: Object.freeze({
+      id: 'side-door',
+      kind: 'open',
+      label: 'Open the side door',
+      part: '/art/drive/actions/patch-part.webp',
+      socket: '/art/drive/actions/patch-socket.webp',
+      icon: '/art/drive/actions/patch-icon.webp',
+      pivot: { x: 0.52, y: 0.3 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: -0.05, dy: 0, angle: 0 },
+      duration: 700,
+      sound: 'actionPatch',
+      effect: { kind: 'lights', anchors: [{ x: 0.78, y: 0.08 }] }
+    })
   }),
   Object.freeze({
     id: 'sarge',
@@ -358,7 +415,21 @@ export const VEHICLES = Object.freeze([
       'doze',
       [{ x: 0.316, y: 0.681, size: 0.228 }, { x: 0.69, y: 0.694, size: 0.222 }],
       0.86
-    )
+    ),
+    action: Object.freeze({
+      id: 'blade',
+      kind: 'raise',
+      label: 'Lift the blade',
+      part: '/art/drive/actions/doze-part.webp',
+      socket: '/art/drive/actions/doze-socket.webp',
+      icon: '/art/drive/actions/doze-icon.webp',
+      pivot: { x: 0.12, y: 0.52 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: 0, angle: 15 },
+      duration: 600,
+      sound: 'actionDoze',
+      effect: { kind: 'dust', anchor: { x: 0.05, y: 0.7 }, amount: 16 }
+    })
   }),
   Object.freeze({
     id: 'roam',
@@ -366,7 +437,21 @@ export const VEHICLES = Object.freeze([
     label: 'Roam the monster camper van',
     art: '/art/monster-wash/roam.webp',
     mask: '/art/monster-wash/roam-mask.png',
-    side: side('roam', [{ x: 0.25, y: 0.822, size: 0.204 }, { x: 0.746, y: 0.823, size: 0.196 }])
+    side: side('roam', [{ x: 0.25, y: 0.822, size: 0.204 }, { x: 0.746, y: 0.823, size: 0.196 }]),
+    action: Object.freeze({
+      id: 'pop-top',
+      kind: 'raise',
+      label: 'Raise the pop-top',
+      part: '/art/drive/actions/roam-part.webp',
+      socket: '/art/drive/actions/roam-socket.webp',
+      icon: '/art/drive/actions/roam-icon.webp',
+      pivot: { x: 0.5, y: 0.13 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: -0.1, angle: 0 },
+      duration: 700,
+      sound: 'actionRoam',
+      effect: { kind: 'interior', anchors: [{ x: 0.5, y: 0.28 }] }
+    })
   }),
   Object.freeze({
     id: 'lift',
@@ -400,7 +485,21 @@ export const VEHICLES = Object.freeze([
       'gulp',
       [{ x: 0.255, y: 0.708, size: 0.25 }, { x: 0.745, y: 0.708, size: 0.25 }],
       0.895
-    )
+    ),
+    action: Object.freeze({
+      id: 'hose',
+      kind: 'spray',
+      label: 'Suck the leaves',
+      part: '/art/drive/actions/gulp-part.webp',
+      socket: '/art/drive/actions/gulp-socket.webp',
+      icon: '/art/drive/actions/gulp-icon.webp',
+      pivot: { x: 0.36, y: 0.22 },
+      rest: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: 0, angle: -15 },
+      duration: 800,
+      sound: 'actionGulp',
+      effect: { kind: 'leaf', anchor: { x: 0.04, y: 0.45 }, amount: 10, continuous: true }
+    })
   }),
   Object.freeze({
     id: 'rev',

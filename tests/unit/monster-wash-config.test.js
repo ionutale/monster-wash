@@ -100,6 +100,13 @@ describe('signature actions', () => {
     }
   });
 
+  it('gives every vehicle exactly one action', () => {
+    for (const vehicle of VEHICLES) {
+      expect(vehicle.action, vehicle.id).toBeTruthy();
+      expect(validateAction(vehicle.action), vehicle.id).toEqual([]);
+    }
+  });
+
   it('gives Lift a fork action', () => {
     const lift = vehicleById('lift');
     expect(lift.action.kind).toBe('raise');

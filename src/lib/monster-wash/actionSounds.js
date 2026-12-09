@@ -66,5 +66,38 @@ export const ACTION_SOUNDS = Object.freeze({
     tone({ freq: 320, dur: 0.28, type: 'sawtooth', vol: 0.016, slide: 180 });
     after(180, () => noise({ dur: 0.4, vol: 0.03, cutoff: 1500 }));
     after(380, () => tone({ freq: 160, dur: 0.18, type: 'triangle', vol: 0.018, slide: -60 }));
+  },
+  actionSiren: ({ tone, after }) => {
+    tone({ freq: 620, dur: 0.22, type: 'square', vol: 0.016, slide: 120 });
+    after(220, () => tone({ freq: 760, dur: 0.24, type: 'square', vol: 0.014, slide: -100 }));
+  },
+  actionBumble: ({ tone, noise, after }) => {
+    noise({ dur: 0.2, vol: 0.02, cutoff: 1200 });
+    after(160, () => tone({ freq: 660, dur: 0.1, type: 'triangle', vol: 0.02 }));
+    after(280, () => tone({ freq: 880, dur: 0.12, type: 'triangle', vol: 0.018 }));
+  },
+  actionScoop: ({ tone, after }) => {
+    tone({ freq: 880, dur: 0.1, type: 'triangle', vol: 0.018 });
+    after(120, () => tone({ freq: 1175, dur: 0.12, type: 'triangle', vol: 0.016 }));
+    after(260, () => tone({ freq: 1568, dur: 0.16, type: 'triangle', vol: 0.014 }));
+  },
+  actionPatch: ({ tone, noise, after }) => {
+    noise({ dur: 0.18, vol: 0.022, cutoff: 900 });
+    after(180, () => tone({ freq: 740, dur: 0.1, type: 'square', vol: 0.016 }));
+    after(300, () => tone({ freq: 980, dur: 0.1, type: 'square', vol: 0.014 }));
+  },
+  actionDoze: ({ tone, noise, after }) => {
+    tone({ freq: 88, dur: 0.5, type: 'sawtooth', vol: 0.02, slide: 40 });
+    after(260, () => noise({ dur: 0.4, vol: 0.032, cutoff: 600 }));
+  },
+  actionRoam: ({ tone, noise, after }) => {
+    tone({ freq: 150, dur: 0.5, type: 'triangle', vol: 0.016, slide: 60 });
+    after(300, () => noise({ dur: 0.16, vol: 0.02, cutoff: 1400 }));
+    after(430, () => tone({ freq: 300, dur: 0.08, type: 'triangle', vol: 0.018, slide: -30 }));
+  },
+  actionGulp: ({ tone, noise, after }) => {
+    noise({ dur: 0.7, vol: 0.034, cutoff: 700 });
+    tone({ freq: 70, dur: 0.6, type: 'sawtooth', vol: 0.016, slide: 30 });
+    after(380, () => noise({ dur: 0.3, vol: 0.022, cutoff: 1600 }));
   }
 });
