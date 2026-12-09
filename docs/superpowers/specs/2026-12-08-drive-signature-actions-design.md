@@ -1,7 +1,7 @@
 # Monster Drive — a signature action for every vehicle
 
 **Date:** 2026-12-08
-**Status:** Batch 1 implemented (2026-12-08); batches 2–3 pending
+**Status:** Implemented — all 21 actions live (2026-12-09)
 **Route:** `/` in Drive mode
 
 ## Intent
@@ -222,7 +222,7 @@ action: Object.freeze({
 
 ## Batch plan
 
-All 21 are the target; continue straight through without a review pause.
+All 21 are implemented and deployed.
 
 - **Batch 1 — rig-heavy seven:** Lift, Munch, Rubble, Swirl, Flurry, Hook,
   Rumble. Proves raise/lower, tip, spin and swing first.
@@ -231,7 +231,7 @@ All 21 are the target; continue straight through without a review pause.
 - **Batch 3 — open/lights seven:** Siren, Bumble, Scoop, Patch, Doze, Roam,
   Gulp.
 
-Each batch ships with art, icons, sounds, config, tests, docs and a deploy.
+Each batch shipped with art, icons, sounds, config, tests, docs and a deploy.
 
 ## Acceptance criteria
 
