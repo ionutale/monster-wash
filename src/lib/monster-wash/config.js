@@ -115,7 +115,7 @@ export const VEHICLES = Object.freeze([
       active: { dx: 0, dy: 0, angle: 0 },
       duration: 500,
       sound: 'actionSiren',
-      effect: { kind: 'lights', anchors: [{ x: 0.47, y: 0.2 }] }
+      effect: { kind: 'lights', anchors: [{ x: 0.47, y: 0.2 }], flash: true }
     })
   }),
   Object.freeze({
@@ -151,7 +151,7 @@ export const VEHICLES = Object.freeze([
     action: Object.freeze({
       id: 'awning',
       kind: 'open',
-      label: 'Open the serving window',
+      label: 'Raise the awning',
       part: '/art/drive/actions/scoop-part.webp',
       socket: '/art/drive/actions/scoop-socket.webp',
       icon: '/art/drive/actions/scoop-icon.webp',
@@ -224,6 +224,7 @@ export const VEHICLES = Object.freeze([
       pivot: { x: 0.05, y: 0.53 },
       rest: { dx: 0, dy: 0, angle: 0 },
       active: { dx: 0, dy: 0, angle: -30 },
+      nudge: true,
       duration: 800,
       sound: 'actionRubble',
       effect: { kind: 'gravel', anchor: { x: 0.3, y: 0.55 }, amount: 18 }
@@ -248,7 +249,7 @@ export const VEHICLES = Object.freeze([
       active: { dx: 0, dy: 0, angle: 0 },
       duration: 500,
       sound: 'actionCabby',
-      effect: { kind: 'lights', anchors: [{ x: 0.5, y: 0.08 }] }
+      effect: { kind: 'lights', anchors: [{ x: 0.5, y: 0.08 }], tint: 'amber' }
     })
   }),
   Object.freeze({
@@ -261,16 +262,16 @@ export const VEHICLES = Object.freeze([
     action: Object.freeze({
       id: 'stop-sign',
       kind: 'swing',
-      label: 'Swing the stop sign',
+      label: 'Extend the stop sign',
       part: '/art/drive/actions/rumble-part.webp',
       socket: '/art/drive/actions/rumble-socket.webp',
       icon: '/art/drive/actions/rumble-icon.webp',
       pivot: { x: 0.12, y: 0.42 },
       rest: { dx: 0, dy: 0, angle: 0 },
-      active: { dx: 0, dy: 0, angle: -90 },
+      active: { dx: 0.06, dy: 0, angle: 0 },
       duration: 350,
       sound: 'actionRumble',
-      effect: { kind: 'lights', anchors: [{ x: 0.06, y: 0.5 }] }
+      effect: { kind: 'lights', anchors: [{ x: 0.12, y: 0.5 }] }
     })
   }),
   Object.freeze({
@@ -309,9 +310,10 @@ export const VEHICLES = Object.freeze([
       part: '/art/drive/actions/munch-part.webp',
       socket: '/art/drive/actions/munch-socket.webp',
       icon: '/art/drive/actions/munch-icon.webp',
-      pivot: { x: 0.58, y: 0.55 },
+      pivot: { x: 0.1, y: 0.12 },
       rest: { dx: 0, dy: 0, angle: 0 },
-      active: { dx: 0, dy: 0, angle: 30 },
+      active: { dx: 0, dy: 0, angle: 25 },
+      nudge: true,
       duration: 800,
       sound: 'actionMunch',
       effect: { kind: 'trash', anchor: { x: 0.25, y: 0.55 }, amount: 16 }
@@ -467,7 +469,7 @@ export const VEHICLES = Object.freeze([
       part: '/art/drive/actions/lift-part.webp',
       socket: '/art/drive/actions/lift-socket.webp',
       icon: '/art/drive/actions/lift-icon.webp',
-      pivot: { x: 0.828, y: 0.74 },
+      pivot: { x: 0.75, y: 0.68 },
       rest: { dx: 0, dy: 0, angle: 0 },
       active: { dx: 0, dy: -0.18, angle: 0 },
       duration: 700,

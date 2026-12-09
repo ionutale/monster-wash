@@ -23,6 +23,7 @@ export function createEngineSound() {
   let high = null;
   let started = false;
   let disposed = false;
+  let duckUntil = 0;
 
   function start() {
     if (started || disposed) return;
@@ -78,7 +79,8 @@ export function createEngineSound() {
     const level = effectLevel();
     const norm = clamp(Math.abs(speed) / 420, 0, 1);
     const moving = norm > 0.005 || throttle;
-    const targetGain = moving ? level * (0.04 + norm * 0.14 + (throttle ? 0.02 : 0)) : 0;
+    const duck = performance.now() < duckUntil ? 0.7 : 1;
+    const targetGain = moving ? level * (0.04 + norm * 0.14 + (throttle ? 0.02 : 0)) * duck : 0;
     const frequency = 38 + norm * 95 + (throttle ? 6 : 0);
     const cutoff = 260 + norm * 900 + (surface === 'mud' ? -90 : 0);
 
@@ -89,6 +91,10 @@ export function createEngineSound() {
       high.frequency.setTargetAtTime(frequency * 2.4, now, 0.08);
       filter.frequency.setTargetAtTime(cutoff, now, 0.08);
     } catch {}
+  }
+
+  function duckFor(duration = 350) {
+    duckUntil = performance.now() + duration;
   }
 
   function stop() {
@@ -116,5 +122,5 @@ export function createEngineSound() {
     master = null;
   }
 
-  return { start, update, stop, dispose };
+  return { start, update, stop, dispose, duck: duckFor };
 }

@@ -1,13 +1,18 @@
 // Pure model for the drive signature actions. The vehicle registry owns the
 // data; this module validates it and turns a 0..1 progress into a pose.
 
+export const EFFECT_KINDS = Object.freeze([
+  'dust', 'smoke', 'water', 'flame', 'sparkle', 'leaf',
+  'gravel', 'trash', 'snow', 'lights', 'interior'
+]);
+
 export const ACTION_KINDS = Object.freeze([
   'raise', 'tip', 'spin', 'swing', 'open',
   'lights', 'spray', 'puff', 'bounce', 'tilt'
 ]);
 
 const RIGGED_KINDS = new Set(['raise', 'tip', 'spin', 'swing', 'open', 'tilt']);
-const EFFECT_KINDS = new Set(['lights', 'spray', 'puff']);
+const REQUIRED_EFFECT_KINDS = new Set(['lights', 'spray', 'puff']);
 
 const isString = (value) => typeof value === 'string' && value.length > 0;
 
@@ -57,7 +62,16 @@ export function validateAction(action) {
     if (!isString(action.socket)) errors.push('socket');
   }
 
-  if (EFFECT_KINDS.has(action.kind) && (!action.effect || typeof action.effect !== 'object')) {
+  if (action.effect) {
+    if (!EFFECT_KINDS.includes(action.effect.kind)) errors.push('effect.kind');
+    if (
+      (action.effect.kind === 'lights' || action.effect.kind === 'interior') &&
+      (!Array.isArray(action.effect.anchors) || action.effect.anchors.length === 0)
+    ) {
+      errors.push('effect.anchors');
+    }
+  }
+  if (REQUIRED_EFFECT_KINDS.has(action.kind) && (!action.effect || typeof action.effect !== 'object')) {
     errors.push('effect');
   }
 

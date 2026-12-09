@@ -10,8 +10,9 @@ describe('action sounds', () => {
     }
   });
 
-  it('uses unique recipe keys', () => {
-    const keys = Object.keys(ACTION_SOUNDS);
+  it('uses one unique sound key per vehicle', () => {
+    const keys = VEHICLES.map((vehicle) => vehicle.action.sound);
+    expect(keys).toHaveLength(21);
     expect(new Set(keys).size).toBe(keys.length);
   });
 });

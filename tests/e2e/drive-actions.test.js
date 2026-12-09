@@ -17,6 +17,7 @@ test('Lift has a toggleable fork button', async ({ page }) => {
   await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
   await button.click();
   await expect(button).toHaveAttribute('data-vehicle-action-active', 'true');
+  await page.waitForTimeout(150);
   await button.click();
   await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
 });
@@ -60,6 +61,7 @@ test('the action does not pause or boost the drive', async ({ page }) => {
   const after = Number(await page.locator('[data-drive]').getAttribute('data-drive-speed'));
   await page.locator('[data-pedal="go"]').dispatchEvent('pointerup');
   expect(after).toBeGreaterThan(before + 1);
+  expect(after - before).toBeLessThan(150);
 });
 
 test('Lift loads a part and socket and moves them', async ({ page }) => {
@@ -90,12 +92,14 @@ for (const id of MORE_BATCH_ONE) {
     await expect(page.locator('[data-action-part]')).toHaveCount(1);
     await expect(page.locator('[data-action-socket]')).toHaveCount(1);
     await expect(page.locator('[data-action-part]')).toHaveJSProperty('complete', true);
+    await expect(page.locator('[data-action-socket]')).toHaveJSProperty('complete', true);
+    await page.waitForTimeout(150);
     await button.click();
     await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
   });
 }
 
-import { vehicleById } from '../../src/lib/monster-wash/config.js';
+import { VEHICLES, vehicleById } from '../../src/lib/monster-wash/config.js';
 
 const BATCH_TWO = ['grumble', 'spark', 'sarge', 'taxi', 'splash', 'clover', 'rev'];
 for (const id of BATCH_TWO) {
@@ -112,6 +116,7 @@ for (const id of BATCH_TWO) {
       await expect(page.locator('[data-action-part]')).toHaveCount(1);
       await expect(page.locator('[data-action-socket]')).toHaveCount(1);
       await expect(page.locator('[data-action-part]')).toHaveJSProperty('complete', true);
+      await expect(page.locator('[data-action-socket]')).toHaveJSProperty('complete', true);
     } else {
       await expect(page.locator('[data-action-effect]')).toHaveAttribute('data-action-effect', action.effect.kind);
     }
@@ -119,6 +124,7 @@ for (const id of BATCH_TWO) {
       await expect(page.locator('[data-action-glow]')).toHaveCount(action.effect.anchors.length);
       await expect(page.locator('[data-action-glow]').first()).toHaveClass(/on/);
     }
+    await page.waitForTimeout(150);
     await button.click();
     await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
   });
@@ -139,6 +145,7 @@ for (const id of BATCH_THREE) {
       await expect(page.locator('[data-action-part]')).toHaveCount(1);
       await expect(page.locator('[data-action-socket]')).toHaveCount(1);
       await expect(page.locator('[data-action-part]')).toHaveJSProperty('complete', true);
+      await expect(page.locator('[data-action-socket]')).toHaveJSProperty('complete', true);
     } else {
       await expect(page.locator('[data-action-effect]')).toHaveAttribute('data-action-effect', action.effect.kind);
     }
@@ -146,7 +153,71 @@ for (const id of BATCH_THREE) {
       await expect(page.locator('[data-action-glow]')).toHaveCount(action.effect.anchors.length);
       await expect(page.locator('[data-action-glow]').first()).toHaveClass(/on/);
     }
+    await page.waitForTimeout(150);
     await button.click();
     await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
   });
 }
+
+
+test('every action icon is 128px and has visible pixels', async ({ page }) => {
+  await page.goto('/?seed=7');
+  await page.waitForFunction(() => document.querySelector('[data-hydrated]'));
+  for (const vehicle of VEHICLES) {
+    const result = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let alpha = 0;
+      for (let i = 3; i < data.length; i += 4) alpha += data[i];
+      return { width: img.naturalWidth, height: img.naturalHeight, alpha };
+    }, vehicle.action.icon);
+    expect(result.width, vehicle.id).toBe(128);
+    expect(result.height, vehicle.id).toBe(128);
+    expect(result.alpha, vehicle.id).toBeGreaterThan(0);
+  }
+});
+
+test('the action button hides at the finish', async ({ page }) => {
+  await startDrive(page, 'lift');
+  await page.locator('[data-pedal="go"]').dispatchEvent('pointerdown');
+  await expect(page.locator('[data-action="drive-again"]')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('[data-vehicle-action]')).toHaveCount(0);
+});
+
+test('rapid action taps do not flicker', async ({ page }) => {
+  await startDrive(page, 'lift');
+  const button = page.locator('[data-vehicle-action]');
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-vehicle-action]');
+    for (let i = 0; i < 3; i += 1) el.click();
+  });
+  await expect(button).toHaveAttribute('data-vehicle-action-active', 'true');
+  await page.waitForTimeout(150);
+  await page.waitForTimeout(150);
+  await button.click();
+  await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
+});
+
+test('reduced motion keeps a visible active state', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await startDrive(page, 'swirl');
+  const button = page.locator('[data-vehicle-action]');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => page.locator('[data-action-part]').evaluate((el) => el.style.transform)).toContain('rotate(45deg)');
+});
+
+test('effect-only actions emit particles', async ({ page }) => {
+  for (const id of ['grumble', 'sarge', 'splash', 'clover']) {
+    await startDrive(page, id);
+    await page.locator('[data-vehicle-action]').click();
+    await expect.poll(async () => Number(await page.locator('[data-drive]').getAttribute('data-fx'))).toBeGreaterThan(0);
+  }
+});

@@ -84,7 +84,5 @@ vercel deploy --prod
 | `src/lib/monster-wash/sound.js` | Synth wash, rub and drive cues |
 | `src/lib/monster-wash/actionSounds.js` | Per-vehicle signature action cues |
 | `scripts/rig_action.py` | Cuts action parts, sockets and icons from the side art |
-| `src/lib/monster-wash/actionSounds.js` | Per-vehicle signature action cues |
-| `scripts/rig_action.py` | Cuts action parts, sockets and icons from the side art |
 | `src/routes/+page.svelte` | Route, mode and vehicle choice, work, idle, visibility, victories |
 | `tests/` | Unit, behavioral and Playwright coverage |

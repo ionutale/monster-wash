@@ -33,6 +33,7 @@ RIGS = {
         # The blue fender sits between the upper and lower fork bars; keep it
         # out of the cutout by tracing the three yellow pieces separately.
         "polygons": [
+            [(0.700, 0.560), (0.760, 0.560), (0.760, 0.800), (0.700, 0.800)],
             [(0.772, 0.652), (0.848, 0.652), (0.848, 0.682), (0.772, 0.682)],
             [(0.808, 0.678), (0.848, 0.678), (0.848, 0.828), (0.808, 0.828)],
             [(0.760, 0.770), (0.825, 0.770), (0.825, 0.840), (0.760, 0.840)],
@@ -48,7 +49,7 @@ RIGS = {
         },
         # The forks hang over open air, so there is no body behind them.
         "socket_polygons": None,
-        "pivot": (0.828, 0.740),
+        "pivot": (0.750, 0.680),
         "active": {"dx": 0.0, "dy": -0.18, "angle": 0.0},
         "icon_box": (0.772, 0.652, 0.988, 0.828),
         "wheels": [(0.213, 0.778, 0.258), (0.684, 0.779, 0.258)],
@@ -57,10 +58,10 @@ RIGS = {
         "socket_edge": "#7a8b96",
     },
     "munch": {
-        "polygons": [[(0.020, 0.080), (0.590, 0.080), (0.590, 0.560), (0.020, 0.560)]],
-        "socket_polygons": [[(0.200, 0.420), (0.590, 0.420), (0.590, 0.560), (0.200, 0.560)]],
-        "pivot": (0.580, 0.550),
-        "active": {"dx": 0.0, "dy": 0.0, "angle": 30.0},
+        "polygons": [[(0.020, 0.180), (0.100, 0.100), (0.340, 0.080), (0.550, 0.100), (0.590, 0.180), (0.590, 0.550), (0.020, 0.550)]],
+        "socket_polygons": [[(0.020, 0.180), (0.100, 0.100), (0.340, 0.080), (0.550, 0.100), (0.590, 0.180), (0.590, 0.550), (0.020, 0.550)]],
+        "pivot": (0.100, 0.120),
+        "active": {"dx": 0.0, "dy": 0.0, "angle": 25.0},
         "icon_box": (0.020, 0.080, 0.590, 0.560),
         "wheels": [(0.250, 0.800, 0.300), (0.750, 0.800, 0.300)],
         "socket_top": "#46545f",
@@ -68,8 +69,8 @@ RIGS = {
         "socket_edge": "#7a8b96",
     },
     "rubble": {
-        "polygons": [[(0.020, 0.120), (0.600, 0.120), (0.600, 0.560), (0.020, 0.560)]],
-        "socket_polygons": [[(0.050, 0.400), (0.600, 0.400), (0.600, 0.560), (0.050, 0.560)]],
+        "polygons": [[(0.020, 0.500), (0.060, 0.300), (0.280, 0.160), (0.500, 0.120), (0.600, 0.180), (0.600, 0.550), (0.020, 0.550)]],
+        "socket_polygons": [[(0.020, 0.500), (0.060, 0.300), (0.280, 0.160), (0.500, 0.120), (0.600, 0.180), (0.600, 0.550), (0.020, 0.550)]],
         "pivot": (0.050, 0.530),
         "active": {"dx": 0.0, "dy": 0.0, "angle": -30.0},
         "icon_box": (0.020, 0.120, 0.600, 0.560),
@@ -94,7 +95,7 @@ RIGS = {
     },
     "flurry": {
         "polygons": [[(0.730, 0.480), (0.990, 0.480), (0.990, 0.750), (0.730, 0.750)]],
-        "socket_polygons": [[(0.730, 0.520), (0.820, 0.520), (0.820, 0.700), (0.730, 0.700)]],
+        "socket_polygons": None,
         "part_key": {"r_min": 120, "g_min": 80, "b_max": 100, "r_minus_b": 40, "g_minus_b": 20},
         "pivot": (0.780, 0.550),
         "active": {"dx": 0.0, "dy": 0.0, "angle": -15.0},
@@ -105,9 +106,9 @@ RIGS = {
         "socket_edge": "#7a8b96",
     },
     "hook": {
-        "polygons": [[(0.050, 0.020), (0.820, 0.020), (0.820, 0.280), (0.050, 0.280)],
-                      [(0.050, 0.220), (0.130, 0.220), (0.130, 0.520), (0.050, 0.520)]],
-        "socket_polygons": [[(0.080, 0.220), (0.200, 0.220), (0.200, 0.280), (0.080, 0.280)]],
+        "polygons": [[(0.050, 0.020), (0.820, 0.020), (0.820, 0.210), (0.050, 0.210)],
+                      [(0.050, 0.200), (0.130, 0.200), (0.130, 0.520), (0.050, 0.520)]],
+        "socket_polygons": None,
         "part_key": {"b_min": 70, "r_max": 200, "g_min": 60},
         "pivot": (0.120, 0.250),
         "active": {"dx": 0.0, "dy": 0.0, "angle": -20.0},
@@ -131,7 +132,7 @@ RIGS = {
     },
     "spark": {
         "polygons": [[(0.040, 0.000), (0.600, 0.000), (0.600, 0.100), (0.040, 0.100)]],
-        "socket_polygons": [[(0.040, 0.000), (0.600, 0.000), (0.600, 0.100), (0.040, 0.100)]],
+        "socket_polygons": None,
         "pivot": (0.060, 0.100),
         "active": {"dx": 0.0, "dy": 0.0, "angle": -15.0},
         "icon_box": (0.020, 0.000, 0.500, 0.110),
@@ -142,7 +143,7 @@ RIGS = {
     },
     "rev": {
         "polygons": [[(0.010, 0.080), (0.150, 0.080), (0.150, 0.240), (0.010, 0.240)]],
-        "socket_polygons": [[(0.010, 0.080), (0.150, 0.080), (0.150, 0.240), (0.010, 0.240)]],
+        "socket_polygons": None,
         "pivot": (0.130, 0.180),
         "active": {"dx": 0.0, "dy": 0.0, "angle": -15.0},
         "icon_box": (0.000, 0.060, 0.170, 0.260),
@@ -169,7 +170,7 @@ RIGS = {
     },
     "scoop": {
         "polygons": [[(0.300, 0.200), (0.600, 0.200), (0.600, 0.320), (0.300, 0.320)]],
-        "socket_polygons": [[(0.300, 0.200), (0.600, 0.200), (0.600, 0.320), (0.300, 0.320)]],
+        "socket_polygons": None,
         "pivot": (0.300, 0.200),
         "active": {"dx": 0.0, "dy": 0.0, "angle": -55.0},
         "icon_box": (0.340, 0.000, 0.500, 0.160),
@@ -186,8 +187,8 @@ RIGS = {
         "socket_top": "#46545f", "socket_bottom": "#232c34", "socket_edge": "#7a8b96",
     },
     "doze": {
-        "polygons": [[(0.000, 0.420), (0.130, 0.420), (0.130, 0.720), (0.000, 0.720)]],
-        "socket_polygons": [[(0.000, 0.420), (0.130, 0.420), (0.130, 0.720), (0.000, 0.720)]],
+        "polygons": [[(0.000, 0.460), (0.060, 0.420), (0.130, 0.440), (0.130, 0.720), (0.020, 0.720)]],
+        "socket_polygons": None,
         "pivot": (0.120, 0.520),
         "active": {"dx": 0.0, "dy": 0.0, "angle": 15.0},
         "icon_box": (0.000, 0.400, 0.150, 0.740),
@@ -195,8 +196,8 @@ RIGS = {
         "socket_top": "#46545f", "socket_bottom": "#232c34", "socket_edge": "#7a8b96",
     },
     "roam": {
-        "polygons": [[(0.120, 0.060), (0.820, 0.060), (0.820, 0.200), (0.120, 0.200)]],
-        "socket_polygons": [[(0.120, 0.060), (0.820, 0.060), (0.820, 0.200), (0.120, 0.200)]],
+        "polygons": [[(0.140, 0.100), (0.200, 0.060), (0.780, 0.060), (0.840, 0.100), (0.840, 0.200), (0.140, 0.200)]],
+        "socket_polygons": [[(0.140, 0.100), (0.200, 0.060), (0.780, 0.060), (0.840, 0.100), (0.840, 0.200), (0.140, 0.200)]],
         "pivot": (0.500, 0.130),
         "active": {"dx": 0.0, "dy": -0.10, "angle": 0.0},
         "icon_box": (0.100, 0.040, 0.840, 0.220),
@@ -204,8 +205,8 @@ RIGS = {
         "socket_top": "#46545f", "socket_bottom": "#232c34", "socket_edge": "#7a8b96",
     },
     "gulp": {
-        "polygons": [[(0.000, 0.040), (0.400, 0.040), (0.400, 0.520), (0.000, 0.520)]],
-        "socket_polygons": [[(0.300, 0.250), (0.400, 0.250), (0.400, 0.350), (0.300, 0.350)]],
+        "polygons": [[(0.000, 0.420), (0.020, 0.240), (0.100, 0.100), (0.220, 0.050), (0.340, 0.100), (0.400, 0.200), (0.340, 0.260), (0.240, 0.180), (0.160, 0.140), (0.100, 0.240), (0.080, 0.420)]],
+        "socket_polygons": None,
         "pivot": (0.360, 0.220),
         "active": {"dx": 0.0, "dy": 0.0, "angle": -15.0},
         "icon_box": (0.000, 0.050, 0.300, 0.500),
@@ -327,33 +328,30 @@ def rig(vehicle_id):
         return
     base = source_for(vehicle_id)
     size = base.size
-    part_mask = polygon_mask(size, entry["polygons"])
+    area = polygon_mask(size, entry["polygons"])
     if entry.get("subtract_wheels", True):
-        part_mask = subtract_wheels(part_mask, entry["wheels"], size)
-    if entry.get("part_key"):
-        part_mask = ImageChops.multiply(part_mask, key_mask(base, entry["part_key"]))
-    feather = part_mask.filter(ImageFilter.GaussianBlur(1.2))
-
+        area = subtract_wheels(area, entry["wheels"], size)
+    source_alpha = base.getchannel("A")
+    # The moving pixels are the opaque art inside the traced area. No paint
+    # key: white highlights, dark outlines and chrome must travel too.
+    visible = ImageChops.multiply(area, source_alpha)
     part = base.copy()
-    part.putalpha(ImageChops.multiply(base.getchannel("A"), feather))
+    part.putalpha(visible.filter(ImageFilter.GaussianBlur(1.2)))
     part.save(OUT / f"{vehicle_id}-part.webp", quality=92, method=6)
 
-    # Erase the footprint from the base so a moved part leaves nothing behind.
-    erase_mask = part_mask.filter(ImageFilter.MaxFilter(3)).point(lambda v: 255 - v)
+    # Erase exactly the moving pixels (plus one antialias pixel) from the base.
+    erase = visible.filter(ImageFilter.MaxFilter(3)).point(lambda v: 255 - v)
     patched = base.copy()
-    patched.putalpha(ImageChops.multiply(base.getchannel("A"), erase_mask))
+    patched.putalpha(ImageChops.multiply(source_alpha, erase))
     patched.save(ART / f"{vehicle_id}-side.webp", quality=90, method=6)
 
     socket_polygons = entry.get("socket_polygons")
     socket = Image.new("RGBA", size, (0, 0, 0, 0))
     if socket_polygons:
-        socket_mask = subtract_wheels(polygon_mask(size, socket_polygons), entry["wheels"], size)
-        socket_mask = socket_mask.filter(ImageFilter.MaxFilter(5))
-        # The cavity must sit inside the part's opaque pixels, or it would be
-        # visible at rest as a grey rectangle under a thin beam.
-        part_alpha = part.getchannel("A").point(lambda v: 255 if v > 120 else 0)
-        part_alpha = part_alpha.filter(ImageFilter.MinFilter(3))
-        socket_mask = ImageChops.multiply(socket_mask, part_alpha)
+        socket_area = polygon_mask(size, socket_polygons)
+        # Body-backed cavity: the opaque part footprint, not the traced box.
+        socket_mask = ImageChops.multiply(socket_area, visible)
+        socket_mask = socket_mask.filter(ImageFilter.MaxFilter(3))
         gradient = vertical_gradient(size, entry["socket_top"], entry["socket_bottom"])
         edge = ImageDraw.Draw(gradient)
         for points in socket_polygons:
@@ -363,7 +361,9 @@ def rig(vehicle_id):
     socket.save(OUT / f"{vehicle_id}-socket.webp", quality=90, method=6)
 
     box = entry["icon_box"]
-    crop = part.crop((
+    # Crop the icon from the original side art, not the moving part: a door
+    # action may use the red cross or roof cone beside the door.
+    crop = base.crop((
         round(box[0] * size[0]), round(box[1] * size[1]),
         round(box[2] * size[0]), round(box[3] * size[1]),
     ))

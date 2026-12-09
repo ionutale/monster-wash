@@ -677,20 +677,40 @@ the chassis uses a matching `groundOffset`. The wash mask is the cutout alpha
 on a white RGB layer.
 
 
-## Drive action rigs — batch 1 (2026-12-08)
+## Drive action rigs (final, 2026-12-09)
 
 The drive side art has each moving footprint erased; the originals live in
 `scripts/rig_source/<id>-side.webp`. The part, socket and icon live in
 `static/art/drive/actions/`. The rig tool is `scripts/rig_action.py`; the JSON
-below is the exact `RIGS` source for batch 1 (polygons, pivots, active poses,
-socket palettes and icon crops). Body-mounted parts get a graphite socket;
-Lift's forks hang over open air and use a transparent socket. Rumble's stop
-sign is new art drawn by the tool because the bus side view never had one.
+below is the exact final `RIGS` source for all 21 actions (polygons, pivots,
+active poses, sockets and icon crops). Parts are the opaque art inside the
+traced area, including highlights and outlines; the base erase and body
+sockets use that same opaque footprint. Open-air parts have a transparent
+socket. Sarge's icon is a small drawn exhaust-and-smoke glyph (the side art
+has no visible stack); Rumble's stop sign is new art drawn by the tool.
 
 ```json
 {
   "lift": {
     "polygons": [
+      [
+        [
+          0.7,
+          0.56
+        ],
+        [
+          0.76,
+          0.56
+        ],
+        [
+          0.76,
+          0.8
+        ],
+        [
+          0.7,
+          0.8
+        ]
+      ],
       [
         [
           0.772,
@@ -792,8 +812,8 @@ sign is new art drawn by the tool because the bus side view never had one.
     },
     "socket_polygons": null,
     "pivot": [
-      0.828,
-      0.74
+      0.75,
+      0.68
     ],
     "active": {
       "dx": 0.0,
@@ -827,50 +847,74 @@ sign is new art drawn by the tool because the bus side view never had one.
       [
         [
           0.02,
+          0.18
+        ],
+        [
+          0.1,
+          0.1
+        ],
+        [
+          0.34,
           0.08
         ],
         [
-          0.59,
-          0.08
+          0.55,
+          0.1
         ],
         [
           0.59,
-          0.56
+          0.18
+        ],
+        [
+          0.59,
+          0.55
         ],
         [
           0.02,
-          0.56
+          0.55
         ]
       ]
     ],
     "socket_polygons": [
       [
         [
-          0.2,
-          0.42
+          0.02,
+          0.18
+        ],
+        [
+          0.1,
+          0.1
+        ],
+        [
+          0.34,
+          0.08
+        ],
+        [
+          0.55,
+          0.1
         ],
         [
           0.59,
-          0.42
+          0.18
         ],
         [
           0.59,
-          0.56
+          0.55
         ],
         [
-          0.2,
-          0.56
+          0.02,
+          0.55
         ]
       ]
     ],
     "pivot": [
-      0.58,
-      0.55
+      0.1,
+      0.12
     ],
     "active": {
       "dx": 0.0,
       "dy": 0.0,
-      "angle": 30.0
+      "angle": 25.0
     },
     "icon_box": [
       0.02,
@@ -899,39 +943,63 @@ sign is new art drawn by the tool because the bus side view never had one.
       [
         [
           0.02,
+          0.5
+        ],
+        [
+          0.06,
+          0.3
+        ],
+        [
+          0.28,
+          0.16
+        ],
+        [
+          0.5,
           0.12
         ],
         [
           0.6,
-          0.12
+          0.18
         ],
         [
           0.6,
-          0.56
+          0.55
         ],
         [
           0.02,
-          0.56
+          0.55
         ]
       ]
     ],
     "socket_polygons": [
       [
         [
-          0.05,
-          0.4
+          0.02,
+          0.5
+        ],
+        [
+          0.06,
+          0.3
+        ],
+        [
+          0.28,
+          0.16
+        ],
+        [
+          0.5,
+          0.12
         ],
         [
           0.6,
-          0.4
+          0.18
         ],
         [
           0.6,
-          0.56
+          0.55
         ],
         [
-          0.05,
-          0.56
+          0.02,
+          0.55
         ]
       ]
     ],
@@ -1095,26 +1163,7 @@ sign is new art drawn by the tool because the bus side view never had one.
         ]
       ]
     ],
-    "socket_polygons": [
-      [
-        [
-          0.73,
-          0.52
-        ],
-        [
-          0.82,
-          0.52
-        ],
-        [
-          0.82,
-          0.7
-        ],
-        [
-          0.73,
-          0.7
-        ]
-      ]
-    ],
+    "socket_polygons": null,
     "part_key": {
       "r_min": 120,
       "g_min": 80,
@@ -1166,21 +1215,21 @@ sign is new art drawn by the tool because the bus side view never had one.
         ],
         [
           0.82,
-          0.28
+          0.21
         ],
         [
           0.05,
-          0.28
+          0.21
         ]
       ],
       [
         [
           0.05,
-          0.22
+          0.2
         ],
         [
           0.13,
-          0.22
+          0.2
         ],
         [
           0.13,
@@ -1192,26 +1241,7 @@ sign is new art drawn by the tool because the bus side view never had one.
         ]
       ]
     ],
-    "socket_polygons": [
-      [
-        [
-          0.08,
-          0.22
-        ],
-        [
-          0.22,
-          0.22
-        ],
-        [
-          0.22,
-          0.45
-        ],
-        [
-          0.08,
-          0.45
-        ]
-      ]
-    ],
+    "socket_polygons": null,
     "part_key": {
       "b_min": 70,
       "r_max": 200,
@@ -1271,27 +1301,6 @@ sign is new art drawn by the tool because the bus side view never had one.
     "socket_top": "#46545f",
     "socket_bottom": "#232c34",
     "socket_edge": "#7a8b96"
-  }
-}
-```
-
-
-## Drive action rigs — batches 2 and 3 (2026-12-09)
-
-The same rig tool and socket model cover the remaining fourteen vehicles. The
-Sarge icon is a small drawn exhaust-and-smoke glyph (the side art has no visible
-stack); the other effect-only icons are cropped vehicle details. The JSON below
-is the exact `RIGS` source for these fourteen.
-
-```json
-{
-  "grumble": {
-    "icon_only": [
-      0.18,
-      0.66,
-      0.44,
-      0.92
-    ]
   },
   "spark": {
     "polygons": [
@@ -1314,26 +1323,7 @@ is the exact `RIGS` source for these fourteen.
         ]
       ]
     ],
-    "socket_polygons": [
-      [
-        [
-          0.04,
-          0.0
-        ],
-        [
-          0.6,
-          0.0
-        ],
-        [
-          0.6,
-          0.1
-        ],
-        [
-          0.04,
-          0.1
-        ]
-      ]
-    ],
+    "socket_polygons": null,
     "pivot": [
       0.06,
       0.1
@@ -1364,6 +1354,67 @@ is the exact `RIGS` source for these fourteen.
     "socket_top": "#46545f",
     "socket_bottom": "#232c34",
     "socket_edge": "#7a8b96"
+  },
+  "rev": {
+    "polygons": [
+      [
+        [
+          0.01,
+          0.08
+        ],
+        [
+          0.15,
+          0.08
+        ],
+        [
+          0.15,
+          0.24
+        ],
+        [
+          0.01,
+          0.24
+        ]
+      ]
+    ],
+    "socket_polygons": null,
+    "pivot": [
+      0.13,
+      0.18
+    ],
+    "active": {
+      "dx": 0.0,
+      "dy": 0.0,
+      "angle": -15.0
+    },
+    "icon_box": [
+      0.0,
+      0.06,
+      0.17,
+      0.26
+    ],
+    "wheels": [
+      [
+        0.232,
+        0.614,
+        0.238
+      ],
+      [
+        0.792,
+        0.624,
+        0.24
+      ]
+    ],
+    "socket_top": "#46545f",
+    "socket_bottom": "#232c34",
+    "socket_edge": "#7a8b96"
+  },
+  "grumble": {
+    "icon_only": [
+      0.18,
+      0.66,
+      0.44,
+      0.92
+    ]
   },
   "sarge": {
     "icon_only": [
@@ -1396,78 +1447,6 @@ is the exact `RIGS` source for these fourteen.
       0.7,
       0.3
     ]
-  },
-  "rev": {
-    "polygons": [
-      [
-        [
-          0.01,
-          0.08
-        ],
-        [
-          0.15,
-          0.08
-        ],
-        [
-          0.15,
-          0.24
-        ],
-        [
-          0.01,
-          0.24
-        ]
-      ]
-    ],
-    "socket_polygons": [
-      [
-        [
-          0.01,
-          0.08
-        ],
-        [
-          0.15,
-          0.08
-        ],
-        [
-          0.15,
-          0.24
-        ],
-        [
-          0.01,
-          0.24
-        ]
-      ]
-    ],
-    "pivot": [
-      0.13,
-      0.18
-    ],
-    "active": {
-      "dx": 0.0,
-      "dy": 0.0,
-      "angle": -15.0
-    },
-    "icon_box": [
-      0.0,
-      0.06,
-      0.17,
-      0.26
-    ],
-    "wheels": [
-      [
-        0.232,
-        0.614,
-        0.238
-      ],
-      [
-        0.792,
-        0.624,
-        0.24
-      ]
-    ],
-    "socket_top": "#46545f",
-    "socket_bottom": "#232c34",
-    "socket_edge": "#7a8b96"
   },
   "siren": {
     "icon_only": [
@@ -1570,26 +1549,7 @@ is the exact `RIGS` source for these fourteen.
         ]
       ]
     ],
-    "socket_polygons": [
-      [
-        [
-          0.3,
-          0.2
-        ],
-        [
-          0.6,
-          0.2
-        ],
-        [
-          0.6,
-          0.32
-        ],
-        [
-          0.3,
-          0.32
-        ]
-      ]
-    ],
+    "socket_polygons": null,
     "pivot": [
       0.3,
       0.2
@@ -1698,42 +1658,27 @@ is the exact `RIGS` source for these fourteen.
       [
         [
           0.0,
+          0.46
+        ],
+        [
+          0.06,
           0.42
         ],
         [
           0.13,
-          0.42
-        ],
-        [
-          0.13,
-          0.72
-        ],
-        [
-          0.0,
-          0.72
-        ]
-      ]
-    ],
-    "socket_polygons": [
-      [
-        [
-          0.0,
-          0.42
-        ],
-        [
-          0.13,
-          0.42
+          0.44
         ],
         [
           0.13,
           0.72
         ],
         [
-          0.0,
+          0.02,
           0.72
         ]
       ]
     ],
+    "socket_polygons": null,
     "pivot": [
       0.12,
       0.52
@@ -1769,19 +1714,27 @@ is the exact `RIGS` source for these fourteen.
     "polygons": [
       [
         [
-          0.12,
+          0.14,
+          0.1
+        ],
+        [
+          0.2,
           0.06
         ],
         [
-          0.82,
+          0.78,
           0.06
         ],
         [
-          0.82,
+          0.84,
+          0.1
+        ],
+        [
+          0.84,
           0.2
         ],
         [
-          0.12,
+          0.14,
           0.2
         ]
       ]
@@ -1789,19 +1742,27 @@ is the exact `RIGS` source for these fourteen.
     "socket_polygons": [
       [
         [
-          0.12,
+          0.14,
+          0.1
+        ],
+        [
+          0.2,
           0.06
         ],
         [
-          0.82,
+          0.78,
           0.06
         ],
         [
-          0.82,
+          0.84,
+          0.1
+        ],
+        [
+          0.84,
           0.2
         ],
         [
-          0.12,
+          0.14,
           0.2
         ]
       ]
@@ -1842,42 +1803,51 @@ is the exact `RIGS` source for these fourteen.
       [
         [
           0.0,
-          0.04
+          0.42
+        ],
+        [
+          0.02,
+          0.24
+        ],
+        [
+          0.1,
+          0.1
+        ],
+        [
+          0.22,
+          0.05
+        ],
+        [
+          0.34,
+          0.1
         ],
         [
           0.4,
-          0.04
+          0.2
         ],
         [
-          0.4,
-          0.52
+          0.34,
+          0.26
         ],
         [
-          0.0,
-          0.52
+          0.24,
+          0.18
+        ],
+        [
+          0.16,
+          0.14
+        ],
+        [
+          0.1,
+          0.24
+        ],
+        [
+          0.08,
+          0.42
         ]
       ]
     ],
-    "socket_polygons": [
-      [
-        [
-          0.3,
-          0.25
-        ],
-        [
-          0.4,
-          0.25
-        ],
-        [
-          0.4,
-          0.35
-        ],
-        [
-          0.3,
-          0.35
-        ]
-      ]
-    ],
+    "socket_polygons": null,
     "pivot": [
       0.36,
       0.22

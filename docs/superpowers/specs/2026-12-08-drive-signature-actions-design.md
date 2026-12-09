@@ -57,7 +57,8 @@ it makes the drive feel like playing with the toy, not only steering it.
 - Existing drive physics, level and tests stay intact.
 - One rAF loop; no second render loop.
 - The existing SFX slider and mute govern every cue.
-- Reduced motion: snap to the end pose, skip particles and nudge.
+- Reduced motion: snap the part, show a static hint ring and a persistent button
+  active style, keep a visible spin pose, and skip particles and nudge.
 
 ## The action map
 
@@ -66,13 +67,13 @@ it makes the drive feel like playing with the toy, not only steering it.
 | Grumble | suspension bounce + dust | bounce | 2 |
 | Spark | ladder raises + water jet | raise + spray | 2 |
 | Siren | light bar flashes + siren chirp | lights | 3 |
-| Bumble | door opens + bus kneels | open | 3 |
-| Scoop | serving window opens, cone bobs | open | 3 |
-| Patch | rear doors open + beacon | open + lights | 3 |
+| Bumble | door slides open + bus kneels | open | 3 |
+| Scoop | awning raises + sparkle | open | 3 |
+| Patch | side door opens + beacon | open + lights | 3 |
 | Sarge | exhaust smoke + air horn | puff | 2 |
 | Rubble | dump bed tips, gravel pours | tip | 1 |
-| Cabby | roof sign lights + horn | lights | 2 |
-| Rumble | stop sign swings out + red lights | swing + lights | 1 |
+| Cabby | amber roof sign lights + horn | lights | 2 |
+| Rumble | stop sign extends + red lights | swing + lights | 1 |
 | Splash | rear hose sprays water | spray | 2 |
 | Munch | rear bin lifts and tips | tip | 1 |
 | Swirl | mixer drum spins | spin | 1 |
@@ -81,7 +82,7 @@ it makes the drive feel like playing with the toy, not only steering it.
 | Flurry | plow blade lifts/drops + snow puff | raise | 1 |
 | Doze | dozer blade lifts/drops + dirt puff | raise | 3 |
 | Roam | pop-top raises, interior glows | raise/open | 3 |
-| Lift | forks raise/lower | raise | 1 |
+| Lift | fork carriage raises/lowers | raise | 1 |
 | Gulp | hose extends, leaves suck in | spray/suck | 3 |
 | Rev | wing tilts + exhaust flames | tilt + puff | 2 |
 
@@ -196,13 +197,14 @@ action: Object.freeze({
 
 ## Effects
 
-- **Particles:** gravel, snow, dust, water, smoke, leaves. Extend the existing
-  particle array with a `kind` and palette; keep the 70-particle cap. Spray in
-  front of the vehicle uses a z4 overlay; ground effects stay on z1.
+- **Particles:** gravel, snow, dust, water, smoke, leaves, sparkles and trash.
+  The action fx layer is a third z4 canvas with a 70-particle cap; the ground
+  dust/mud system stays on z1. Palettes are per kind, not a generic fallback.
 - **Glow:** CSS radial gradients/box-shadows for light bars and roof signs; no
   canvas cost.
-- **Screen nudge:** 2–3 px for 180 ms on Rubble and Munch only; off under
-  reduced motion.
+- **Screen nudge:** 2.5 px for the Rubble/Munch actions; off under reduced
+  motion. The button's active style and `aria-pressed` give every action a
+  visible state even when particles are skipped.
 - No decals, no terrain changes, no physics.
 
 ## Architecture

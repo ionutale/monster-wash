@@ -108,3 +108,14 @@ describe('engine sound', () => {
     engine.dispose();
   });
 });
+
+
+describe('engine ducking', () => {
+  it('exposes a duck control', async () => {
+    const { createEngineSound } = await import('../../src/lib/drive/engineSound.js');
+    const engine = createEngineSound();
+    expect(typeof engine.duck).toBe('function');
+    engine.duck(100);
+    engine.dispose();
+  });
+});

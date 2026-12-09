@@ -71,6 +71,11 @@
   let actionFxAcc = 0;
   let vehicleScreenX = 0;
   let vehicleTop = 0;
+  let actionNudgeX = 0;
+  let actionNudgeY = 0;
+  let actionSpinSpeed = 0;
+  let lastActionAt = 0;
+  let seenThisSession = new Set();
   let fxCanvasEl = $state(null);
   let fxCtx = null;
   let fxParticles = [];
@@ -80,27 +85,30 @@
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
   function readSeenActions() {
+    const seen = new Set(seenThisSession);
     try {
       const raw = localStorage.getItem(ACTION_HINT_KEY);
       const list = raw ? JSON.parse(raw) : [];
-      return new Set(Array.isArray(list) ? list : []);
+      if (Array.isArray(list)) for (const id of list) seen.add(id);
     } catch {
-      return new Set();
+      // Fall back to the per-session set below.
     }
+    return seen;
   }
 
   function markActionSeen(id) {
+    seenThisSession.add(id);
     try {
       const seen = readSeenActions();
       seen.add(id);
       localStorage.setItem(ACTION_HINT_KEY, JSON.stringify([...seen]));
     } catch {
-      // Storage can be unavailable in private mode; the hint still shows once.
+      // Storage can be unavailable in private mode; the session set still works.
     }
   }
 
   function startActionHint() {
-    if (!vehicle.action || reduced) return;
+    if (!vehicle.action) return;
     if (readSeenActions().has(vehicle.id)) return;
     actionHint = true;
     markActionSeen(vehicle.id);
@@ -111,6 +119,9 @@
 
   function toggleAction() {
     if (finished || !vehicle.action) return;
+    const now = performance.now();
+    if (now - lastActionAt < 120) return;
+    lastActionAt = now;
     actionActive = !actionActive;
     if (actionActive && vehicle.action.effect && vehicle.action.effect.kind !== 'lights') {
       spawnFx(
@@ -121,15 +132,18 @@
       );
     }
     onCue(`action:${vehicle.action.sound}`);
+    engine?.duck?.(420);
   }
 
   function updateAction(dt) {
     if (!vehicle.action) return;
     if (reduced) {
       if (!isSpin(vehicle.action)) actionProgress = actionActive ? 1 : 0;
-      actionAngle = 0;
+      actionAngle = isSpin(vehicle.action) && actionActive ? 45 : 0;
+      actionSpinSpeed = 0;
     } else if (isSpin(vehicle.action)) {
-      if (actionActive) actionAngle += 540 * dt;
+      actionSpinSpeed = actionActive ? 540 : actionSpinSpeed * Math.pow(0.015, dt);
+      actionAngle += actionSpinSpeed * dt;
     } else {
       const step = (dt * 1000) / vehicle.action.duration;
       actionProgress = clamp(actionProgress + (actionActive ? step : -step), 0, 1);
@@ -138,7 +152,15 @@
       ? Math.sin(actionProgress * Math.PI * 4) * 6 * (1 - actionProgress)
       : 0;
     if (vehicle.action.body === 'kneel' && actionActive) {
-      actionBounce = reduced ? 0 : actionProgress * 3;
+      actionBounce = reduced ? 0 : actionProgress * 10;
+    }
+    if (vehicle.action.nudge && actionActive) {
+      const nudge = reduced ? 0 : Math.sin(actionProgress * Math.PI * 6) * 2.5 * (1 - actionProgress);
+      actionNudgeX = nudge;
+      actionNudgeY = nudge * 0.5;
+    } else {
+      actionNudgeX = 0;
+      actionNudgeY = 0;
     }
     if (actionActive && vehicle.action.effect?.continuous) {
       actionFxAcc += dt;
@@ -169,7 +191,10 @@
       water: ['#9fe3ff', '#d7f6ff', '#6cc8e8'],
       flame: ['#ffd166', '#ff8c42', '#ff5d3a'],
       sparkle: ['#fff6d6', '#ffe082', '#ffffff'],
-      leaf: ['#7fa650', '#c9a13b', '#5f7d3a']
+      leaf: ['#7fa650', '#c9a13b', '#5f7d3a'],
+      gravel: ['#b88a5a', '#8d6b46', '#d4b07a'],
+      trash: ['#8fa06a', '#c9b27a', '#6f8a5a'],
+      snow: ['#f7fbff', '#d8efff', '#ffffff']
     };
     const colors = palettes[kind] ?? palettes.dust;
     const cx = vehicleScreenX + (anchor.x - 0.5) * artWidth;
@@ -199,14 +224,14 @@
         y: cy + (Math.random() - 0.5) * artHeight * 0.04,
         vx: kind === 'water' ? dir * speed : (Math.random() - 0.5) * speed,
         vy: kind === 'smoke' ? -20 - Math.random() * 40 : -10 - Math.random() * 40,
-        g: kind === 'water' ? 260 : kind === 'smoke' || kind === 'flame' || kind === 'sparkle' ? -20 : 80,
+        g: kind === 'water' ? 260 : kind === 'snow' ? 40 : kind === 'gravel' ? 180 : kind === 'trash' ? 120 : kind === 'smoke' || kind === 'flame' || kind === 'sparkle' ? -20 : 80,
         r: 2 + Math.random() * (kind === 'smoke' ? 5 : 3),
         color,
         life,
         maxLife: life
       });
     }
-    if (fxParticles.length > 90) fxParticles.splice(0, fxParticles.length - 90);
+    if (fxParticles.length > 70) fxParticles.splice(0, fxParticles.length - 70);
   }
 
   function updateFx(dt) {
@@ -217,6 +242,7 @@
       p.y += p.vy * dt;
     }
     fxParticles = fxParticles.filter((p) => p.life > 0);
+    if (rootEl) rootEl.dataset.fx = String(fxParticles.length);
   }
 
   function drawFx() {
@@ -349,13 +375,13 @@
       mudDirt = Math.min(1, mudDirt + dt * 1.1);
     }
     const top = chassisScreenY - artHeight / 2 - artLift * scale + mudSink * scale;
-    vehicleScreenX = screenX;
-    vehicleTop = top;
+    vehicleScreenX = screenX + actionNudgeX;
+    vehicleTop = top + actionNudgeY;
 
     if (vehicleEl) {
       vehicleEl.style.width = `${artWidth}px`;
       vehicleEl.style.height = `${artHeight}px`;
-      vehicleEl.style.transform = `translate3d(${screenX - artWidth / 2}px, ${top}px, 0) rotate(${-sim.pitch}rad)`;
+      vehicleEl.style.transform = `translate3d(${screenX + actionNudgeX - artWidth / 2}px, ${top + actionNudgeY}px, 0) rotate(${-sim.pitch}rad)`;
     }
 
     if (bodyEl) {
@@ -947,6 +973,8 @@
           class="action-glow"
           class:on={actionActive}
           class:interior={vehicle.action.effect.kind === 'interior'}
+          class:flash={vehicle.action.effect.flash && !reduced}
+          class:amber={vehicle.action.effect.tint === 'amber'}
           data-action-glow
           style:left="{anchor.x * 100}%"
           style:top="{anchor.y * 100}%"
@@ -1029,11 +1057,12 @@
     <button
       type="button"
       class="vehicle-action"
-      class:hint={actionHint && !reduced}
+      class:hint={actionHint}
       data-vehicle-action
       data-vehicle-action-active={actionActive ? 'true' : 'false'}
       data-vehicle-action-hint={actionHint ? 'true' : 'false'}
       aria-label={vehicle.action.label}
+      aria-pressed={actionActive}
       onclick={toggleAction}
       onpointerup={(e) => e.stopPropagation()}
       onpointercancel={(e) => e.stopPropagation()}
@@ -1158,12 +1187,21 @@
     mix-blend-mode: screen;
   }
   .vehicle-layer .action-glow.on { opacity: 1; }
-  .vehicle-layer .action-glow.interior {
+  .vehicle-layer .action-glow.interior,
+  .vehicle-layer .action-glow.amber {
     background: radial-gradient(circle, rgba(255, 214, 120, 0.95), rgba(255, 214, 120, 0) 70%);
+  }
+  .vehicle-layer .action-glow.flash {
+    animation: action-flash 0.55s steps(1, end) infinite;
+  }
+  @keyframes action-flash {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.25; }
   }
   .vehicle-layer .action-part {
     z-index: 3;
     will-change: transform;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
   }
   .progress {
     position: absolute;
@@ -1280,6 +1318,10 @@
     transform: translateY(3px);
     box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
   }
+  .vehicle-action[aria-pressed='true'] {
+    border-color: #ffe082;
+    box-shadow: 0 0 0 4px rgba(255, 224, 130, 0.35), 0 5px 0 rgba(0, 0, 0, 0.45);
+  }
   .vehicle-action::after {
     content: '';
     position: absolute;
@@ -1299,6 +1341,9 @@
     .vehicle-action.hint::after {
       animation: none;
       border-color: rgba(255, 224, 130, 0.5);
+    }
+    .vehicle-layer .action-glow.flash {
+      animation: none;
     }
   }
   @media (max-height: 640px) {

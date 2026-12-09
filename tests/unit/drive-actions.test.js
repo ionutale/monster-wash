@@ -56,6 +56,11 @@ describe('action model', () => {
     expect(easeInOut(0.5)).toBeCloseTo(0.5);
   });
 
+  it('rejects an unknown effect kind and missing light anchors', () => {
+    expect(validateAction({ ...base, effect: { kind: 'sparkles' } })).toContain('effect.kind');
+    expect(validateAction({ ...base, kind: 'lights', part: null, socket: null, effect: { kind: 'lights' } })).toContain('effect.anchors');
+  });
+
   it('knows a spin', () => {
     expect(isSpin({ ...base, kind: 'spin' })).toBe(true);
     expect(isSpin(base)).toBe(false);
