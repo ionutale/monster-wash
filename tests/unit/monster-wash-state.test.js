@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { STEPS } from '../../src/lib/monster-wash/config.js';
 import {
   createWash, activeStep, toolState, tapTool, addWork, finishStep, resetWash,
-  statusKey, instructionKey
+  statusKey, instructionKey, washProgress
 } from '../../src/lib/monster-wash/washMachine.js';
 
 describe('monster wash machine', () => {
@@ -84,5 +84,51 @@ describe('monster wash machine', () => {
       phase: 'idle', work: 0, index: 0, dirt: 1, foam: 0, shine: false,
       seed: 9, washes: 2, nudge: 0
     });
+  });
+});
+
+describe('wash progress', () => {
+  it('starts with only Suds active at zero', () => {
+    const progress = washProgress(createWash(7));
+    expect(progress.map((s) => s.id)).toEqual(['suds', 'scrub', 'rinse', 'dry', 'shine']);
+    expect(progress[0]).toEqual({ id: 'suds', state: 'active', value: 0 });
+    for (const segment of progress.slice(1)) {
+      expect(segment.state).toBe('locked');
+      expect(segment.value).toBe(0);
+    }
+  });
+
+  it('maps current work onto the active segment', () => {
+    const working = addWork(tapTool(createWash(7), 'suds'), 0.4);
+    const progress = washProgress(working);
+    expect(progress[0]).toEqual({ id: 'suds', state: 'active', value: 0.4 });
+    expect(progress[1].state).toBe('locked');
+  });
+
+  it('marks a finished stage done and activates the next at zero', () => {
+    const finished = finishStep(addWork(tapTool(createWash(7), 'suds'), 1));
+    const progress = washProgress(finished);
+    expect(progress[0]).toEqual({ id: 'suds', state: 'done', value: 1 });
+    expect(progress[1]).toEqual({ id: 'scrub', state: 'active', value: 0 });
+    expect(progress[2].state).toBe('locked');
+  });
+
+  it('clamps junk and overflow work to 0..1', () => {
+    const working = tapTool(createWash(7), 'suds');
+    expect(washProgress({ ...working, work: 1.4 })[0].value).toBe(1);
+    expect(washProgress({ ...working, work: -0.3 })[0].value).toBe(0);
+    expect(washProgress({ ...working, work: Number.NaN })[0].value).toBe(0);
+  });
+
+  it('reports every segment done at victory', () => {
+    let w = createWash(7);
+    for (const step of STEPS) {
+      w = finishStep(addWork(tapTool(w, step.id), 1));
+    }
+    expect(w.phase).toBe('victory');
+    for (const segment of washProgress(w)) {
+      expect(segment.state).toBe('done');
+      expect(segment.value).toBe(1);
+    }
   });
 });

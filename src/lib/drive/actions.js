@@ -47,6 +47,28 @@ export function validateAction(action) {
   if (!isPose(action.rest)) errors.push('rest');
   if (!isPose(action.active)) errors.push('active');
 
+  if (action.keys !== undefined) {
+    if (!Array.isArray(action.keys) || action.keys.length < 2) {
+      errors.push('keys');
+    } else {
+      let previous = -1;
+      for (const key of action.keys) {
+        if (
+          !key ||
+          !Number.isFinite(key.at) ||
+          key.at < 0 ||
+          key.at > 1 ||
+          key.at < previous ||
+          !isPose(key)
+        ) {
+          errors.push('keys');
+          break;
+        }
+        previous = key.at;
+      }
+    }
+  }
+
   if (
     !Number.isFinite(action.duration) ||
     action.duration < 200 ||
@@ -84,9 +106,27 @@ export function easeInOut(t) {
 }
 
 export function poseAt(action, progress) {
+  const p = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
+  const keys = action?.keys;
+
+  if (Array.isArray(keys) && keys.length >= 2) {
+    let index = 0;
+    while (index < keys.length - 1 && p > keys[index + 1].at) index += 1;
+    const from = keys[index];
+    const to = keys[Math.min(index + 1, keys.length - 1)];
+    const span = Math.max(0.0001, to.at - from.at);
+    const t = easeInOut(Math.min(1, Math.max(0, (p - from.at) / span)));
+
+    return {
+      dx: from.dx + (to.dx - from.dx) * t,
+      dy: from.dy + (to.dy - from.dy) * t,
+      angle: from.angle + (to.angle - from.angle) * t
+    };
+  }
+
   const rest = action?.rest ?? { dx: 0, dy: 0, angle: 0 };
   const active = action?.active ?? rest;
-  const t = easeInOut(progress);
+  const t = easeInOut(p);
 
   return {
     dx: rest.dx + (active.dx - rest.dx) * t,

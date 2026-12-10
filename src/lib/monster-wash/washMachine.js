@@ -89,3 +89,19 @@ export function statusKey(state) {
 export function instructionKey(state) {
   return state.phase === 'working' ? 'mwRub' : null;
 }
+
+// Five segments for the dock strip. A finished stage is always full, the
+// current stage carries the live rub, and later stages stay empty.
+export function washProgress(state) {
+  return STEPS.map((step, index) => {
+    if (state.phase === 'victory' || index < state.index) {
+      return { id: step.id, state: 'done', value: 1 };
+    }
+    if (index > state.index) {
+      return { id: step.id, state: 'locked', value: 0 };
+    }
+    const raw = state.phase === 'working' ? state.work : 0;
+    const value = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw)) : 0;
+    return { id: step.id, state: 'active', value };
+  });
+}

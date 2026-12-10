@@ -149,18 +149,19 @@ export const VEHICLES = Object.freeze([
     mask: '/art/monster-wash/scoop-mask.png',
     side: side('scoop', [{ x: 0.304, y: 0.83, size: 0.185 }, { x: 0.725, y: 0.83, size: 0.185 }]),
     action: Object.freeze({
-      id: 'awning',
+      id: 'serve-window',
       kind: 'open',
-      label: 'Raise the awning',
-      part: '/art/drive/actions/scoop-part.webp',
+      label: 'Open the serving window',
+      part: '/art/drive/actions/scoop-window.webp',
       socket: '/art/drive/actions/scoop-socket.webp',
-      icon: '/art/drive/actions/scoop-icon.webp',
-      pivot: { x: 0.3, y: 0.2 },
+      icon: '/art/drive/actions/scoop-window-icon.webp',
+      pivot: { x: 0.4, y: 0.5 },
       rest: { dx: 0, dy: 0, angle: 0 },
-      active: { dx: 0, dy: 0, angle: -55 },
-      duration: 600,
+      active: { dx: 0, dy: -0.07, angle: 0 },
+      duration: 700,
       sound: 'actionScoop',
-      effect: { kind: 'sparkle', anchor: { x: 0.45, y: 0.35 }, amount: 14 }
+      effect: { kind: 'sparkle', anchor: { x: 0.4, y: 0.47 }, amount: 14 },
+      clip: { x: 0.25, y: 0.4125, w: 0.3, h: 0.15 }
     })
   }),
   Object.freeze({
@@ -304,15 +305,15 @@ export const VEHICLES = Object.freeze([
     mask: '/art/monster-wash/munch-mask.png',
     side: side('munch', [{ x: 0.264, y: 0.732, size: 0.27 }, { x: 0.748, y: 0.72, size: 0.27 }]),
     action: Object.freeze({
-      id: 'bin',
+      id: 'dump-body',
       kind: 'tip',
-      label: 'Tip the bin',
+      label: 'Dump the body',
       part: '/art/drive/actions/munch-part.webp',
       socket: '/art/drive/actions/munch-socket.webp',
       icon: '/art/drive/actions/munch-icon.webp',
-      pivot: { x: 0.1, y: 0.12 },
+      pivot: { x: 0.05, y: 0.55 },
       rest: { dx: 0, dy: 0, angle: 0 },
-      active: { dx: 0, dy: 0, angle: 25 },
+      active: { dx: 0, dy: 0, angle: -20 },
       nudge: true,
       duration: 800,
       sound: 'actionMunch',
@@ -329,13 +330,14 @@ export const VEHICLES = Object.freeze([
     action: Object.freeze({
       id: 'drum',
       kind: 'spin',
+      roll: true,
       label: 'Spin the drum',
       part: '/art/drive/actions/swirl-part.webp',
       socket: '/art/drive/actions/swirl-socket.webp',
       icon: '/art/drive/actions/swirl-icon.webp',
       pivot: { x: 0.35, y: 0.36 },
       rest: { dx: 0, dy: 0, angle: 0 },
-      active: { dx: 0, dy: 0, angle: 360 },
+      active: { dx: 0, dy: 0, angle: 0 },
       duration: 900,
       sound: 'actionSwirl',
       effect: null
@@ -349,16 +351,16 @@ export const VEHICLES = Object.freeze([
     mask: '/art/monster-wash/hook-mask.png',
     side: side('hook', [{ x: 0.255, y: 0.75, size: 0.27 }, { x: 0.766, y: 0.75, size: 0.27 }]),
     action: Object.freeze({
-      id: 'boom',
-      kind: 'raise',
-      label: 'Raise the boom',
-      part: '/art/drive/actions/hook-part.webp',
+      id: 'hook-swing',
+      kind: 'swing',
+      label: 'Swing the hook',
+      part: '/art/drive/actions/hook-hook.webp',
       socket: '/art/drive/actions/hook-socket.webp',
       icon: '/art/drive/actions/hook-icon.webp',
-      pivot: { x: 0.12, y: 0.25 },
+      pivot: { x: 0.8333, y: 0.1 },
       rest: { dx: 0, dy: 0, angle: 0 },
-      active: { dx: 0, dy: 0, angle: -20 },
-      duration: 900,
+      active: { dx: 0, dy: 0, angle: 18 },
+      duration: 700,
       sound: 'actionHook',
       effect: null
     })
@@ -369,20 +371,20 @@ export const VEHICLES = Object.freeze([
     label: 'Clover the monster farm tractor',
     art: '/art/monster-wash/clover.webp',
     mask: '/art/monster-wash/clover-mask.png',
-    side: side('clover', [{ x: 0.242, y: 0.75, size: 0.28 }, { x: 0.749, y: 0.75, size: 0.28 }]),
+    side: side('clover', [{ x: 0.758, y: 0.75, size: 0.28 }, { x: 0.251, y: 0.75, size: 0.28 }]),
     action: Object.freeze({
-      id: 'puff',
-      kind: 'puff',
-      label: 'Puff the exhaust',
-      part: null,
-      socket: null,
-      icon: '/art/drive/actions/clover-icon.webp',
-      pivot: { x: 0.5, y: 0.5 },
+      id: 'hood',
+      kind: 'open',
+      label: 'Open the hood',
+      part: '/art/drive/actions/clover-hood.webp',
+      socket: '/art/drive/actions/clover-engine.webp',
+      icon: '/art/drive/actions/clover-hood-icon.webp',
+      pivot: { x: 0.5833, y: 0.35 },
       rest: { dx: 0, dy: 0, angle: 0 },
-      active: { dx: 0, dy: 0, angle: 0 },
+      active: { dx: 0, dy: 0, angle: -35 },
       duration: 700,
       sound: 'actionClover',
-      effect: { kind: 'smoke', anchor: { x: 0.66, y: 0.12 }, amount: 14 }
+      effect: { kind: 'smoke', anchor: { x: 0.74, y: 0.35 }, amount: 14 }
     })
   }),
   Object.freeze({
@@ -415,22 +417,31 @@ export const VEHICLES = Object.freeze([
     mask: '/art/monster-wash/doze-mask.png',
     side: side(
       'doze',
-      [{ x: 0.316, y: 0.681, size: 0.228 }, { x: 0.69, y: 0.694, size: 0.222 }],
+      [{ x: 0.684, y: 0.681, size: 0.228 }, { x: 0.31, y: 0.694, size: 0.222 }],
       0.86
     ),
     action: Object.freeze({
       id: 'blade',
       kind: 'raise',
-      label: 'Lift the blade',
+      label: 'Scoop and dump',
       part: '/art/drive/actions/doze-part.webp',
+      clamp: '/art/drive/actions/doze-clamp.webp',
       socket: '/art/drive/actions/doze-socket.webp',
       icon: '/art/drive/actions/doze-icon.webp',
-      pivot: { x: 0.12, y: 0.52 },
+      pivot: { x: 0.8, y: 0.61 },
       rest: { dx: 0, dy: 0, angle: 0 },
-      active: { dx: 0, dy: 0, angle: 15 },
-      duration: 600,
+      active: { dx: 0, dy: -0.033, angle: 16 },
+      keys: [
+        { at: 0, dx: 0, dy: 0, angle: 0 },
+        { at: 0.16, dx: 0, dy: 0.013, angle: 4 },
+        { at: 0.4, dx: 0, dy: -0.033, angle: 0 },
+        { at: 0.6, dx: 0, dy: -0.033, angle: 0 },
+        { at: 0.74, dx: 0, dy: -0.033, angle: 18 },
+        { at: 1, dx: 0, dy: -0.033, angle: 16 }
+      ],
+      duration: 1200,
       sound: 'actionDoze',
-      effect: { kind: 'dust', anchor: { x: 0.05, y: 0.7 }, amount: 16 }
+      effect: { kind: 'dust', anchor: { x: 0.95, y: 0.7 }, amount: 16 }
     })
   }),
   Object.freeze({

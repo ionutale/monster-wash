@@ -56,6 +56,40 @@ describe('action model', () => {
     expect(easeInOut(0.5)).toBeCloseTo(0.5);
   });
 
+  it('interpolates keyframed poses and clamps outside the keys', () => {
+    const keyed = {
+      ...base,
+      keys: [
+        { at: 0, dx: 0, dy: 0, angle: 0 },
+        { at: 0.25, dx: 0, dy: 0.02, angle: -4 },
+        { at: 0.6, dx: 0, dy: -0.04, angle: 0 },
+        { at: 1, dx: 0, dy: -0.04, angle: -16 }
+      ]
+    };
+    expect(validateAction(keyed)).toEqual([]);
+    expect(poseAt(keyed, 0)).toEqual({ dx: 0, dy: 0, angle: 0 });
+    expect(poseAt(keyed, 0.25)).toEqual({ dx: 0, dy: 0.02, angle: -4 });
+    expect(poseAt(keyed, 0.6).dy).toBeCloseTo(-0.04);
+    expect(poseAt(keyed, 0.6).angle).toBeCloseTo(0);
+    expect(poseAt(keyed, 1)).toEqual({ dx: 0, dy: -0.04, angle: -16 });
+    expect(poseAt(keyed, 0.425).dy).toBeCloseTo(-0.01);
+    expect(poseAt(keyed, 2)).toEqual(poseAt(keyed, 1));
+  });
+
+  it('rejects malformed keyframes', () => {
+    expect(validateAction({ ...base, keys: [] })).toContain('keys');
+    expect(validateAction({ ...base, keys: [{ at: 0, dx: 0, dy: 0, angle: 0 }] })).toContain('keys');
+    expect(validateAction({ ...base, keys: [
+      { at: 0, dx: 0, dy: 0, angle: 0 },
+      { at: 0.5, dx: Infinity, dy: 0, angle: 0 }
+    ] })).toContain('keys');
+    expect(validateAction({ ...base, keys: [
+      { at: 0, dx: 0, dy: 0, angle: 0 },
+      { at: 0.5, dx: 0, dy: 0, angle: 0 },
+      { at: 0.4, dx: 0, dy: 0, angle: 0 }
+    ] })).toContain('keys');
+  });
+
   it('rejects an unknown effect kind and missing light anchors', () => {
     expect(validateAction({ ...base, effect: { kind: 'sparkles' } })).toContain('effect.kind');
     expect(validateAction({ ...base, kind: 'lights', part: null, socket: null, effect: { kind: 'lights' } })).toContain('effect.anchors');

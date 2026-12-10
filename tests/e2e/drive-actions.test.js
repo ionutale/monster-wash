@@ -80,6 +80,72 @@ test('Lift loads a part and socket and moves them', async ({ page }) => {
   await expect.poll(async () => part.evaluate((el) => el.style.transform)).not.toBe(rest);
 });
 
+test('Hook swings the front hook, not the boom', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await startDrive(page, 'hook');
+  const button = page.locator('[data-vehicle-action]');
+  await expect(button).toHaveAttribute('aria-label', 'Swing the hook');
+  const part = page.locator('[data-action-part]');
+  await expect(part).toHaveCount(1);
+  await expect(part).toHaveJSProperty('complete', true);
+  expect(await part.evaluate((img) => img.naturalWidth)).toBe(1200);
+  const rest = await part.evaluate((el) => el.style.transform);
+  await button.click();
+  await expect(button).toHaveAttribute('data-vehicle-action-active', 'true');
+  await expect.poll(async () => part.evaluate((el) => el.style.transform)).not.toBe(rest);
+});
+
+test('Scoop opens the serving window through a clipped frame', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await startDrive(page, 'scoop');
+  const button = page.locator('[data-vehicle-action]');
+  await expect(button).toHaveAttribute('aria-label', 'Open the serving window');
+  const part = page.locator('[data-action-part]');
+  await expect(part).toHaveCount(1);
+  await expect(part).toHaveJSProperty('complete', true);
+  expect(await part.evaluate((img) => img.naturalWidth)).toBe(1200);
+  const clip = page.locator('[data-action-clip]');
+  await expect(clip).toHaveCount(1);
+  expect(await clip.evaluate((el) => getComputedStyle(el).clipPath)).toContain('inset');
+  const rest = await part.evaluate((el) => el.style.transform);
+  await button.click();
+  await expect(button).toHaveAttribute('data-vehicle-action-active', 'true');
+  await expect.poll(async () => part.evaluate((el) => el.style.transform)).not.toBe(rest);
+});
+
+test('Munch dumps its body on the rear hinge', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await startDrive(page, 'munch');
+  const button = page.locator('[data-vehicle-action]');
+  await expect(button).toHaveAttribute('aria-label', 'Dump the body');
+  const part = page.locator('[data-action-part]');
+  await expect(part).toHaveCount(1);
+  await expect(part).toHaveJSProperty('complete', true);
+  expect(await part.evaluate((img) => img.naturalWidth)).toBe(1200);
+  expect(await part.evaluate((el) => el.style.transformOrigin)).toBe('5% 55%');
+  const rest = await part.evaluate((el) => el.style.transform);
+  await button.click();
+  await expect(button).toHaveAttribute('data-vehicle-action-active', 'true');
+  await expect.poll(async () => part.evaluate((el) => el.style.transform)).not.toBe(rest);
+});
+
+test('Clover opens its engine hood', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await startDrive(page, 'clover');
+  const button = page.locator('[data-vehicle-action]');
+  await expect(button).toHaveAttribute('aria-label', 'Open the hood');
+  const part = page.locator('[data-action-part]');
+  await expect(part).toHaveCount(1);
+  await expect(part).toHaveJSProperty('complete', true);
+  expect(await part.evaluate((img) => img.naturalWidth)).toBe(1200);
+  expect(await part.evaluate((el) => el.style.transformOrigin)).toBe('58.33% 35%');
+  await expect(page.locator('[data-action-socket]')).toHaveCount(1);
+  const rest = await part.evaluate((el) => el.style.transform);
+  await button.click();
+  await expect(button).toHaveAttribute('data-vehicle-action-active', 'true');
+  await expect.poll(async () => part.evaluate((el) => el.style.transform)).not.toBe(rest);
+});
+
 const MORE_BATCH_ONE = ['munch', 'rubble', 'swirl', 'flurry', 'hook', 'rumble'];
 for (const id of MORE_BATCH_ONE) {
   test(`${id} action toggles and loads its assets`, async ({ page }) => {
@@ -122,13 +188,33 @@ for (const id of BATCH_TWO) {
     }
     if (action.effect.kind === 'lights') {
       await expect(page.locator('[data-action-glow]')).toHaveCount(action.effect.anchors.length);
-      await expect(page.locator('[data-action-glow]').first()).toHaveClass(/on/);
+      await expect(page.locator('[data-action-glow]').first()).toHaveClass(/\bon\b/);
     }
     await page.waitForTimeout(150);
     await button.click();
     await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
   });
 }
+
+test('Siren lights only flash while the action is active', async ({ page }) => {
+  await startDrive(page, 'siren');
+  const glow = page.locator('[data-action-glow]').first();
+  await expect(glow).not.toHaveClass(/\bon\b/);
+  await expect(glow).not.toHaveClass(/\bflash\b/);
+  await expect(glow).toHaveCSS('opacity', '0');
+  await expect(glow).toHaveCSS('animation-name', 'none');
+
+  await page.locator('[data-vehicle-action]').click();
+  await expect(glow).toHaveClass(/\bon\b/);
+  await expect(glow).toHaveClass(/\bflash\b/);
+  await expect(glow).toHaveCSS('animation-name', /action-flash/);
+
+  await page.waitForTimeout(150);
+  await page.locator('[data-vehicle-action]').click();
+  await expect(glow).not.toHaveClass(/\bon\b/);
+  await expect(glow).not.toHaveClass(/\bflash\b/);
+  await expect(glow).toHaveCSS('animation-name', 'none');
+});
 
 const BATCH_THREE = ['siren', 'bumble', 'scoop', 'patch', 'doze', 'roam', 'gulp'];
 for (const id of BATCH_THREE) {
@@ -151,7 +237,7 @@ for (const id of BATCH_THREE) {
     }
     if (action.effect.kind === 'lights' || action.effect.kind === 'interior') {
       await expect(page.locator('[data-action-glow]')).toHaveCount(action.effect.anchors.length);
-      await expect(page.locator('[data-action-glow]').first()).toHaveClass(/on/);
+      await expect(page.locator('[data-action-glow]').first()).toHaveClass(/\bon\b/);
     }
     await page.waitForTimeout(150);
     await button.click();
@@ -205,13 +291,86 @@ test('rapid action taps do not flicker', async ({ page }) => {
   await expect(button).toHaveAttribute('data-vehicle-action-active', 'false');
 });
 
+test('Swirl rolls the drum surface without rotating the part', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await startDrive(page, 'swirl');
+  const part = page.locator('[data-action-part]');
+  const canvas = page.locator('[data-drum-roll]');
+  await expect(canvas).toHaveCount(1);
+  await expect(canvas).toHaveAttribute('data-drum-roll-active', 'false');
+  const rest = await part.evaluate((el) => el.style.transform);
+  await page.locator('[data-vehicle-action]').click();
+  await expect(canvas).toHaveAttribute('data-drum-roll-active', 'true');
+  await expect.poll(async () => Number(await canvas.getAttribute('data-drum-roll-phase'))).toBeGreaterThan(0);
+  const first = Number(await canvas.getAttribute('data-drum-roll-phase'));
+  await expect.poll(async () => Number(await canvas.getAttribute('data-drum-roll-phase'))).not.toBe(first);
+  expect(await part.evaluate((el) => el.style.transform)).toBe(rest);
+  const alpha = await canvas.evaluate((el) => {
+    const ctx = el.getContext('2d');
+    return ctx.getImageData(Math.floor(el.width * 0.4), Math.floor(el.height * 0.28), 1, 1).data[3];
+  });
+  expect(alpha).toBeGreaterThan(0);
+});
+
 test('reduced motion keeps a visible active state', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await startDrive(page, 'swirl');
   const button = page.locator('[data-vehicle-action]');
+  const canvas = page.locator('[data-drum-roll]');
   await button.click();
   await expect(button).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(async () => page.locator('[data-action-part]').evaluate((el) => el.style.transform)).toContain('rotate(45deg)');
+  await expect(canvas).toHaveAttribute('data-drum-roll-active', 'true');
+  await expect.poll(async () => Number(await canvas.getAttribute('data-drum-roll-phase'))).toBeGreaterThan(0);
+  const phase = await canvas.getAttribute('data-drum-roll-phase');
+  const alpha = await canvas.evaluate((el) => {
+    const ctx = el.getContext('2d');
+    return ctx.getImageData(Math.floor(el.width * 0.4), Math.floor(el.height * 0.28), 1, 1).data[3];
+  });
+  expect(alpha).toBeGreaterThan(0);
+  await page.waitForTimeout(300);
+  expect(await canvas.getAttribute('data-drum-roll-phase')).toBe(phase);
+});
+
+test('Doze scoops, lifts level and dumps the blade behind its clamp', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await startDrive(page, 'doze');
+  const button = page.locator('[data-vehicle-action]');
+  await expect(button).toHaveAttribute('aria-label', 'Scoop and dump');
+  const part = page.locator('[data-action-part]');
+  const clamp = page.locator('[data-action-clamp]');
+  await expect(clamp).toHaveCount(1);
+  await expect(clamp).toHaveJSProperty('complete', true);
+  expect(await part.evaluate((el) => el.style.transformOrigin)).toBe('80% 61%');
+  const rest = await part.evaluate((el) => el.style.transform);
+  await button.click();
+  await expect(button).toHaveAttribute('data-vehicle-action-active', 'true');
+  await expect.poll(async () => part.evaluate((el) => el.style.transform)).not.toBe(rest);
+  const pose = await part.evaluate((el) => {
+    const m = el.style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\) rotate\(([-\d.]+)deg\)/);
+    return m ? { x: Number(m[1]), y: Number(m[2]), angle: Number(m[3]) } : null;
+  });
+  expect(pose).not.toBeNull();
+  expect(pose.y).toBeLessThan(-3);
+  expect(pose.angle).toBeGreaterThan(10);
+});
+
+test('Doze digs, lifts and dumps through the cycle', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await startDrive(page, 'doze');
+  await page.locator('[data-vehicle-action]').click();
+  const samples = await page.evaluate(async () => {
+    const el = document.querySelector('[data-action-part]');
+    const out = [];
+    const start = performance.now();
+    while (performance.now() - start < 1500) {
+      if (el.style.transform) out.push(el.style.transform);
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    }
+    return out;
+  });
+  expect(samples.some((t) => /translate\(0px, [1-9][\d.]*px\)/.test(t))).toBe(true);
+  expect(samples.some((t) => /translate\(0px, -[1-9][\d.]*px\)/.test(t))).toBe(true);
+  expect(samples.some((t) => /rotate\(1[0-9](\.\d+)?deg\)/.test(t))).toBe(true);
 });
 
 test('effect-only actions emit particles', async ({ page }) => {

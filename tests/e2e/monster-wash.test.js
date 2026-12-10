@@ -79,12 +79,41 @@ test('plays the five-step wash and replays', async ({ page }) => {
 
   await finishStep(page, 'shine');
   await expect(root(page)).toHaveAttribute('data-phase', 'victory', { timeout: 3000 });
+  await expect(page.locator('[data-wash-progress]')).toHaveCount(0);
 
   await expect(page.locator('[data-action="again"]')).toBeVisible();
   await page.locator('[data-action="again"]').click();
   await expect(root(page)).toHaveAttribute('data-phase', 'idle');
   await expect(root(page)).toHaveAttribute('data-step', 'suds');
   await expect(root(page)).toHaveAttribute('data-washes', '1');
+  await expect(page.locator('[data-wash-progress]')).toBeVisible();
+  await expect(page.locator('[data-segment="suds"]')).toHaveAttribute('data-segment-state', 'active');
+  await expect(page.locator('[data-segment="suds"]')).toHaveAttribute('data-segment-value', '0.00');
+});
+
+test('fills a progress segment for the active wash stage', async ({ page }) => {
+  const segments = page.locator('[data-wash-progress] [data-segment]');
+  await expect(segments).toHaveCount(5);
+  await expect(page.locator('[data-segment="suds"]')).toHaveAttribute('data-segment-state', 'active');
+  await expect(page.locator('[data-segment="suds"]')).toHaveAttribute('data-segment-value', '0.00');
+  await expect(page.locator('[data-segment="scrub"]')).toHaveAttribute('data-segment-state', 'locked');
+
+  await startStep(page, 'suds');
+  await rubTruck(page, 2);
+  await expect.poll(async () => Number(
+    await page.locator('[data-segment="suds"]').getAttribute('data-segment-value')
+  )).toBeGreaterThan(0);
+
+  await rubTruck(page);
+  await expect(root(page)).toHaveAttribute('data-step', 'scrub', { timeout: 3000 });
+  await expect(page.locator('[data-segment="suds"]')).toHaveAttribute('data-segment-state', 'done');
+  await expect(page.locator('[data-segment="suds"]')).toHaveAttribute('data-segment-value', '1.00');
+  await expect(page.locator('[data-segment="scrub"]')).toHaveAttribute('data-segment-state', 'active');
+  await expect(page.locator('[data-segment="scrub"]')).toHaveAttribute('data-segment-value', '0.00');
+
+  const duration = await page.locator('[data-segment="suds"] .fill')
+    .evaluate((el) => getComputedStyle(el).transitionDuration);
+  expect(Number.parseFloat(duration)).toBeLessThanOrEqual(0.0001);
 });
 
 test('the picker offers every vehicle and Spark is washable', async ({ page }) => {
@@ -188,6 +217,19 @@ test('the idle timeout completes a step', async ({ page }) => {
 test('shows a rub hint after idling', async ({ page }) => {
   await startStep(page, 'suds');
   await expect(page.locator('[data-hint="rub"]')).toBeVisible({ timeout: 2000 });
+});
+
+test('the tool hint clears the progress strip', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?seed=7');
+  await page.locator('[data-vehicle="grumble"]').click();
+  await expect(root(page)).toHaveAttribute('data-phase', 'idle');
+  await expect(page.locator('[data-hint="tool"]')).toBeVisible({ timeout: 3000 });
+  const strip = await page.locator('[data-wash-progress]').boundingBox();
+  const hint = await page.locator('[data-hint="tool"]').boundingBox();
+  expect(strip).toBeTruthy();
+  expect(hint).toBeTruthy();
+  expect(hint.y).toBeGreaterThanOrEqual(strip.y + strip.height - 0.5);
 });
 
 test('rapid double tap does not skip', async ({ page }) => {
@@ -298,6 +340,25 @@ test('keeps 64px tools at 320px and wraps the dock', async ({ page }) => {
     expect(b.top + b.h).toBeLessThanOrEqual(568);
   }
   expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBeGreaterThan(1);
+
+  const strip = await page.locator('[data-wash-progress]').boundingBox();
+  expect(strip.x).toBeGreaterThanOrEqual(0);
+  expect(strip.x + strip.width).toBeLessThanOrEqual(320);
+
+  const segments = await page.locator('[data-segment]').evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { w: r.width, left: r.left, top: r.top };
+    })
+  );
+  expect(segments).toHaveLength(5);
+  const firstToolTop = Math.min(...boxes.map((b) => b.top));
+  for (const s of segments) {
+    expect(s.w).toBeGreaterThanOrEqual(40);
+    expect(s.left).toBeGreaterThanOrEqual(0);
+    expect(s.left + s.w).toBeLessThanOrEqual(320);
+    expect(s.top).toBeLessThan(firstToolTop);
+  }
 });
 
 test('loads the painted stage', async ({ page }) => {

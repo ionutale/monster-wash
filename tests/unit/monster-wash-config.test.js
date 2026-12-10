@@ -115,4 +115,24 @@ describe('signature actions', () => {
     expect(lift.action.part).toMatch(/lift-part\.webp$/);
     expect(lift.action.socket).toMatch(/lift-socket\.webp$/);
   });
+
+  it('scoops and dumps Doze’s front blade behind its clamp', () => {
+    const doze = vehicleById('doze');
+    expect(doze.action.label).toBe('Scoop and dump');
+    expect(doze.action.pivot).toEqual({ x: 0.8, y: 0.61 });
+    expect(doze.action.clamp).toMatch(/doze-clamp\.webp$/);
+    expect(doze.action.keys.length).toBeGreaterThan(3);
+    expect(doze.action.keys[0].at).toBe(0);
+    expect(doze.action.keys.at(-1).at).toBe(1);
+    expect(doze.action.keys.some((key) => key.angle > 10)).toBe(true);
+    expect(doze.action.active.angle).toBeGreaterThan(0);
+  });
+
+  it('rolls Swirl’s drum surface instead of spinning the part', () => {
+    const swirl = vehicleById('swirl');
+    expect(swirl.action.kind).toBe('spin');
+    expect(swirl.action.roll).toBe(true);
+    expect(swirl.action.active.angle).toBe(0);
+    expect(swirl.action.part).toMatch(/swirl-part\.webp$/);
+  });
 });

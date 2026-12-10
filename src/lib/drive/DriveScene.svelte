@@ -2,6 +2,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { _ } from '#lib/stores/locale.js';
   import DriveWheel from './DriveWheel.svelte';
+  import DrumRoll from './DrumRoll.svelte';
   import Speedometer from './Speedometer.svelte';
   import PedalIcon from './PedalIcon.svelte';
   import { driveProfile } from './stats.js';
@@ -14,6 +15,17 @@
   let { vehicle, course = MAIN_COURSE, reduced = false, onFinish, onExit, onCue = () => {} } = $props();
 
   const profile = $derived(driveProfile(vehicle.id));
+
+  function actionClip(action) {
+    const clip = action?.clip;
+    if (!clip) return null;
+    const top = clip.y * 100;
+    const right = (1 - clip.x - clip.w) * 100;
+    const bottom = (1 - clip.y - clip.h) * 100;
+    const left = clip.x * 100;
+    return `inset(${top}% ${right}% ${bottom}% ${left}%)`;
+  }
+
   const VIEW_UNITS = 600;
   const STEP = 1 / 60;
   // The full wheel is a little larger than the hub anchor so it covers the
@@ -137,11 +149,12 @@
 
   function updateAction(dt) {
     if (!vehicle.action) return;
+    const roll = vehicle.action.roll === true;
     if (reduced) {
       if (!isSpin(vehicle.action)) actionProgress = actionActive ? 1 : 0;
-      actionAngle = isSpin(vehicle.action) && actionActive ? 45 : 0;
+      actionAngle = isSpin(vehicle.action) && !roll && actionActive ? 45 : 0;
       actionSpinSpeed = 0;
-    } else if (isSpin(vehicle.action)) {
+    } else if (isSpin(vehicle.action) && !roll) {
       actionSpinSpeed = actionActive ? 540 : actionSpinSpeed * Math.pow(0.015, dt);
       actionAngle += actionSpinSpeed * dt;
     } else {
@@ -176,7 +189,11 @@
     }
     if (!partEl) return;
     const pose = poseAt(vehicle.action, actionProgress);
-    const angle = isSpin(vehicle.action) ? actionAngle : pose.angle;
+    const angle = vehicle.action.roll
+      ? 0
+      : isSpin(vehicle.action)
+        ? actionAngle
+        : pose.angle;
     partEl.style.transformOrigin =
       `${vehicle.action.pivot.x * 100}% ${vehicle.action.pivot.y * 100}%`;
     partEl.style.transform =
@@ -973,7 +990,7 @@
           class="action-glow"
           class:on={actionActive}
           class:interior={vehicle.action.effect.kind === 'interior'}
-          class:flash={vehicle.action.effect.flash && !reduced}
+          class:flash={actionActive && vehicle.action.effect.flash && !reduced}
           class:amber={vehicle.action.effect.tint === 'amber'}
           data-action-glow
           style:left="{anchor.x * 100}%"
@@ -989,14 +1006,39 @@
         aria-hidden="true"
         data-action-socket
       />
+      {#if vehicle.action.clip}
+        <div class="action-clip" data-action-clip style:clip-path={actionClip(vehicle.action)}>
+          <img
+            class="action-part"
+            bind:this={partEl}
+            src={vehicle.action.part}
+            alt=""
+            aria-hidden="true"
+            data-action-part
+          />
+        </div>
+      {:else}
+        <img
+          class="action-part"
+          bind:this={partEl}
+          src={vehicle.action.part}
+          alt=""
+          aria-hidden="true"
+          data-action-part
+        />
+      {/if}
+    {/if}
+    {#if vehicle.action?.clamp}
       <img
-        class="action-part"
-        bind:this={partEl}
-        src={vehicle.action.part}
+        class="action-clamp"
+        src={vehicle.action.clamp}
         alt=""
         aria-hidden="true"
-        data-action-part
+        data-action-clamp
       />
+    {/if}
+    {#if vehicle.action?.roll}
+      <DrumRoll src={vehicle.action.part} active={actionActive} {reduced} />
     {/if}
   </div>
 
@@ -1172,6 +1214,12 @@
     pointer-events: none;
   }
   .vehicle-layer .action-socket { z-index: 1; }
+  .vehicle-layer .action-clip {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
   .vehicle-layer .action-glow {
     position: absolute;
     width: 18%;
@@ -1191,7 +1239,7 @@
   .vehicle-layer .action-glow.amber {
     background: radial-gradient(circle, rgba(255, 214, 120, 0.95), rgba(255, 214, 120, 0) 70%);
   }
-  .vehicle-layer .action-glow.flash {
+  .vehicle-layer .action-glow.flash.on {
     animation: action-flash 0.55s steps(1, end) infinite;
   }
   @keyframes action-flash {
@@ -1202,6 +1250,15 @@
     z-index: 3;
     will-change: transform;
     filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  }
+  .vehicle-layer .action-clamp {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 4;
   }
   .progress {
     position: absolute;

@@ -540,6 +540,12 @@ ripper.
 - Output: `/art/drive/doze-side.webp`, 1200×800
 - Wheel anchors: `x 0.316 / 0.69`, `y 0.681 / 0.694`, `size 0.228 / 0.222`
 - Ground offset: `0.86`
+- Edit (2026-12-09): the rear ripper blade and its mount were removed from
+  the drive side art; the rear fender tip was repainted to a smooth rounded
+  end. Doze now carries only the front blade.
+- Edit (2026-12-10): the front blade was split into the moving action part
+  (blade, back plate and bottom lip) with a static clamp overlay, so the
+  blade can scoop and dump without peeling off the mount.
 - Prompt:
 
 > Original children's book character: a friendly monster BULLDOZER named Doze, unmistakably a wheeled bulldozer, exact 2D side view, perfect side profile facing right, 90-degree orthographic view, no perspective, no three-quarter angle, full body, marigold yellow body, a wide curved steel-blue bulldozer blade at the front with a straight top edge, a cream canopy roof over an open cab, a black exhaust stack, a rear ripper tooth, two huge circular monster-truck wheels with deep knobby treads and high lifted suspension, opaque dark charcoal windshield glass with no eye and no face, soft painted gouache texture, warm amber rim light, deep teal shadows. Isolated on a perfectly flat solid magenta background (#FF00FF), no ground, no shadow, no text, no logos, no people, centered with generous margin, cute not scary.
