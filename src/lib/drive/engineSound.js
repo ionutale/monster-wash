@@ -1,10 +1,12 @@
-// A procedural engine note for the drive. Two low oscillators run through a
-// low-pass; pitch and volume follow the truck's speed and throttle. No audio
-// files, no licensing, and the master/effects sliders still apply.
+// A layered procedural engine note for the drive. A low putt with a chug LFO,
+// a harmonic body, a quiet air layer and a short throttle blip, all through a
+// soft limiter. Pitch, brightness and level follow speed and throttle; the
+// master/effects sliders still apply. No audio files.
 
 import { get } from 'svelte/store';
 import { getAudioContext, getMasterLevel, unlockAudio } from '#lib/sounds/audioManager.js';
 import { settings } from '#lib/stores/settings.js';
+import { enginePose, shouldBlip } from './enginePose.js';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -15,60 +17,157 @@ function effectLevel() {
   return getMasterLevel() * (Number.isFinite(sfx) ? clamp(sfx, 0, 1) : 0.8);
 }
 
-export function createEngineSound() {
+function createNoiseBuffer(ctx) {
+  const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2), ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i += 1) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  return buffer;
+}
+
+export function createEngineSound({ preset = 'warm' } = {}) {
   let ctx = null;
+  let mix = null;
+  let limiter = null;
   let master = null;
-  let filter = null;
-  let low = null;
-  let high = null;
+  let chug = null;
+  let chugGain = null;
+  let lfo = null;
+  let lfoDepth = null;
+  let sub = null;
+  let subGain = null;
+  let bodyA = null;
+  let bodyB = null;
+  let bodyGain = null;
+  let bodyFilter = null;
+  let warmFilter = null;
+  let air = null;
+  let airGain = null;
+  let airFilter = null;
+  let blipGain = null;
   let started = false;
   let disposed = false;
   let duckUntil = 0;
+  let wasThrottle = false;
+  let lastBlip = 0;
+  let blipPitchUntil = 0;
 
   function start() {
     if (started || disposed) return;
     try {
       unlockAudio();
       ctx = getAudioContext();
+
+      mix = ctx.createGain();
+      mix.gain.value = 1;
+
+      limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -18;
+      limiter.knee.value = 20;
+      limiter.ratio.value = 4;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.25;
+
       master = ctx.createGain();
       master.gain.value = 0;
+      mix.connect(limiter);
+      limiter.connect(master);
       master.connect(ctx.destination);
 
-      filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 320;
-      filter.Q.value = 1.8;
-      filter.connect(master);
+      chug = ctx.createOscillator();
+      chug.type = 'triangle';
+      chugGain = ctx.createGain();
+      chugGain.gain.value = 0;
+      chug.connect(chugGain);
+      chugGain.connect(mix);
 
-      low = ctx.createOscillator();
-      low.type = 'sawtooth';
-      low.frequency.value = 38;
-      const lowGain = ctx.createGain();
-      lowGain.gain.value = 0.16;
-      low.connect(lowGain);
-      lowGain.connect(filter);
+      blipGain = ctx.createGain();
+      blipGain.gain.value = 0;
+      chug.connect(blipGain);
+      blipGain.connect(mix);
 
-      high = ctx.createOscillator();
-      high.type = 'square';
-      high.frequency.value = 91;
-      const highGain = ctx.createGain();
-      highGain.gain.value = 0.07;
-      high.connect(highGain);
-      highGain.connect(filter);
+      lfo = ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = 8;
+      lfoDepth = ctx.createGain();
+      lfoDepth.gain.value = 0;
+      lfo.connect(lfoDepth);
+      lfoDepth.connect(chugGain.gain);
+      lfo.start();
 
-      low.start();
-      high.start();
+      sub = ctx.createOscillator();
+      sub.type = 'sine';
+      subGain = ctx.createGain();
+      subGain.gain.value = 0;
+      sub.connect(subGain);
+      subGain.connect(mix);
+
+      bodyA = ctx.createOscillator();
+      bodyA.type = 'sawtooth';
+      bodyA.detune.value = -4;
+      bodyB = ctx.createOscillator();
+      bodyB.type = 'sawtooth';
+      bodyB.detune.value = 4;
+      bodyGain = ctx.createGain();
+      bodyGain.gain.value = 0;
+      bodyFilter = ctx.createBiquadFilter();
+      bodyFilter.type = 'lowpass';
+      bodyFilter.Q.value = 1.2;
+      warmFilter = ctx.createBiquadFilter();
+      warmFilter.type = 'peaking';
+      warmFilter.frequency.value = 600;
+      warmFilter.Q.value = 1;
+      warmFilter.gain.value = 4;
+      bodyA.connect(bodyGain);
+      bodyB.connect(bodyGain);
+      bodyGain.connect(bodyFilter);
+      bodyFilter.connect(warmFilter);
+      warmFilter.connect(mix);
+
+      air = ctx.createBufferSource();
+      air.buffer = createNoiseBuffer(ctx);
+      air.loop = true;
+      airFilter = ctx.createBiquadFilter();
+      airFilter.type = 'bandpass';
+      airFilter.frequency.value = 900;
+      airFilter.Q.value = 0.7;
+      airGain = ctx.createGain();
+      airGain.gain.value = 0;
+      air.connect(airFilter);
+      airFilter.connect(airGain);
+      airGain.connect(mix);
+
+      chug.start();
+      sub.start();
+      bodyA.start();
+      bodyB.start();
+      air.start();
       started = true;
     } catch {
       ctx = null;
+      mix = null;
+      limiter = null;
       master = null;
-      filter = null;
-      low = null;
-      high = null;
+      chug = null;
+      chugGain = null;
+      lfo = null;
+      lfoDepth = null;
+      sub = null;
+      subGain = null;
+      bodyA = null;
+      bodyB = null;
+      bodyGain = null;
+      bodyFilter = null;
+      warmFilter = null;
+      air = null;
+      airGain = null;
+      airFilter = null;
+      blipGain = null;
     }
   }
 
-  function update(speed, throttle = false, surface = 'asphalt') {
+  function update(speed, throttle = false, surface = 'asphalt', maxSpeed = 420) {
     if (disposed) return;
     if (!started) {
       if (!throttle && Math.abs(speed) < 2) return;
@@ -76,21 +175,45 @@ export function createEngineSound() {
       if (!started) return;
     }
 
+    const nowMs = performance.now();
+    const pose = enginePose({ speed, maxSpeed, throttle, surface, preset });
+    const duck = nowMs < duckUntil ? 0.7 : 1;
     const level = effectLevel();
-    const norm = clamp(Math.abs(speed) / 420, 0, 1);
-    const moving = norm > 0.005 || throttle;
-    const duck = performance.now() < duckUntil ? 0.7 : 1;
-    const targetGain = moving ? level * (0.04 + norm * 0.14 + (throttle ? 0.02 : 0)) * duck : 0;
-    const frequency = 38 + norm * 95 + (throttle ? 6 : 0);
-    const cutoff = 260 + norm * 900 + (surface === 'mud' ? -90 : 0);
+    const t = ctx.currentTime;
+    const smooth = 0.08;
+
+    if (shouldBlip(wasThrottle, throttle, nowMs, lastBlip)) {
+      lastBlip = nowMs;
+      blipPitchUntil = nowMs + 120;
+      try {
+        blipGain.gain.cancelScheduledValues(t);
+        blipGain.gain.setValueAtTime(0.02, t);
+        blipGain.gain.setTargetAtTime(0.0001, t + 0.012, 0.04);
+      } catch {}
+    }
+
+    const freq = pose.freq + (nowMs < blipPitchUntil ? 4 : 0);
 
     try {
-      const now = ctx.currentTime;
-      master.gain.setTargetAtTime(targetGain, now, 0.06);
-      low.frequency.setTargetAtTime(frequency, now, 0.08);
-      high.frequency.setTargetAtTime(frequency * 2.4, now, 0.08);
-      filter.frequency.setTargetAtTime(cutoff, now, 0.08);
+      master.gain.setTargetAtTime(level * duck, t, 0.06);
+      chug.frequency.setTargetAtTime(freq, t, 0.08);
+      lfo.frequency.setTargetAtTime(pose.chugRate, t, 0.08);
+      chugGain.gain.setTargetAtTime(pose.gain * 0.8, t, smooth);
+      lfoDepth.gain.setTargetAtTime(pose.gain * pose.chugDepth * 0.5, t, smooth);
+      sub.frequency.setTargetAtTime(freq / 2, t, 0.08);
+      subGain.gain.setTargetAtTime(pose.gain * pose.subGain, t, smooth);
+      bodyA.frequency.setTargetAtTime(freq * 1.5, t, 0.08);
+      bodyB.frequency.setTargetAtTime(freq * 2, t, 0.08);
+      bodyGain.gain.setTargetAtTime(pose.gain * pose.bodyGain, t, smooth);
+      bodyFilter.frequency.setTargetAtTime(pose.cutoff, t, smooth);
+      airGain.gain.setTargetAtTime(
+        pose.gain * pose.airGain * (0.2 + pose.norm * 0.8),
+        t,
+        smooth
+      );
     } catch {}
+
+    wasThrottle = throttle;
   }
 
   function duckFor(duration = 350) {
@@ -108,18 +231,53 @@ export function createEngineSound() {
     if (disposed) return;
     disposed = true;
     try {
-      low?.stop();
-      high?.stop();
-      low?.disconnect();
-      high?.disconnect();
-      filter?.disconnect();
+      chug?.stop();
+      sub?.stop();
+      bodyA?.stop();
+      bodyB?.stop();
+      lfo?.stop();
+      air?.stop();
+    } catch {}
+    try {
+      chug?.disconnect();
+      chugGain?.disconnect();
+      blipGain?.disconnect();
+      lfo?.disconnect();
+      lfoDepth?.disconnect();
+      sub?.disconnect();
+      subGain?.disconnect();
+      bodyA?.disconnect();
+      bodyB?.disconnect();
+      bodyGain?.disconnect();
+      bodyFilter?.disconnect();
+      warmFilter?.disconnect();
+      air?.disconnect();
+      airFilter?.disconnect();
+      airGain?.disconnect();
+      mix?.disconnect();
+      limiter?.disconnect();
       master?.disconnect();
     } catch {}
     started = false;
-    low = null;
-    high = null;
-    filter = null;
+    ctx = null;
+    mix = null;
+    limiter = null;
     master = null;
+    chug = null;
+    chugGain = null;
+    lfo = null;
+    lfoDepth = null;
+    sub = null;
+    subGain = null;
+    bodyA = null;
+    bodyB = null;
+    bodyGain = null;
+    bodyFilter = null;
+    warmFilter = null;
+    air = null;
+    airGain = null;
+    airFilter = null;
+    blipGain = null;
   }
 
   return { start, update, stop, dispose, duck: duckFor };
