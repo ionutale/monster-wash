@@ -863,7 +863,7 @@
       guard += 1;
     }
     sim = drive.state();
-    engine?.update(Math.abs(sim.vx), go, surfaceAt(course, sim.x));
+    engine?.update(Math.abs(sim.vx), go, surfaceAt(course, sim.x), profile?.maxSpeed ?? 420);
     if (!sim.finished && (sim.y < -300 || Math.abs(sim.pitch) > 1.45)) {
       // Last-resort no-fail: a solver blow-up restarts the run rather than
       // losing the truck off the world.
