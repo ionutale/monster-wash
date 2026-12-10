@@ -7,6 +7,7 @@ import { get } from 'svelte/store';
 import { getAudioContext, getMasterLevel, unlockAudio } from '#lib/sounds/audioManager.js';
 import { settings } from '#lib/stores/settings.js';
 import { enginePose, shouldBlip } from './enginePose.js';
+import { makeLoopableNoise } from './engineNoise.js';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -18,11 +19,11 @@ function effectLevel() {
 }
 
 function createNoiseBuffer(ctx) {
-  const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 2), ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i += 1) {
-    data[i] = Math.random() * 2 - 1;
-  }
+  const length = Math.floor(ctx.sampleRate * 2);
+  const fade = Math.floor(ctx.sampleRate * 0.02);
+  const samples = makeLoopableNoise(length, fade);
+  const buffer = ctx.createBuffer(1, samples.length, ctx.sampleRate);
+  buffer.getChannelData(0).set(samples);
   return buffer;
 }
 
@@ -47,6 +48,7 @@ export function createEngineSound({ preset = 'warm' } = {}) {
   let airFilter = null;
   let blipGain = null;
   let started = false;
+  let stopped = false;
   let disposed = false;
   let duckUntil = 0;
   let wasThrottle = false;
@@ -54,7 +56,9 @@ export function createEngineSound({ preset = 'warm' } = {}) {
   let blipPitchUntil = 0;
 
   function start() {
-    if (started || disposed) return;
+    if (disposed) return;
+    stopped = false;
+    if (started) return;
     try {
       unlockAudio();
       ctx = getAudioContext();
@@ -168,7 +172,7 @@ export function createEngineSound({ preset = 'warm' } = {}) {
   }
 
   function update(speed, throttle = false, surface = 'asphalt', maxSpeed = 420) {
-    if (disposed) return;
+    if (disposed || stopped) return;
     if (!started) {
       if (!throttle && Math.abs(speed) < 2) return;
       start();
@@ -221,6 +225,7 @@ export function createEngineSound({ preset = 'warm' } = {}) {
   }
 
   function stop() {
+    stopped = true;
     if (!started || !master) return;
     try {
       master.gain.setTargetAtTime(0, ctx.currentTime, 0.04);

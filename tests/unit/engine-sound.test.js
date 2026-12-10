@@ -106,6 +106,31 @@ describe('engine sound', () => {
     engine.dispose();
   });
 
+  it('does not start before a gesture', async () => {
+    const { ctx } = stubAudioContext();
+    const { createEngineSound } = await import('../../src/lib/drive/engineSound.js');
+    const engine = createEngineSound();
+    engine.update(0, false);
+    engine.update(1, false);
+    expect(ctx.createOscillator).not.toHaveBeenCalled();
+    engine.dispose();
+  });
+
+  it('stays stopped after stop() even when update runs again', async () => {
+    const { nodes } = stubAudioContext();
+    const { createEngineSound } = await import('../../src/lib/drive/engineSound.js');
+    const engine = createEngineSound();
+    engine.start();
+    engine.update(300, true, 'asphalt', 420);
+    const master = nodes.find(
+      (n) => n.gain.setTargetAtTime.mock.calls.length > 0 && n.start.mock.calls.length === 0
+    );
+    engine.stop();
+    engine.update(300, true, 'asphalt', 420);
+    expect(master.gain.setTargetAtTime.mock.calls.at(-1)[0]).toBe(0);
+    engine.dispose();
+  });
+
   it('stays silent while the master is muted', async () => {
     const { nodes } = stubAudioContext();
     const { settings } = await import('../../src/lib/stores/settings.js');
